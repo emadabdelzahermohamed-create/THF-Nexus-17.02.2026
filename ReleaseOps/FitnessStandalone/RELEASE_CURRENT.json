@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "observed_at": "2026-11-27T17:51:42Z",
+  "observed_at": "2026-11-28T17:24:48Z",
   "canonical_branch": "agent/codex/fitness-recovery/20261023",
   "package": "com.topherofit.thf.pulse",
   "candidate": {
@@ -290,13 +290,12 @@
       "active_session_interrupted": false
     },
     "local_apksigner_verification": "INDETERMINATE: local apksigner lacks the ML-DSA KeyFactory required by the v3.2 signer; this is a verifier limitation, not an app-signature failure. No signature PASS inferred.",
-    "physical_p0": "BLOCKED_NOT_RUN; Desktop Commander localhost OFFLINE on 2026-11-27; last seen about 248 hours earlier; Samsung SM-A217F app/session state UNKNOWN; no ADB or session actions.",
+    "physical_p0": "BLOCKED_NOT_RUN; Desktop Commander localhost OFFLINE; Samsung SM-A217F app/session state UNKNOWN; no ADB or device mutation.",
     "latest_connection_check": {
-      "checked_on": "2026-11-27",
-      "checked_at_local": "2026-11-27 19:51 Africa/Cairo",
+      "checked_on": "2026-11-28",
       "device": "localhost",
       "status": "OFFLINE",
-      "last_seen": "about 248 hours before this check",
+      "last_seen": "about 271 hours before this check",
       "current_phone_session_state": "UNKNOWN; preserve; no ADB/session actions",
       "no_adb_or_session_actions": true
     }
@@ -308,17 +307,17 @@
     "note": "Prior validated Internal evidence retained; no rollback or production action taken."
   },
   "release_gates": {
-    "physical_p0": "BLOCKED_NOT_RUN; Desktop Commander localhost OFFLINE on 2026-11-27; last seen about 248 hours earlier; Samsung SM-A217F app/session state UNKNOWN; no ADB or session actions.",
+    "physical_p0": "BLOCKED_NOT_RUN; Desktop Commander localhost OFFLINE; Samsung SM-A217F app/session state UNKNOWN; no ADB or device mutation.",
     "health_policy_privacy": "PR #312 merged at 85fb3e96f90ca5f7a9eac9072d8301d7f31d55bb after exact source SHA 3f30353939806f50ebd7f5c45c30f4367fbd3426 passed workflow 45626405480: Product 84/84, Source Contract 35/35, Backend 29/29, Android Unit 346/346; zero failures/ignored; Android API 36, Kotlin/Gradle, lint, APK and unsigned AAB validation PASS. Artifact 15028895816 ZIP SHA-256 f4ee13861128e192a4d08719e7f157a1e579451d92bfcb65e6106a3e52a834d7; QA APK 3bad782dd24cf1733dfbe04b8122f04bc2bea1cbc4660ce49a8600bb8892428a; unsigned AAB 2eb1a027e40b410c972c69b328d4b07f3942b8c9f12c167460f4e4b544d29091. Unknown Health exercise types fail closed as UNSUPPORTED_EXERCISE_TYPE; explicit OTHER_WORKOUT remains supported. Four Health-owned files only; canonical Health allowlist remains five and no manifest/permission expansion occurred. Physical Health grants/revoke/no-data/error/wearable and Play Health/Data Safety reconciliation remain unverified. PR #310 non-transitive session-window quarantine remains merged.",
     "production": "NOT_VERIFIED",
     "maps_native_sdk_key": "NOT_REQUIRED_FOR_CURRENT_OSM_LEAFLET_STACK; do not add Google Maps Rx, Maps SDK billing or a Maps key. Google directions remains an optional external handoff.",
     "listing_truthfulness": "Fresh independent Google Play API readback 2026-11-27T17:51:42Z, run 45872277536 attempt 2: Internal 51019 Completed; Alpha 51007 Draft; Production not listed/not verified. Artifact 15222725086 ZIP SHA-256 79b0718acfbf63d60324011832c11ac69b578c4894203d621998b86efb3577ef; embedded JSON SHA-256 09e7a346e5e1c893d4328a0894d03c0071e7319bf33516f0423d20105d8f4d63; both independently rehashed. Arabic and English listings remain unchanged; support email TopHeroFit@gmail.com; calorie/derived metrics described as estimates. uploadAttempted=false; commitAttempted=false. Probe created/deleted a temporary empty edit only. Physical P0 and policy/privacy remain open.",
     "competition_backend": "PR #269 merged; provisional strength_volume_kg_reps only. No independently verified GPS activity leaderboard; rewardEligible=false; no THF payouts authorized.",
-    "gps_accuracy": "PR #315 exact head 32b2eae0558e609bd2e3c453e1af6d25bc9df406 passed workflow 45955722335: Product 84/84, Source 41/41, Backend 29/29, Android Unit 359/359; zero failures/ignored; Android API 36, Kotlin/Gradle, lint, APK and unsigned AAB validation PASS (0 lint errors, 13 warnings, 1 hint). Artifact 15178872128 ZIP SHA-256 2aed93edc954a537ac9fd25101264ad5efab231a3e987021db12f68b640bcae4; APK cff4e87ca2d3736f2d13ce21d19b1256a57fcbab5e5a65e8fd45485e26cdcff1; unsigned AAB db3c94e1d655177cda8f2c40180e428440360213e795f362da9eacc34061f406. Downloaded and independently rehashed; embedded source marker matches exact head. PR #315 remains Draft pending physical P0. PR #311 is stale (11 ahead/29 behind) and overlaps #315. PR #284 current head 274155eafdfff381009ef5814a621f32b225f1a8 has no exact-head CI; historical 42694452852 validates only 3fcbe6ac. No phone/GPS accuracy PASS.",
-    "route_sync": "DESIGN_ONLY_NOT_IMPLEMENTED. Finished GPS routes remain WebView localStorage; no authenticated route endpoint/table or precise-location upload. After #284 is validated, inspect account/backend sync contracts and design opt-in consent, retention/deletion and no precise-location upload by default. One-second map refresh is local UI only.",
-    "anti_cheat": "ActivityEvidenceAnomalyPolicy.assessSegment() remains tested but unwired. Review found its per-fix 3m minimum and sport thresholds overlap/differ from the live GpsFixGate + GpsDistanceAccumulator path; stacking it as a second metric gate risks undercounting valid short updates. Keep GpsFixGate as admission and GpsDistanceAccumulator as the sole metric-credit path until a unified policy is designed. See ANTI_CHEAT_RECONCILIATION_20261121.md. This is not full anti-cheat or location attestation; GPS reward eligibility remains false.",
-    "signing_prerequisites": "Owner Google Play/API write permission and GCP Secret Manager signing-key access remain NOT_VERIFIED. Next versionCode 51020 remains UNALLOCATED. PR #315 AAB is unsigned; no new signed AAB or Play upload.",
-    "pr_ownership": "Canonical application base 85fb3e96f90ca5f7a9eac9072d8301d7f31d55bb after disjoint Health PR #312; canonical branch additionally contains the read-only Play probe trigger and current ReleaseOps checkpoints. PR #311 exact current head 5eee7f80543d88420af011e36c4001660e75ee3b passed exact-head workflow 45566362328; behind changes are disjoint Health/ReleaseOps, and its two branch-local recovery/GPS docs duplicate canonical paths, so drop those duplicates before any eventual merge; Draft until physical P0. PR #284 head 274155eafdfff381009ef5814a621f32b225f1a8 remains 13 files with no exact-head CI; historical run 42694452852 validates only 3fcbe6ac...; overlaps #311/#93/#216/#224; keep Draft. PR #307 closed, not merged, superseded. PR #93/#216/#224/#248 remain Draft under shared-file leases. PR #312 merged; #310/#309/#303/#302/#269 remain canonical merged lanes.",
+    "gps_accuracy": "PR #316 merged at 152187d67de6a1e8f267f6e9b15145b34f1f2009 after exact-head combined CI 46169901306 on afe98fbeee504ff9c94f6f0f50aed63777c95d69: Product 84/84, Source Contract 42/42, Backend 29/29, Android Unit 365/365; zero failures/ignored; artifact 15272889135 ZIP SHA-256 6ccbd7b0a180a17032c313858211980e7f8deda74968b490fa90c4efddecf3ec independently rehashed; QA APK 61c2e72d97df1c72c3d8eda9f6fa2fb4d3aef6b86d8aca38ccdee97226895fea; unsigned AAB 57d6252231c3a9ba13ad280d69bd44e76cfb248d4f2bb686f289d375e125cafc. Physical P0 remains BLOCKED_NOT_RUN; no phone/GPS PASS.",
+    "route_sync": "DESIGN_ONLY_NOT_IMPLEMENTED. Finished GPS routes remain WebView localStorage; no authenticated backend route-sync endpoint/table or precise-location upload verified. After #284 validation, inspect account/backend contracts and design opt-in consent, retention/deletion and no precise-location upload by default.",
+    "anti_cheat": "PR #317 merged: raw Health exerciseType is re-derived at reconciliation; unknown types fail closed as UNSUPPORTED_EXERCISE_TYPE; mismatched raw/canonical kinds fail closed as EXERCISE_TYPE_KIND_MISMATCH; unverified evidence is preserved without reward verification. GpsFixGate remains signal admission and GpsDistanceAccumulator sole distance-credit path. ActivityEvidenceAnomalyPolicy.assessSegment() remains tested but unwired. GPS reward eligibility false.",
+    "signing_prerequisites": "Owner Google Play/API write permission and GCP Secret Manager signing-key access remain NOT_VERIFIED. New #316/#317 AABs are unsigned QA validation artifacts. Next versionCode 51020 remains UNALLOCATED.",
+    "pr_ownership": "PR #317 merged at 4cce302db81adbea75f8b9d454c59e0168f0fea2; PR #316 merged at 152187d67de6a1e8f267f6e9b15145b34f1f2009 after exact combined-head CI 46169901306. PR #315/#311 closed unmerged as superseded. PR #284 remains Draft at 274155e... (19 ahead / 189 behind; no exact-head CI; historical 42694452852 only validates 3fcbe6ac...); overlaps #316/#93/#216/#224. #93/#216/#224/#248 remain Draft under shared-file leases.",
     "next_android_version": "51020 UNALLOCATED; allocate only after owner Play/API write and GCP signing-key prerequisites, exact final-head Android CI and physical P0 QA pass."
   },
   "next_action": "Keep PR #315 Draft until physical P0 is completed on the authorized SM-A217F without disturbing any unknown active session. PR #284 remains Draft and must be reduced to a map/settings-only handoff after #315 and #93/#216/#224 owners release overlapping files; run exact-head CI and physical map/location P0. Do not merge #311 separately because its tested GPS source is ported into #315. Fresh Play readback 45872277536 attempt 2 confirms Internal 51019 Completed, Alpha 51007 Draft, Production not listed; no track/listing/upload/commit mutation. Route sync remains design-only until #284 is validated and explicit consent/retention/deletion contracts are reviewed. Do not allocate 51020, sign or upload until owner Play/API and GCP signing-key prerequisites, exact final-head Android CI, physical P0 and privacy/policy gates pass.",
@@ -4045,7 +4044,7 @@
     }
   },
   "canonical_releaseops_parent_before_20261124_checkpoint": "62e7cbf90c6d13656b0035f8fc86b1bf6b8bb683",
-  "canonical_application_head": "779df53146e23e76fe7b1faabffbc0e3540ee29a",
+  "canonical_application_head": "152187d67de6a1e8f267f6e9b15145b34f1f2009",
   "canonical_branch_head_before_release_pointer_update": "54145f17d3eba8f804fd83755c6f5f0c36e253d7",
   "canonical_branch_head_before_final_docs_reconciliation": "29ceacb0200bb1da26d7efe5535fa4cfa74b8a29",
   "gps_current_head_ci": {
@@ -4167,5 +4166,157 @@
     "signing_or_play_write": false,
     "branch_tip_before_release_pointer_update": "84f525bab72fdafe8a627f3b1bfad4f4c1ad2340",
     "supporting_qa_health_session_leases_included": true
+  },
+  "latest_checkpoint_20261128": {
+    "observed_at": "2026-11-28T17:24:48Z",
+    "canonical_branch": "agent/codex/fitness-recovery/20261023",
+    "canonical_application_head": "152187d67de6a1e8f267f6e9b15145b34f1f2009",
+    "merged_prs": [
+      {
+        "pr": 317,
+        "source_sha": "71c7b74afa0464c214914a9fc9f17240f9f53d70",
+        "merge_sha": "4cce302db81adbea75f8b9d454c59e0168f0fea2",
+        "run_id": 46149251292,
+        "artifact_id": 15264854000,
+        "artifact_zip_sha256": "0302215f121a127dfadc99f6fe656dd23e1bad1142bfc3a545da9bbf2c26baa1"
+      },
+      {
+        "pr": 316,
+        "source_sha": "afe98fbeee504ff9c94f6f0f50aed63777c95d69",
+        "base_sha": "4cce302db81adbea75f8b9d454c59e0168f0fea2",
+        "merge_sha": "152187d67de6a1e8f267f6e9b15145b34f1f2009",
+        "run_id": 46169901306,
+        "artifact_id": 15272889135,
+        "artifact_zip_sha256": "6ccbd7b0a180a17032c313858211980e7f8deda74968b490fa90c4efddecf3ec"
+      }
+    ],
+    "post_merge_workflow": {
+      "run_id": 46170321244,
+      "conclusion": "success",
+      "deterministic_build": "SKIPPED",
+      "artifact_produced": false,
+      "interpretation": "The exact combined PR head was tested before merge; the post-merge push workflow did not rebuild."
+    },
+    "latest_play_readback": {
+      "run_id": 45872277536,
+      "observed_at": "2026-11-27T17:51:42Z",
+      "internal": "51019 completed",
+      "alpha": "51007 draft",
+      "production": "not listed / not verified",
+      "artifact_id": 15222725086,
+      "artifact_zip_sha256": "79b0718acfbf63d60324011832c11ac69b578c4894203d621998b86efb3577ef",
+      "embedded_json_sha256": "09e7a346e5e1c893d4328a0894d03c0071e7319bf33516f0423d20105d8f4d63",
+      "rehashed_again_on": "2026-11-28",
+      "upload_attempted": false,
+      "commit_attempted": false,
+      "fresh_readback_on_20261128": false
+    },
+    "device": {
+      "desktop_commander": "OFFLINE",
+      "last_seen_hours": 271,
+      "device": "Samsung SM-A217F",
+      "session_state": "UNKNOWN",
+      "physical_p0": "BLOCKED_NOT_RUN",
+      "adb_or_device_mutation": false
+    },
+    "next_version_code": {
+      "value": 51020,
+      "status": "UNALLOCATED",
+      "allocation_gates": [
+        "owner Play/API write prerequisites verified",
+        "GCP signing-key access verified",
+        "exact final-head Android CI PASS",
+        "physical P0 PASS"
+      ]
+    },
+    "route_sync": "DESIGN_ONLY_NOT_IMPLEMENTED; finished GPS route history remains WebView localStorage; authenticated backend sync not verified."
+  },
+  "latest_qa_validation_20261128": {
+    "pr": 316,
+    "state": "MERGED",
+    "branch": "agent/codex/gps-fgs-start-failure-recovery-20261128-r1",
+    "source_sha": "afe98fbeee504ff9c94f6f0f50aed63777c95d69",
+    "base_sha": "4cce302db81adbea75f8b9d454c59e0168f0fea2",
+    "merge_sha": "152187d67de6a1e8f267f6e9b15145b34f1f2009",
+    "exact_head_run": 46169901306,
+    "conclusion": "success",
+    "tests": {
+      "product": 84,
+      "source_contract": 42,
+      "backend": 29,
+      "android_unit": 365,
+      "failures": 0,
+      "ignored": 0
+    },
+    "lint": {
+      "errors": 0,
+      "warnings": 13,
+      "hints": 1
+    },
+    "android_api": 36,
+    "artifact_id": 15272889135,
+    "artifact_size_bytes": 63108564,
+    "artifact_zip_sha256": "6ccbd7b0a180a17032c313858211980e7f8deda74968b490fa90c4efddecf3ec",
+    "artifact_download_sha256_verified": true,
+    "source_marker": "afe98fbeee504ff9c94f6f0f50aed63777c95d69",
+    "qa_debug_apk_sha256": "61c2e72d97df1c72c3d8eda9f6fa2fb4d3aef6b86d8aca38ccdee97226895fea",
+    "unsigned_validation_aab_sha256": "57d6252231c3a9ba13ad280d69bd44e76cfb248d4f2bb686f289d375e125cafc",
+    "aab_jarsigner_unsigned": true,
+    "version_code": 51019,
+    "signed": false,
+    "play_upload_attempted": false,
+    "physical_p0": "BLOCKED_NOT_RUN",
+    "release_eligible": false
+  },
+  "latest_health_provenance_20261128": {
+    "pr": 317,
+    "state": "MERGED",
+    "source_sha": "71c7b74afa0464c214914a9fc9f17240f9f53d70",
+    "merge_sha": "4cce302db81adbea75f8b9d454c59e0168f0fea2",
+    "exact_head_run": 46149251292,
+    "conclusion": "success",
+    "tests": {
+      "product": 84,
+      "source_contract": 35,
+      "backend": 29,
+      "android_unit": 355,
+      "failures": 0,
+      "ignored": 0
+    },
+    "lint": {
+      "errors": 0,
+      "warnings": 12,
+      "hints": 1
+    },
+    "artifact_id": 15264854000,
+    "artifact_zip_sha256": "0302215f121a127dfadc99f6fe656dd23e1bad1142bfc3a545da9bbf2c26baa1",
+    "artifact_download_sha256_verified": true,
+    "qa_apk_sha256": "573d0776f702cc6ffbc8052c5939a2b4e4b732ba767470e2c1ec5048785e4548",
+    "unsigned_validation_aab_sha256": "17b39e41d68be8d5e47c97bb9765baa831ec8117dd70aca88a8f258fe91caef0",
+    "aab_jarsigner_unsigned": true,
+    "behaviour": "Unknown raw Health exercise types and mismatched raw/canonical kinds fail closed; unverified evidence is preserved without reward eligibility.",
+    "permissions_changed": false,
+    "physical_health_qa": "NOT_RUN"
+  },
+  "current_prs_20261128": {
+    "merged": [
+      317,
+      316,
+      314,
+      312,
+      310,
+      269
+    ],
+    "closed_unmerged": {
+      "311": "superseded by #316",
+      "315": "superseded by #316"
+    },
+    "open_priority": {
+      "93": "Draft; 19 Health scopes vs canonical five; hold.",
+      "216": "Draft; stacked on #213; shared WebView files; no exact-head CI.",
+      "224": "Draft; stacked on #223; native WebView/device acceptance incomplete.",
+      "248": "Draft; no verified production call site; do not merge unused smoothing.",
+      "284": "Draft; current head 274155eafdfff381009ef5814a621f32b225f1a8; 19 ahead / 189 behind; no exact-head CI; overlaps #316, #93, #216 and #224."
+    }
   }
 }
