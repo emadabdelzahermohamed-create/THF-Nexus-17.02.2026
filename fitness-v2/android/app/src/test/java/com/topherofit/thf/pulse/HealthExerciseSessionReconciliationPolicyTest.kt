@@ -504,7 +504,7 @@ class HealthExerciseSessionReconciliationPolicyTest {
         val otherType = candidate(
             index = 1,
             kind = HealthActivitySessionKind.OTHER,
-            exerciseType = Int.MAX_VALUE,
+            exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_YOGA,
             source = "com.sec.android.app.shealth",
         )
 
