@@ -111,6 +111,50 @@ class HealthExerciseSessionReconciliationPolicyTest {
     }
 
     @Test
+    fun verified_unknown_raw_exercise_type_cannot_be_labeled_as_other() {
+        val unknown = candidate(
+            index = 0,
+            kind = HealthActivitySessionKind.OTHER,
+            exerciseType = Int.MAX_VALUE,
+        )
+
+        val result = HealthExerciseSessionReconciliationPolicy.reconcile(listOf(unknown))
+
+        assertTrue(result.accepted.isEmpty())
+        assertEquals(listOf("UNSUPPORTED_EXERCISE_TYPE"), result.invalid.map { it.reason })
+    }
+
+    @Test
+    fun verified_activity_kind_must_match_raw_health_connect_exercise_type() {
+        val mislabeled = candidate(
+            index = 0,
+            kind = HealthActivitySessionKind.WALKING,
+            exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
+        )
+
+        val result = HealthExerciseSessionReconciliationPolicy.reconcile(listOf(mislabeled))
+
+        assertTrue(result.accepted.isEmpty())
+        assertEquals(listOf("EXERCISE_TYPE_KIND_MISMATCH"), result.invalid.map { it.reason })
+    }
+
+    @Test
+    fun unverified_mismatched_session_keeps_evidence_without_becoming_reward_verified() {
+        val unverified = candidate(
+            index = 0,
+            kind = HealthActivitySessionKind.WALKING,
+            exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
+            verified = false,
+        )
+
+        val result = HealthExerciseSessionReconciliationPolicy.reconcile(listOf(unverified))
+
+        assertEquals(listOf(0), result.accepted.map { it.originalIndex })
+        assertTrue(result.invalid.isEmpty())
+        assertFalse(result.accepted.single().verifiedForRewards)
+    }
+
+    @Test
     fun maps_all_current_mapper_other_types_to_the_reviewed_other_bucket() {
         val supportedTypes = listOf(
             ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING,
