@@ -123,7 +123,14 @@ internal object HealthExerciseSessionReconciliationPolicy {
                 return@forEach
             }
 
+            // Re-derive the activity kind from the raw Health Connect exercise type at
+            // the reconciliation boundary. Do not trust a pre-labelled kind on its own:
+            // stale or inconsistent upstream metadata must not turn an unknown or different
+            // sport into a reward-eligible session.
+            val mappedKind = kindForExerciseType(candidate.exerciseType)
             val reason = when {
+                mappedKind == null -> "UNSUPPORTED_EXERCISE_TYPE"
+                mappedKind != candidate.activityKind -> "EXERCISE_TYPE_KIND_MISMATCH"
                 candidate.sourcePackage.isBlank() -> "MISSING_SOURCE_PACKAGE"
                 candidate.recordId.isBlank() -> "MISSING_RECORD_ID"
                 candidate.startTime.isBefore(Instant.EPOCH) ||
