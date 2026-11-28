@@ -318,7 +318,8 @@
     "anti_cheat": "PR #317 merged: raw Health exerciseType is re-derived at reconciliation; unknown types fail closed as UNSUPPORTED_EXERCISE_TYPE; mismatched raw/canonical kinds fail closed as EXERCISE_TYPE_KIND_MISMATCH; unverified evidence is preserved without reward verification. GpsFixGate remains signal admission and GpsDistanceAccumulator sole distance-credit path. ActivityEvidenceAnomalyPolicy.assessSegment() remains tested but unwired. GPS reward eligibility false.",
     "signing_prerequisites": "Owner Google Play/API write permission and GCP Secret Manager signing-key access remain NOT_VERIFIED. New #316/#317 AABs are unsigned QA validation artifacts. Next versionCode 51020 remains UNALLOCATED.",
     "pr_ownership": "PR #317 merged at 4cce302db81adbea75f8b9d454c59e0168f0fea2; PR #316 merged at 152187d67de6a1e8f267f6e9b15145b34f1f2009 after exact combined-head CI 46169901306. PR #315/#311 closed unmerged as superseded. PR #284 remains Draft at 274155e... (19 ahead / 189 behind; no exact-head CI; historical 42694452852 only validates 3fcbe6ac...); overlaps #316/#93/#216/#224. #93/#216/#224/#248 remain Draft under shared-file leases.",
-    "next_android_version": "51020 UNALLOCATED; allocate only after owner Play/API write and GCP signing-key prerequisites, exact final-head Android CI and physical P0 QA pass."
+    "next_android_version": "51020 UNALLOCATED; allocate only after owner Play/API write and GCP signing-key prerequisites, exact final-head Android CI and physical P0 QA pass.",
+    "session_persistence": "Native activity process-death restore checkpoint preservation is merged in #316 and exact-head CI tested. WebView active-workout resume remains Draft: #216 is stacked on #214 and #217 contains a required stale-session preservation fix; both have zero GitHub Actions exact-head runs. Do not merge #216 alone; isolate/rebase the minimal combined delta and pass exact-head CI plus physical WebView acceptance."
   },
   "next_action": "Keep PR #315 Draft until physical P0 is completed on the authorized SM-A217F without disturbing any unknown active session. PR #284 remains Draft and must be reduced to a map/settings-only handoff after #315 and #93/#216/#224 owners release overlapping files; run exact-head CI and physical map/location P0. Do not merge #311 separately because its tested GPS source is ported into #315. Fresh Play readback 45872277536 attempt 2 confirms Internal 51019 Completed, Alpha 51007 Draft, Production not listed; no track/listing/upload/commit mutation. Route sync remains design-only until #284 is validated and explicit consent/retention/deletion contracts are reviewed. Do not allocate 51020, sign or upload until owner Play/API and GCP signing-key prerequisites, exact final-head Android CI, physical P0 and privacy/policy gates pass.",
   "canonical_validation": {
@@ -4229,7 +4230,36 @@
         "physical P0 PASS"
       ]
     },
-    "route_sync": "DESIGN_ONLY_NOT_IMPLEMENTED; finished GPS route history remains WebView localStorage; authenticated backend sync not verified."
+    "route_sync": "DESIGN_ONLY_NOT_IMPLEMENTED; finished GPS route history remains WebView localStorage; authenticated backend sync not verified.",
+    "workout_resume_lane": {
+      "pr216": {
+        "head": "1ef915886fdac62c8fe1d5e50505fd354d989ee3",
+        "parent_pr": 214,
+        "parent_sha": "c93f765099642976b908aa9a4dd81addda52752f",
+        "compare_to_canonical": {
+          "ahead": 201,
+          "behind": 347
+        },
+        "local_node_tests": "5/5",
+        "local_v8_harness": "18/18",
+        "github_exact_head_runs": 0,
+        "status": "DRAFT; do not merge alone because stale-session render can clear persisted state."
+      },
+      "pr217": {
+        "head": "252febfc1d962ff7e1fe9310f0f355ac22f415bf",
+        "parent_pr": 216,
+        "compare_to_parent": {
+          "ahead": 7,
+          "behind": 0
+        },
+        "changed_files": 15,
+        "local_node_tests": "42/42",
+        "local_python_tests": "50/50",
+        "github_exact_head_runs": 0,
+        "status": "DRAFT; includes stale-session render guard plus offline/catalog/test-harness follow-ups."
+      },
+      "integration_decision": "Do not merge #216/#217 stack wholesale. Isolate the minimal resume + stale-state-preservation delta, rebase on canonical, exact-head CI and physical WebView/session acceptance required."
+    }
   },
   "latest_qa_validation_20261128": {
     "pr": 316,

@@ -87,9 +87,11 @@
 
 ## Session persistence and offline exercise work
 
-- #316 preserves the durable activity checkpoint when process-death restore is blocked by an OS foreground-service denial. CI does not prove physical process-death, notification, background or screen-off behaviour.
-- #216 active-workout resume remains Draft and is stacked on #213; no exact-head CI.
-- #224 offline active-workout demos remains Draft and stacked on #223; native WebView/device acceptance is incomplete.
+- #316 preserves the durable native activity checkpoint when process-death restore is blocked by an OS foreground-service denial. Exact-head CI passed; CI does not prove physical process-death, notification, background or screen-off behaviour.
+- #216 active-workout resume remains Draft and is stacked on #214. Its parent chain is #211 → #212 → #213 → #214 → #216; the branch compares 201 commits ahead / 347 behind the current canonical head because it carries a large exercise-experience stack. Its five-file delta relative to #214 has local Node 5/5 and V8 harness 18/18, but GitHub Actions exact-head runs are 0.
+- #216 must not be integrated alone: its stale-session render path could clear a persisted workout whose exercise is no longer in the catalog.
+- #217 is the follow-up stacked on #216 (7 commits ahead / 0 behind; 15 files). It adds the stale-session render guard and offline/catalog/test-harness follow-ups. Local Node 42/42 and Python 50/50 pass; GitHub Actions exact-head runs are 0. Keep both #216 and #217 Draft until the relevant delta is isolated/rebased on canonical, exact-head CI passes, and physical WebView/session acceptance is complete.
+- #224 offline active-workout demos remains Draft and stacked on #223; native WebView/device acceptance is incomplete. It also owns overlapping WebView surfaces; do not merge alongside #216/#284 without resolving file ownership.
 - #248 route-display smoother remains Draft without a verified production call site; do not merge an unused or duplicate smoothing path.
 
 ## Latest Google Play readback
