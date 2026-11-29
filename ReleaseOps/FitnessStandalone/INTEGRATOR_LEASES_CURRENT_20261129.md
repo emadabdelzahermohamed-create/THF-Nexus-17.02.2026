@@ -71,3 +71,12 @@ PR #311 and #315 were superseded by #316; do not merge them separately.
 4. Wire/test GPS anomaly policy only as a separate evidence-gated change; keep display smoothing out of metrics.
 5. Restore the authorized phone connection, read-only preflight first, then execute the physical P0 matrix without disturbing any unknown active workout.
 6. Do not implement route sync until the GPS/map checkpoint is validated and account/backend consent, retention and deletion semantics are reviewed.
+
+
+## Recheck — 2026-11-29 20:18 Africa/Cairo
+
+- Canonical branch tip: `0ece6f176b1fd1d13c6b9997d8e4b7a408a03fb5`; canonical application SHA: `841b0424f666d2a767af5676ad574ce9325cda52`.
+- #284: Draft, head `274155eafdfff381009ef5814a621f32b225f1a8`, 19 ahead / 200 behind, 13 files, exact-head CI none. MainActivity/Manifest remains leased to #93; app.js/index.html shared with #216/#217/#224; ActivityTrackingService/provider logic already owned by merged #316/#318. No owner lease was released by this recheck.
+- #93 remains Draft and broad (19 requested Health scopes vs five canonical); #137 is legacy/unverified and must be reconciled with merged #320; #216/#217 remain a coupled Draft stack without exact-head CI; #224 remains Draft pending WebView/offline-media acceptance; #248 remains Draft with no verified production call site. #269 competition support remains provisional strength-volume only; GPS reward eligibility and payouts remain disabled.
+- Latest repository push run `46293166308` on application SHA `841b0424f666d2a767af5676ad574ce9325cda52` completed successfully with deterministic build and competition backend skipped; no artifact was produced. It does not replace the exact-head PR evidence or physical P0.
+- Latest Play probe remains `45872277536` attempt 2 (2026-11-27 17:51:42Z); no fresh 2026-11-29 readback. Desktop Commander remains Offline, P0 BLOCKED_NOT_RUN, owner Play/API and GCP signing-key prerequisites NOT_VERIFIED, and 51020 UNALLOCATED.
