@@ -4036,7 +4036,7 @@
   },
   "canonical_releaseops_parent_before_20261124_checkpoint": "62e7cbf90c6d13656b0035f8fc86b1bf6b8bb683",
   "canonical_application_head": "841b0424f666d2a767af5676ad574ce9325cda52",
-  "canonical_branch_head_before_release_pointer_update": "bc0ec4651b0707d7eb8c02be48d8ae10090c5238",
+  "canonical_branch_head_before_release_pointer_update": "394c312dc8cd7295754e360d85944927bccfad42",
   "canonical_branch_head_before_final_docs_reconciliation": "29ceacb0200bb1da26d7efe5535fa4cfa74b8a29",
   "gps_current_head_ci": {
     "pr": 311,
@@ -4561,5 +4561,7 @@
     "gps_reward_eligible": false,
     "competition_metric": "strength_volume_kg_reps provisional only",
     "no_gps_payouts": true
-  }
+  },
+  "release_pointer_update_base_sha": "394c312dc8cd7295754e360d85944927bccfad42",
+  "release_ops_checkpoint_commit": "394c312dc8cd7295754e360d85944927bccfad42"
 }
