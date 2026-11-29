@@ -82,5 +82,22 @@ class ActivitySessionRecoveryContractTest(unittest.TestCase):
         self.assertIn("activityStepBaseline = currentRawCounter - creditedSteps.toFloat()", service)
         self.assertIn("activityStepDelta = creditedSteps", service)
 
+    def test_notification_finish_atomically_commits_pending_snapshot_and_removes_checkpoint(self):
+        service = SERVICE.read_text()
+        start = service.index("private fun finishFromNotification()")
+        end = service.index("private fun stopCurrentSession(", start)
+        finish = service[start:end]
+
+        self.assertIn("val previousPendingFinished", finish)
+        self.assertIn("putString(PENDING_FINISHED_ACTIVITY_KEY, payload.toString())", finish)
+        self.assertIn(".remove(ACTIVITY_CHECKPOINT_KEY)", finish)
+        self.assertIn('.remove("activity_paused")', finish)
+        self.assertIn("forceSynchronously = true", finish)
+        self.assertIn("commit = editor::commit", finish)
+        self.assertIn("if (!persisted)", finish)
+        self.assertIn("saveActivityCheckpoint(force = true)", finish)
+        self.assertIn("rollback.apply()", finish)
+        self.assertLess(finish.index("if (!persisted)"), finish.index("stopCurrentSession()"))
+
 if __name__ == "__main__":
     unittest.main()
