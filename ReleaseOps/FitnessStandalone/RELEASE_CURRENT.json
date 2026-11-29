@@ -318,13 +318,13 @@
     "competition_backend": "PR #269 merged; provisional strength_volume_kg_reps only. No independently verified GPS activity leaderboard; rewardEligible=false; no THF payouts authorized.",
     "gps_accuracy": "PR #316 merged and exact-head CI passed; #318 notification Finish durability merged; physical GPS P0 remains BLOCKED_NOT_RUN; PR #284 remains Draft at 274155e... (19 ahead / 193 behind, no current-head CI).",
     "route_sync": "DESIGN_ONLY_NOT_IMPLEMENTED; finished GPS route history remains WebView localStorage; no authenticated backend route-sync endpoint/table or precise-location upload verified.",
-    "anti_cheat": "PR #317 merged: raw Health exerciseType is re-derived at reconciliation; unknown types fail closed as UNSUPPORTED_EXERCISE_TYPE; mismatched raw/canonical kinds fail closed as EXERCISE_TYPE_KIND_MISMATCH; unverified evidence is preserved without reward verification. GpsFixGate remains signal admission and GpsDistanceAccumulator sole distance-credit path. ActivityEvidenceAnomalyPolicy.assessSegment() remains tested but unwired. GPS reward eligibility false.",
+    "anti_cheat": "ActivityEvidenceAnomalyPolicy.assessSegment remains tested but unwired by design: its per-pair 3m threshold and sport ceilings overlap but differ from GpsFixGate + GpsDistanceAccumulator. Do not stack gates or credit its per-pair distance. Design one unified evidence decision and calibrate with physical traces before GPS rewards. GPS rewardEligible=false.",
     "signing_prerequisites": "Owner Google Play/API write permission and GCP Secret Manager signing-key access remain NOT_VERIFIED. New #316/#317 AABs are unsigned QA validation artifacts. Next versionCode 51020 remains UNALLOCATED.",
     "pr_ownership": "PR #318 merged at a7f249e... and #320 merged at 841b0424... after exact-head CI. PR #319 closed unmerged as superseded by #320. PR #284 remains Draft (19 ahead / 193 behind, no current-head CI) and overlaps #316/#318/#93/#216/#224. #93/#216/#217/#224/#248 remain Draft.",
     "next_android_version": "51020 UNALLOCATED; allocate only after owner Play/API write and GCP signing-key prerequisites, exact final-head Android CI and physical P0 QA pass.",
     "session_persistence": "Native notification Finish now atomically persists the finished snapshot and removes the active checkpoint in #318; exact-head CI passed; physical notification/process-death QA remains BLOCKED_NOT_RUN. WebView workout resume #216/#217 remains Draft and untested in GitHub Actions."
   },
-  "next_action": "Restore the authorized Samsung SM-A217F/Desktop Commander connection; read-only preflight first, then physical P0 without disturbing any unknown active session. Keep #284 Draft; only consider a minimal Location Settings bridge after #93 releases MainActivity. Do not allocate 51020, sign or upload until owner API/key, exact final-head CI and physical P0 pass. Keep route sync separate and opt-in.",
+  "next_action": "Restore the authorized Samsung SM-A217F/Desktop Commander connection; read-only preflight first, then physical P0 without disturbing any unknown active session. Keep #284 Draft; only consider a minimal Location Settings bridge after #93 releases MainActivity. Reconcile anti-cheat as one unified decision path rather than stacking ActivityEvidenceAnomalyPolicy on GpsFixGate/GpsDistanceAccumulator. Do not allocate 51020, sign or upload until owner API/key, exact final-head CI and physical P0 pass. Keep route sync separate and opt-in.",
   "canonical_validation": {
     "merged_pr": 184,
     "merged_head_sha": "c904107ab1a03733b4df708ec2033aa31f1867c0",
@@ -2380,7 +2380,7 @@
     "gps_map": "ReleaseOps/FitnessStandalone/GPS_MAP_QUALITY_20261129.md",
     "ownership": "ReleaseOps/FitnessStandalone/INTEGRATOR_LEASES_CURRENT_20261129.md",
     "route_sync": "ReleaseOps/FitnessStandalone/ROUTE_SYNC_CONTRACT_RECHECK_20261121.md",
-    "anti_cheat": "ReleaseOps/FitnessStandalone/ANTI_CHEAT_RECONCILIATION_20261121.md",
+    "anti_cheat": "ReleaseOps/FitnessStandalone/ANTI_CHEAT_RECONCILIATION_20261129.md",
     "canonical_branch": "agent/codex/fitness-recovery/20261023",
     "canonical_application_head": "841b0424f666d2a767af5676ad574ce9325cda52"
   },
@@ -3255,7 +3255,8 @@
     "gps_map": "ReleaseOps/FitnessStandalone/GPS_MAP_QUALITY_20261129.md",
     "ownership": "ReleaseOps/FitnessStandalone/INTEGRATOR_LEASES_CURRENT_20261129.md",
     "canonical_branch": "agent/codex/fitness-recovery/20261023",
-    "canonical_application_head": "841b0424f666d2a767af5676ad574ce9325cda52"
+    "canonical_application_head": "841b0424f666d2a767af5676ad574ce9325cda52",
+    "anti_cheat": "ReleaseOps/FitnessStandalone/ANTI_CHEAT_RECONCILIATION_20261129.md"
   },
   "current_prs_20261119": {
     "canonical_compare_base": "e28994ea76e67e0bed6eef3860f995b27388a002",
@@ -4346,7 +4347,8 @@
     "docs": {
       "recovery": "ReleaseOps/FitnessStandalone/RECOVERY_CURRENT_20261129.md",
       "gps_map": "ReleaseOps/FitnessStandalone/GPS_MAP_QUALITY_20261129.md",
-      "ownership": "ReleaseOps/FitnessStandalone/INTEGRATOR_LEASES_CURRENT_20261129.md"
+      "ownership": "ReleaseOps/FitnessStandalone/INTEGRATOR_LEASES_CURRENT_20261129.md",
+      "anti_cheat": "ReleaseOps/FitnessStandalone/ANTI_CHEAT_RECONCILIATION_20261129.md"
     },
     "merged_prs": [
       {
@@ -4543,5 +4545,21 @@
       "284": "Draft; head 274155eafdfff381009ef5814a621f32b225f1a8; 19 ahead / 193 behind; no exact-head CI; canonical map already exists; only settings bridge may be extracted after #93 releases MainActivity.",
       "216/217": "Draft stacked WebView resume/stale-state lane; no exact-head CI; isolate minimal combined delta; never merge #216 alone."
     }
+  },
+  "latest_anti_cheat_reconciliation_20261129": {
+    "observed_at": "2026-11-29T18:04:49Z",
+    "canonical_application_head": "841b0424f666d2a767af5676ad574ce9325cda52",
+    "service_blob": "0add159a2f2dbf20e5ff354fb7658fa1816db743",
+    "live_distance_path": [
+      "GpsFixGate",
+      "GpsDistanceAccumulator"
+    ],
+    "anomaly_policy_blob": "5643da3f8999298193b39d55e1d6104a95daf746",
+    "anomaly_policy_test_blob": "7606f4254b6cd1bd9bad2b64496ded3887019a73",
+    "anomaly_policy_status": "TESTED_BUT_UNWIRED",
+    "decision": "Do not stack the pairwise anomaly policy as a second distance gate; unify decisions first to avoid double filtering and loss of valid short movement fixes.",
+    "gps_reward_eligible": false,
+    "competition_metric": "strength_volume_kg_reps provisional only",
+    "no_gps_payouts": true
   }
 }
