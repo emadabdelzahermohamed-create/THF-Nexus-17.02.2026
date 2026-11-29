@@ -4506,8 +4506,8 @@
   },
   "latest_play_readback_20261129": {
     "run_id": 45872277536,
-    "run_attempt": 2,
-    "observed_at": "2026-11-27T17:51:42Z",
+    "run_attempt": 3,
+    "observed_at": "2026-11-29T18:23:31Z",
     "internal": {
       "version_code": 51019,
       "status": "completed"
@@ -4517,11 +4517,11 @@
       "status": "draft"
     },
     "production": "NOT_VERIFIED_NOT_LISTED",
-    "artifact_id": 15222725086,
-    "artifact_zip_sha256": "79b0718acfbf63d60324011832c11ac69b578c4894203d621998b86efb3577ef",
+    "artifact_id": 15324030379,
+    "artifact_zip_sha256": "a3a776ae2f8f98a51c06f36b8b9e6cf457b7acdb17ee54a0391d566db07fe7fc",
     "embedded_json_sha256": "09e7a346e5e1c893d4323d20105d8f4d63",
-    "artifact_download_sha256_verified_on": "2026-11-29",
-    "fresh_live_readback_on_20261129": false,
+    "artifact_download_sha256_verified": true,
+    "fresh_live_readback": true,
     "upload_attempted": false,
     "commit_attempted": false
   },
@@ -4565,7 +4565,7 @@
   "release_pointer_update_base_sha": "394c312dc8cd7295754e360d85944927bccfad42",
   "release_ops_checkpoint_commit": "394c312dc8cd7295754e360d85944927bccfad42",
   "latest_integrator_recheck_20261129": {
-    "observed_at": "2026-11-29T18:18:11Z",
+    "observed_at": "2026-11-29T18:23:31Z",
     "canonical_branch_tip": "0ece6f176b1fd1d13c6b9997d8e4b7a408a03fb5",
     "canonical_application_head": "841b0424f666d2a767af5676ad574ce9325cda52",
     "latest_push_workflow": {
@@ -4588,12 +4588,22 @@
     },
     "latest_play_readback": {
       "run_id": 45872277536,
-      "run_attempt": 2,
-      "observed_at": "2026-11-27T17:51:42Z",
-      "internal": "51019 completed",
-      "alpha": "51007 draft",
+      "run_attempt": 3,
+      "observed_at": "2026-11-29T18:23:31Z",
+      "internal": {
+        "version_code": 51019,
+        "status": "completed"
+      },
+      "alpha": {
+        "version_code": 51007,
+        "status": "draft"
+      },
       "production": "NOT_VERIFIED_NOT_LISTED",
-      "fresh_readback_on_20261129": false,
+      "artifact_id": 15324030379,
+      "artifact_zip_sha256": "a3a776ae2f8f98a51c06f36b8b9e6cf457b7acdb17ee54a0391d566db07fe7fc",
+      "embedded_json_sha256": "09e7a346e5e1c893d4323d20105d8f4d63",
+      "artifact_download_sha256_verified": true,
+      "fresh_live_readback": true,
       "upload_attempted": false,
       "commit_attempted": false
     },
@@ -4625,5 +4635,26 @@
         "physical P0 PASS"
       ]
     }
+  },
+  "latest_play": {
+    "run_id": 45872277536,
+    "run_attempt": 3,
+    "observed_at": "2026-11-29T18:23:31Z",
+    "internal": {
+      "version_code": 51019,
+      "status": "completed"
+    },
+    "alpha": {
+      "version_code": 51007,
+      "status": "draft"
+    },
+    "production": "NOT_VERIFIED_NOT_LISTED",
+    "artifact_id": 15324030379,
+    "artifact_zip_sha256": "a3a776ae2f8f98a51c06f36b8b9e6cf457b7acdb17ee54a0391d566db07fe7fc",
+    "embedded_json_sha256": "09e7a346e5e1c893d4323d20105d8f4d63",
+    "artifact_download_sha256_verified": true,
+    "fresh_live_readback": true,
+    "upload_attempted": false,
+    "commit_attempted": false
   }
 }
