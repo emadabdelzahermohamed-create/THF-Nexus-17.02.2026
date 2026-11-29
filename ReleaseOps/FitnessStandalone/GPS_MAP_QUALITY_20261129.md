@@ -91,3 +91,8 @@ Canonical ReleaseOps tip is `0ece6f176b1fd1d13c6b9997d8e4b7a408a03fb5`; canonica
 The canonical map is already Leaflet + OSM/OpenTopoMap/EOX with truthful location-ready/paused presentation. The stale #284 app.js hunk is not a net map feature and regresses canonical status/metric rendering. The Location Settings bridge/button remains blocked by #93 ownership of MainActivity/Manifest; #284 service hunks overlap merged #316/#318 and WebView hunks overlap #216/#217/#224. Keep Draft; no wholesale merge or cherry-pick.
 
 The latest Play evidence remains the 2026-11-27 17:51:42Z readback (Internal 51019 Completed, Alpha 51007 Draft, Production not verified); no fresh 2026-11-29 Play readback exists. Physical P0 remains blocked because Desktop Commander is Offline and the SM-A217F session is unknown.
+
+
+## Fresh Play evidence — 2026-11-29 20:23 Cairo
+
+Read-only probe workflow 45872277536 attempt 3 completed SUCCESS at 18:23:31Z. Internal 51019 is Completed; Alpha 51007 is Draft; Production is absent/not verified. Artifact 15324030379 ZIP SHA-256 `a3a776ae2f8f98a51c06f36b8b9e6cf457b7acdb17ee54a0391d566db07fe7fc` was downloaded and independently rehashed; embedded JSON SHA-256 `09e7a346e5e1c893d4323d20105d8f4d63` was also recomputed. The probe reports no upload or Play edit commit. This is fresh Play evidence, not a release or phone QA.
