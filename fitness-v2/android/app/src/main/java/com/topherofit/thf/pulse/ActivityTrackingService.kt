@@ -1150,8 +1150,31 @@ class ActivityTrackingService : Service(), SensorEventListener {
                 .put("gpsPointCount", final.gpsPointCount).put("lastAccuracyMetres", final.lastAccuracyMetres)
                 .put("observedAccuracyMetres", final.observedAccuracyMetres).put("gpsFixState", final.gpsFixState)
                 .put("route", route)
-            getSharedPreferences(ACTIVITY_CHECKPOINT_PREFS, MODE_PRIVATE).edit()
-                .putString(PENDING_FINISHED_ACTIVITY_KEY, payload.toString()).apply()
+            val preferences = getSharedPreferences(ACTIVITY_CHECKPOINT_PREFS, MODE_PRIVATE)
+            val previousPendingFinished = preferences.getString(PENDING_FINISHED_ACTIVITY_KEY, null)
+            val editor = preferences.edit()
+                .putString(PENDING_FINISHED_ACTIVITY_KEY, payload.toString())
+                .remove(ACTIVITY_CHECKPOINT_KEY)
+                .remove("activity_paused")
+            val persisted = ActivitySessionCheckpointPersistencePolicy.persist(
+                forceSynchronously = true,
+                commit = editor::commit,
+                apply = editor::apply,
+            )
+            if (!persisted) {
+                android.util.Log.e(TAG, "Failed to atomically persist notification-finished activity; retaining the active session")
+                val rollback = preferences.edit()
+                if (previousPendingFinished == null) {
+                    rollback.remove(PENDING_FINISHED_ACTIVITY_KEY)
+                } else {
+                    rollback.putString(PENDING_FINISHED_ACTIVITY_KEY, previousPendingFinished)
+                }
+                rollback.apply()
+                saveActivityCheckpoint(force = true)
+                notificationManager.notify(NOTIFICATION_ID, buildNotification())
+                return
+            }
+            lastActivityCheckpointWriteElapsedMs = 0L
         }
         stopCurrentSession()
     }
