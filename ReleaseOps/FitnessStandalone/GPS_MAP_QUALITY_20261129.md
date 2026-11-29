@@ -82,3 +82,12 @@ No GPS phone PASS, signed AAB, Play upload or Production PASS is claimed.
 ## Map stack decision
 
 Keep Leaflet + OpenStreetMap-derived layers. No archived Google Maps Rx, no Google Maps SDK billing, no Maps key, and no paid basemap. Do not claim full offline map coverage from cache behavior alone.
+
+
+## 2026-11-29 20:18 Cairo recheck
+
+Canonical ReleaseOps tip is `0ece6f176b1fd1d13c6b9997d8e4b7a408a03fb5`; canonical application source remains `841b0424f666d2a767af5676ad574ce9325cda52`. PR #284 remains at `274155eafdfff381009ef5814a621f32b225f1a8`, 19 ahead / 200 behind and diverged, with 13 changed files. No workflow run exists for this exact PR head. Historical run 42694452852 and artifact SHA `ee28619b54c910d640928d9a560e980b00f522782603f4ead109686f25379a1c` apply only to historical source `3fcbe6acbb4dc660284c74c8392818996e1de7ee`; the current artifact-list API returns none.
+
+The canonical map is already Leaflet + OSM/OpenTopoMap/EOX with truthful location-ready/paused presentation. The stale #284 app.js hunk is not a net map feature and regresses canonical status/metric rendering. The Location Settings bridge/button remains blocked by #93 ownership of MainActivity/Manifest; #284 service hunks overlap merged #316/#318 and WebView hunks overlap #216/#217/#224. Keep Draft; no wholesale merge or cherry-pick.
+
+The latest Play evidence remains the 2026-11-27 17:51:42Z readback (Internal 51019 Completed, Alpha 51007 Draft, Production not verified); no fresh 2026-11-29 Play readback exists. Physical P0 remains blocked because Desktop Commander is Offline and the SM-A217F session is unknown.
