@@ -4563,5 +4563,67 @@
     "no_gps_payouts": true
   },
   "release_pointer_update_base_sha": "394c312dc8cd7295754e360d85944927bccfad42",
-  "release_ops_checkpoint_commit": "394c312dc8cd7295754e360d85944927bccfad42"
+  "release_ops_checkpoint_commit": "394c312dc8cd7295754e360d85944927bccfad42",
+  "latest_integrator_recheck_20261129": {
+    "observed_at": "2026-11-29T18:18:11Z",
+    "canonical_branch_tip": "0ece6f176b1fd1d13c6b9997d8e4b7a408a03fb5",
+    "canonical_application_head": "841b0424f666d2a767af5676ad574ce9325cda52",
+    "latest_push_workflow": {
+      "run_id": 46293166308,
+      "conclusion": "success",
+      "deterministic_build": "SKIPPED",
+      "competition_backend": "SKIPPED",
+      "artifact_produced": false
+    },
+    "gps_map_pr284": {
+      "head": "274155eafdfff381009ef5814a621f32b225f1a8",
+      "ahead": 19,
+      "behind": 200,
+      "changed_files": 13,
+      "exact_head_ci": "NONE",
+      "status": "DRAFT_DO_NOT_MERGE",
+      "historical_run": 42694452852,
+      "historical_source_sha": "3fcbe6acbb4dc660284c74c8392818996e1de7ee",
+      "historical_artifact_currently_listed": false
+    },
+    "latest_play_readback": {
+      "run_id": 45872277536,
+      "run_attempt": 2,
+      "observed_at": "2026-11-27T17:51:42Z",
+      "internal": "51019 completed",
+      "alpha": "51007 draft",
+      "production": "NOT_VERIFIED_NOT_LISTED",
+      "fresh_readback_on_20261129": false,
+      "upload_attempted": false,
+      "commit_attempted": false
+    },
+    "device": {
+      "desktop_commander": "OFFLINE",
+      "last_seen_hours": 296,
+      "device": "Samsung SM-A217F",
+      "session_state": "UNKNOWN",
+      "physical_p0": "BLOCKED_NOT_RUN",
+      "adb_or_device_mutation": false
+    },
+    "anti_cheat": {
+      "gps_fix_gate": "ADMISSION_ONLY",
+      "distance_credit": "GpsDistanceAccumulator_ONLY",
+      "activity_evidence_anomaly_policy": "TESTED_BUT_UNWIRED",
+      "gps_reward_eligible": false,
+      "payouts_authorized": false
+    },
+    "route_sync": "DESIGN_ONLY_NOT_IMPLEMENTED; completed GPS routes remain WebView localStorage; no authenticated backend sync verified.",
+    "next_version_code": {
+      "value": 51020,
+      "status": "UNALLOCATED",
+      "owner_play_api_prerequisites": "NOT_VERIFIED",
+      "gcp_signing_key_access": "NOT_VERIFIED",
+      "allocation_gates": [
+        "owner Play/API write prerequisites verified",
+        "GCP signing-key access verified",
+        "exact final-head Android CI PASS",
+        "physical P0 PASS"
+      ]
+    }
+  }
 }
