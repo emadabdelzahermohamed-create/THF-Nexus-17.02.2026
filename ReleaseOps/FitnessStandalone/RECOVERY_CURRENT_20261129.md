@@ -97,3 +97,13 @@ Latest available live Play observation is still 2026-11-27 17:51:42 UTC:
 ## Next canonical action
 
 Restore the authorized phone connection and perform a read-only preflight before any device interaction. Keep #284 Draft; do not merge its 13-file branch. Continue only with a minimal settings-bridge extraction after #93 releases MainActivity ownership, then exact-head CI and physical map/location P0. Preserve the independent route-sync gap and do not upload precise location by default.
+
+
+## Automation recheck — 2026-11-29 20:18 Africa/Cairo
+
+- Canonical ReleaseOps branch tip observed: `0ece6f176b1fd1d13c6b9997d8e4b7a408a03fb5`; canonical application source head remains `841b0424f666d2a767af5676ad574ce9325cda52`. The latest push workflow `46293166308` completed successfully but both `deterministic-build` and `competition-backend` were skipped; it produced no artifact and is not a post-merge Android build.
+- PR #284 remains Draft at `274155eafdfff381009ef5814a621f32b225f1a8`; compare against the current ReleaseOps branch tip is 19 ahead / 200 behind, diverged, 13 files. Exact-head CI remains absent. The old successful run `42694452852` is only for historical SHA `3fcbe6acbb4dc660284c74c8392818996e1de7ee`; its artifact is no longer returned by the artifact-list API.
+- Canonical Leaflet/OSM/OpenTopoMap/EOX map and truthful location-ready/paused UI are already present. #284's old app.js hunk regresses that UI/metric presentation. Its only plausible unique delta is the Location Settings bridge/button, still blocked by #93 MainActivity/Manifest ownership; stale service hunks overlap #316/#318 and WebView hunks overlap #216/#217/#224. No code was transplanted.
+- Latest available Play probe remains run `45872277536`, attempt 2, observed `2026-11-27T17:51:42Z`: Internal 51019 Completed, Alpha 51007 Draft, Production not listed/not verified. No newer Play probe appears in the latest repository workflow window; this is not a fresh Play readback on 2026-11-29. No upload or Play commit occurred.
+- Desktop Commander localhost remains Offline (last seen 296 hours ago); SM-A217F session state is unknown. No ADB or device mutation occurred; physical P0 remains BLOCKED_NOT_RUN.
+- VersionCode 51020 remains UNALLOCATED. Owner Play/API write prerequisites and GCP signing-key access remain NOT_VERIFIED. Route sync remains design-only; completed routes stay in WebView localStorage.
