@@ -107,3 +107,11 @@ Restore the authorized phone connection and perform a read-only preflight before
 - Latest available Play probe remains run `45872277536`, attempt 2, observed `2026-11-27T17:51:42Z`: Internal 51019 Completed, Alpha 51007 Draft, Production not listed/not verified. No newer Play probe appears in the latest repository workflow window; this is not a fresh Play readback on 2026-11-29. No upload or Play commit occurred.
 - Desktop Commander localhost remains Offline (last seen 296 hours ago); SM-A217F session state is unknown. No ADB or device mutation occurred; physical P0 remains BLOCKED_NOT_RUN.
 - VersionCode 51020 remains UNALLOCATED. Owner Play/API write prerequisites and GCP signing-key access remain NOT_VERIFIED. Route sync remains design-only; completed routes stay in WebView localStorage.
+
+
+## Fresh read-only Google Play probe — 2026-11-29 20:23 Africa/Cairo
+
+- Re-ran only the existing `probe` job (job `141446642280`) from workflow [45872277536](https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/45872277536), attempt 3. The job's only publication operation is explicitly named “Read publication state without mutation”; the run completed SUCCESS at `2026-11-29T18:23:31Z`.
+- Fresh Play readback: package `com.topherofit.thf.pulse`; Internal versionCode `51019` status `completed`; Alpha versionCode `51007` status `draft`; Production is absent from the returned track list and remains NOT_VERIFIED/NOT_LISTED.
+- Artifact `15324030379`, 1,918 bytes, ZIP SHA-256 `a3a776ae2f8f98a51c06f36b8b9e6cf457b7acdb17ee54a0391d566db07fe7fc`; downloaded and independently rehashed in the container. Embedded `fitness-publication-state.json` SHA-256 `09e7a346e5e1c893d4323d20105d8f4d63`, independently recomputed. The JSON reports `uploadAttempted=false` and `commitAttempted=false`.
+- This confirms the live Play state at the probe time only. It is not a new upload, promotion, signed AAB, device pass or Production release. Owner Play/API write permission and GCP signing-key access remain NOT_VERIFIED.
