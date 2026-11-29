@@ -80,3 +80,8 @@ PR #311 and #315 were superseded by #316; do not merge them separately.
 - #93 remains Draft and broad (19 requested Health scopes vs five canonical); #137 is legacy/unverified and must be reconciled with merged #320; #216/#217 remain a coupled Draft stack without exact-head CI; #224 remains Draft pending WebView/offline-media acceptance; #248 remains Draft with no verified production call site. #269 competition support remains provisional strength-volume only; GPS reward eligibility and payouts remain disabled.
 - Latest repository push run `46293166308` on application SHA `841b0424f666d2a767af5676ad574ce9325cda52` completed successfully with deterministic build and competition backend skipped; no artifact was produced. It does not replace the exact-head PR evidence or physical P0.
 - Latest Play probe remains `45872277536` attempt 2 (2026-11-27 17:51:42Z); no fresh 2026-11-29 readback. Desktop Commander remains Offline, P0 BLOCKED_NOT_RUN, owner Play/API and GCP signing-key prerequisites NOT_VERIFIED, and 51020 UNALLOCATED.
+
+
+## Fresh publication-state readback — 2026-11-29 20:23 Africa/Cairo
+
+The canonical integrator re-ran only the existing read-only Play `probe` job in workflow 45872277536 (attempt 3); it completed SUCCESS at 18:23:31Z. Internal 51019 = Completed; Alpha 51007 = Draft; Production absent/not verified. Artifact 15324030379 ZIP SHA-256 `a3a776ae2f8f98a51c06f36b8b9e6cf457b7acdb17ee54a0391d566db07fe7fc`; embedded JSON SHA-256 `09e7a346e5e1c893d4323d20105d8f4d63`; both independently rehashed. `uploadAttempted=false`, `commitAttempted=false`. This verifies read-only publication visibility only; Play write prerequisites and signing-key access remain NOT_VERIFIED.
