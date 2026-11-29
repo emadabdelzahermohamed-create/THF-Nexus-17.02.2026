@@ -107,13 +107,13 @@ class HealthPermissionScopeGateTest(unittest.TestCase):
         # request HR records without the matching permission or consent UX. Keep the
         # canonical read plan limited to the four currently implemented record families.
         metric_enum = re.search(
-            r"enum class HealthReadMetric\\s*\\{([^}]*)\\}",
+            r"enum class HealthReadMetric\s*\{([^}]*)\}",
             self.health_read_policy,
             re.DOTALL,
         )
         self.assertIsNotNone(metric_enum)
         declared_metrics = set(
-            re.findall(r"^\\s*([A-Z][A-Z_]+)\\s*,?\\s*$", metric_enum.group(1), re.MULTILINE)
+            re.findall(r"^\s*([A-Z][A-Z_]+)\s*,?\s*$", metric_enum.group(1), re.MULTILINE)
         )
         self.assertEqual(
             {"STEPS", "EXERCISE_SESSIONS", "DISTANCE", "ACTIVE_CALORIES"},
@@ -125,7 +125,7 @@ class HealthPermissionScopeGateTest(unittest.TestCase):
         )[1].split("val READ_PERMISSIONS:", 1)[0]
         mapped_record_families = set(
             re.findall(
-                r"HealthReadMetric\\.([A-Z_]+)\\s+to\\s+HealthPermission\\.getReadPermission\\((\\w+)::class\\)",
+                r"HealthReadMetric\.([A-Z_]+)\s+to\s+HealthPermission\.getReadPermission\((\w+)::class\)",
                 mapping_block,
             )
         )
