@@ -56,3 +56,16 @@ PR #317 remains merged for raw Health exercise-type reconciliation. PR #320 adds
 ## Release / physical boundary
 
 PR #316 GPS/activity engine and #318 notification Finish durability are merged after exact-head CI. Physical GPS, background-notification, process-death, Health grant/revoke/no-data and competition acceptance remain BLOCKED_NOT_RUN while Desktop Commander is offline. No phone PASS, GPS reward eligibility, signed AAB, Play upload or Production PASS is claimed.
+
+
+## 2026-11-29 20:18 source-level recheck
+
+The exact canonical policy blobs remain unchanged: `ActivityEvidenceAnomalyPolicy.kt` = `5643da3f8999298193b39d55e1d6104a95daf746`; its unit test = `7606f4254b6cd1bd9bad2b64496ded3887019a73`; canonical service = `0add159a2f2dbf20e5ff354fb7658fa1816db743`.
+
+Source audit confirms why the policy must not be wired as a second per-fix distance gate:
+- It requires identical normalized provider labels, so a legitimate Fused-to-GPS/network transition is classified as EXCLUDE_SOURCE_CHANGE.
+- It returns per-segment adjusted distance only after a 3 m threshold; the live GpsDistanceAccumulator deliberately retains shorter accepted fixes and confirms movement across at least three fixes / six seconds. Replacing or summing the policy's creditableDistanceMeters would discard valid short path segments or double-filter them.
+- Its sport speed ceilings differ from the live GpsFixGate envelopes and are not yet calibrated against measured phone traces.
+- It is a deterministic plausibility policy, not location attestation; a pass cannot prove genuine location.
+
+Decision unchanged: keep GpsFixGate as the admission boundary and GpsDistanceAccumulator as the sole distance-credit path. Any future anti-cheat integration must produce one unified decision that preserves provider-transition semantics and multi-fix accumulation, with regression tests for short valid fixes, provider switches, stale gaps, stationary drift and measured walk/run/cycle traces. GPS rewards/payouts remain disabled.
