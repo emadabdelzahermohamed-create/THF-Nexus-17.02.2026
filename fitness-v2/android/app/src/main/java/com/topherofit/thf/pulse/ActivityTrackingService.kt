@@ -1100,9 +1100,14 @@ class ActivityTrackingService : Service(), SensorEventListener {
     private fun finishActivityInternal(): ActivitySnapshot {
         if (activityMode == null) return lastActivitySnapshot
         val final = ActivitySnapshotPolicy.finish(buildActivitySnapshot(active = false))
+        if (!clearActivityCheckpoint()) {
+            // Do not report a completed session when its durable checkpoint could not be cleared.
+            // Keep the foreground service and live sensors available so the user can retry.
+            saveActivityCheckpoint(force = true)
+            throw IllegalStateException("Unable to durably finish activity; the session remains active")
+        }
         lastActivitySnapshot = final
         unregisterActivitySources()
-        clearActivityCheckpoint()
         activityMode = null
         activityPaused = false
         activityPauseStartedElapsedMs = 0L
@@ -1237,20 +1242,22 @@ class ActivityTrackingService : Service(), SensorEventListener {
         }
         lastActivityCheckpointWriteElapsedMs = nowElapsed    }
 
-    private fun clearActivityCheckpoint() {
+    private fun clearActivityCheckpoint(): Boolean {
         val editor = getSharedPreferences(ACTIVITY_CHECKPOINT_PREFS, MODE_PRIVATE)
             .edit()
             .remove(ACTIVITY_CHECKPOINT_KEY)
             .remove("activity_paused")
-        if (!ActivitySessionCheckpointPersistencePolicy.persist(
-                forceSynchronously = true,
-                commit = editor::commit,
-                apply = editor::apply,
-            )
-        ) {
+        val persisted = ActivitySessionCheckpointPersistencePolicy.persist(
+            forceSynchronously = true,
+            commit = editor::commit,
+            apply = editor::apply,
+        )
+        if (!persisted) {
             android.util.Log.e(TAG, "Failed to synchronously clear the activity checkpoint")
+            return false
         }
         lastActivityCheckpointWriteElapsedMs = 0L
+        return true
     }
 
     private fun restorePersistedActivity(): Boolean {

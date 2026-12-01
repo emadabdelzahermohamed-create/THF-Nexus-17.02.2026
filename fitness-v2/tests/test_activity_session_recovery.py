@@ -99,5 +99,24 @@ class ActivitySessionRecoveryContractTest(unittest.TestCase):
         self.assertIn("rollback.apply()", finish)
         self.assertLess(finish.index("if (!persisted)"), finish.index("stopCurrentSession()"))
 
+    def test_in_app_finish_stays_live_when_checkpoint_clear_is_not_durable(self):
+        service = SERVICE.read_text()
+        finish_start = service.index("private fun finishActivityInternal()")
+        finish_end = service.index("private fun finishWorkoutInternal()", finish_start)
+        finish = service[finish_start:finish_end]
+
+        clear_start = service.index("private fun clearActivityCheckpoint(): Boolean")
+        clear_end = service.index("private fun restorePersistedActivity()", clear_start)
+        clear = service[clear_start:clear_end]
+
+        self.assertIn("if (!clearActivityCheckpoint())", finish)
+        self.assertLess(finish.index("if (!clearActivityCheckpoint())"), finish.index("unregisterActivitySources()"))
+        self.assertIn("saveActivityCheckpoint(force = true)", finish)
+        self.assertIn("throw IllegalStateException", finish)
+        self.assertIn("return false", clear)
+        self.assertIn("return true", clear)
+        self.assertLess(clear.index("if (!persisted)"), clear.index("lastActivityCheckpointWriteElapsedMs = 0L"))
+
+
 if __name__ == "__main__":
     unittest.main()
