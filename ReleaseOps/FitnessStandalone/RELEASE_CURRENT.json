@@ -1524,7 +1524,7 @@
     }
   },
   "canonical_branch_head_before_evidence_refresh": "a8692a06ff93a7bb1b293f9eac986402f3f020c6",
-  "canonical_app_source_sha": "fad03f360c1d9a474b62239025ff76fde7eeb087",
+  "canonical_app_source_sha": "218c9c78cdc17e9b4c622fe9f0204be6c93a7b05",
   "current_integrations": {
     "gps_health": {
       "pr": 267,
@@ -1603,34 +1603,25 @@
     }
   },
   "current_prs": {
-    "gps_307": {
-      "state": "open_draft",
-      "branch": "agent/codex/gps-fused-fallback-arbitration-20261122-r1",
-      "head_sha": "45b27cc6a04b48931291e821efc85e76569965fe",
-      "tested_base_sha": "826fc5b3df4d96e647246289e9c2cc604a0ed5bf",
-      "comparison_snapshot_base_sha": "2e6f2ee5132490917fafe7bfe99d4ded0f0170c7",
-      "ahead": 1,
-      "behind": 1,
-      "exact_head_ci_run": 45052702946,
-      "exact_head_ci_status": "PASS",
-      "artifact_id": 14766143584,
-      "artifact_zip_sha256": "e7b8d49d38ab6f1389488396a2c3ba33819c0fb93122994d7ac0ce63543a18a3",
-      "unsigned_aab_sha256": "74541210b5ed7775aad70c20948468e57da22e169906f237303fffad6780d6cc",
-      "source_fix": "Fused callback remains subscribed during framework fallback; lifecycle invalidation remains on unregister; source-contract regression added",
-      "physical_p0": "BLOCKED_NOT_RUN"
+    "merged": {
+      "316": "GPS/activity engine",
+      "317": "Health provenance",
+      "318": "notification Finish durability",
+      "320": "Health reader-scope guard",
+      "322": "fail-closed in-app Stop persistence guard",
+      "323": "Health source and swimming-device provenance tests",
+      "324": "two-phase crash-recoverable finished-activity acknowledgement",
+      "325": "exact Health Connect writer identity; no case/whitespace normalization"
     },
-    "gps_284": {
-      "state": "open_draft",
-      "head_sha": "274155eafdfff381009ef5814a621f32b225f1a8",
-      "ahead": 19,
-      "behind": 108,
-      "disposition": "stale, overlapping native GPS and shared UI; do not merge"
-    },
-    "health_308": {
-      "state": "merged",
-      "tested_source_sha": "44a84fa6a5a9abe47e89ac13cb8eef026864436a",
-      "merge_sha": "0b2b52d204fc94944a077a383db7c5cb785c9147",
-      "exact_head_ci_run": 45028206758
+    "open_priority": {
+      "93": "Draft; owns MainActivity/Manifest/Health/settings bridge; base is stale; requested scopes exceed five canonical permissions.",
+      "118": "Open physical P0 snapshot tooling; not mergeable; device offline.",
+      "137": "Open legacy Health permission guard; superseded by #320/#323; do not merge duplicate.",
+      "224": "Draft offline active-workout demo motion; shared WebView files and physical acceptance incomplete.",
+      "248": "Draft display-only GPS route smoother; no verified production call site; never a metric source.",
+      "284": "Draft GPS map/provider fallback; 19 ahead / 219 behind, 13 files, no current-head CI; do not merge wholesale.",
+      "321": "Open physical acceptance issue; source handoff implementation merged in #324; process-death QA pending.",
+      "216/217": "Draft stacked workout resume/stale-state pair; no exact-head CI; never merge #216 alone."
     }
   },
   "lease_registry": {
@@ -4035,7 +4026,7 @@
     }
   },
   "canonical_releaseops_parent_before_20261124_checkpoint": "62e7cbf90c6d13656b0035f8fc86b1bf6b8bb683",
-  "canonical_application_head": "841b0424f666d2a767af5676ad574ce9325cda52",
+  "canonical_application_head": "218c9c78cdc17e9b4c622fe9f0204be6c93a7b05",
   "canonical_branch_head_before_release_pointer_update": "394c312dc8cd7295754e360d85944927bccfad42",
   "canonical_branch_head_before_final_docs_reconciliation": "29ceacb0200bb1da26d7efe5535fa4cfa74b8a29",
   "gps_current_head_ci": {
@@ -4562,8 +4553,8 @@
     "competition_metric": "strength_volume_kg_reps provisional only",
     "no_gps_payouts": true
   },
-  "release_pointer_update_base_sha": "394c312dc8cd7295754e360d85944927bccfad42",
-  "release_ops_checkpoint_commit": "394c312dc8cd7295754e360d85944927bccfad42",
+  "release_pointer_update_base_sha": "7c15f069534018b09cdce50cc16b68c2521ea8c3",
+  "release_ops_checkpoint_commit": "7c15f069534018b09cdce50cc16b68c2521ea8c3",
   "latest_integrator_recheck_20261129": {
     "observed_at": "2026-11-29T18:23:31Z",
     "canonical_branch_tip": "0ece6f176b1fd1d13c6b9997d8e4b7a408a03fb5",
@@ -4891,6 +4882,204 @@
     "device": {
       "desktop_commander": "OFFLINE",
       "last_seen_hours": 343,
+      "device": "Samsung SM-A217F",
+      "session_state": "UNKNOWN",
+      "physical_p0": "BLOCKED_NOT_RUN",
+      "adb_or_device_mutation": false
+    },
+    "next_version_code": {
+      "value": 51020,
+      "status": "UNALLOCATED",
+      "allocation_gates": [
+        "owner Play/API write prerequisites verified",
+        "GCP signing-key access verified",
+        "exact final-head Android CI PASS",
+        "physical P0 PASS"
+      ]
+    },
+    "no_release_or_play_mutation": true
+  },
+  "activity_finish_durability": {
+    "issue": 321,
+    "state": "OPEN_PHYSICAL_QA_PENDING",
+    "pr322": "MERGED_FAIL_CLOSED_CLEAR_FAILURE_ONLY",
+    "pr324": {
+      "status": "MERGED",
+      "tested_source_sha": "23dcfb821f4767a212124737ccde74b927aca699",
+      "exact_head_run": 46823802752,
+      "merge_sha": "218c9c78cdc17e9b4c622fe9f0204be6c93a7b05",
+      "source_contract_tests": 45,
+      "product_tests": 85,
+      "backend_tests": 29,
+      "android_api36_build": "SUCCESS",
+      "post_merge_blobs_verified": 5
+    },
+    "successful_clear_native_to_webview_ack_gap": "SOURCE_IMPLEMENTED_TWO_PHASE_PEEK_WRITE_ACK; physical process-death/retry acceptance remains open.",
+    "main_activity_owner_pr": 93
+  },
+  "health": {
+    "canonical_permissions": 5,
+    "read_metric_families": [
+      "STEPS",
+      "EXERCISE_SESSIONS",
+      "DISTANCE",
+      "ACTIVE_CALORIES"
+    ],
+    "heart_rate_reader": false,
+    "heart_rate_permission": false,
+    "source_device_policy_tests_pr323": "MERGED_METADATA_LEVEL_NOT_HARDWARE_ATTESTATION",
+    "exact_writer_identity_pr325": {
+      "status": "MERGED",
+      "tested_source_sha": "6972fdebe5aa9c572b73981dffc3a367ad5ff979",
+      "exact_head_run": 46896403690,
+      "merge_sha": "02e5799f254aeb6d2cc52ab6240f1e0552a5d43b",
+      "package_identity": "EXACT_STRING_NO_CASE_OR_WHITESPACE_NORMALIZATION",
+      "hardware_attestation": false
+    }
+  },
+  "device": {
+    "desktop_commander": "OFFLINE",
+    "last_seen_hours": 368,
+    "device": "Samsung SM-A217F",
+    "session_state": "UNKNOWN",
+    "physical_p0": "BLOCKED_NOT_RUN",
+    "adb_or_device_mutation": false
+  },
+  "gps_map_pr284_20261202": {
+    "branch": "agent/codex/gps-open-source-stack-20261109",
+    "current_head": "274155eafdfff381009ef5814a621f32b225f1a8",
+    "canonical_application_head": "218c9c78cdc17e9b4c622fe9f0204be6c93a7b05",
+    "ahead": 19,
+    "behind": 219,
+    "changed_files": 13,
+    "exact_head_ci": "NONE",
+    "historical_run": 42694452852,
+    "historical_run_source_sha": "3fcbe6acbb4dc660284c74c8392818996e1de7ee",
+    "historical_artifact_id": 13707718861,
+    "historical_artifact_currently_listed": false,
+    "status": "DRAFT_DO_NOT_MERGE",
+    "canonical_map_already_present": true,
+    "unique_delta": "Location Settings bridge/button only after #93 releases MainActivity/Manifest ownership"
+  },
+  "latest_checkpoint_20261202": {
+    "observed_at": "2026-12-02T19:50:41+02:00",
+    "canonical_branch": "agent/codex/fitness-recovery/20261023",
+    "canonical_application_head": "218c9c78cdc17e9b4c622fe9f0204be6c93a7b05",
+    "package": "com.topherofit.thf.pulse",
+    "merged_prs": [
+      {
+        "pr": 325,
+        "source_sha": "6972fdebe5aa9c572b73981dffc3a367ad5ff979",
+        "run_id": 46896403690,
+        "merge_sha": "02e5799f254aeb6d2cc52ab6240f1e0552a5d43b",
+        "artifact_id": 15612781007,
+        "artifact_zip_sha256_ci_reported": "5218883c94b19887ecaef04b25aa4da7c297ce8b34678441a4a3b0fd3f069515",
+        "qa_apk_sha256_ci_reported": "a67ef3a5af6819229232ddfe4b05d61f65d17d5486cc9c57933d2793994c8aab",
+        "unsigned_validation_aab_sha256_ci_reported": "bc7940a95f959e9e77d97648f320fa4dbaae3eb77524dd9991d4b3475dce45a1",
+        "tests": {
+          "product": 85,
+          "source_contract": 42,
+          "backend": 29,
+          "android_api36_build": "SUCCESS",
+          "android_unit_task": "SUCCESS"
+        },
+        "exact_head_ci": "PASS",
+        "post_merge_blobs_verified": 6
+      },
+      {
+        "pr": 324,
+        "source_sha": "23dcfb821f4767a212124737ccde74b927aca699",
+        "run_id": 46823802752,
+        "merge_sha": "218c9c78cdc17e9b4c622fe9f0204be6c93a7b05",
+        "artifact_id": 15575939325,
+        "artifact_zip_sha256_ci_reported": "8c908b5e507248eded399b1e22c9fc9776efd99a72c697728d478832836e1823",
+        "tests": {
+          "product": 85,
+          "source_contract": 45,
+          "backend": 29,
+          "android_api36_build": "SUCCESS",
+          "android_unit_task": "SUCCESS"
+        },
+        "exact_head_ci": "PASS",
+        "post_merge_blobs_verified": 5
+      }
+    ],
+    "handoffs_disjoint": true,
+    "combined_merge_tree_exact_head_ci": "NOT_RUN",
+    "signed_aab": "NONE",
+    "version_code_allocated": false,
+    "play_upload_attempted": false
+  },
+  "latest_play_probe_attempt_20261202": {
+    "run_id": 45872277536,
+    "run_attempt": 4,
+    "queued_at": "2026-12-02T17:52:55Z",
+    "status": "QUEUED",
+    "jobs_returned": 0,
+    "artifact_id": null,
+    "fresh_readback_completed": false,
+    "no_play_mutation_claimed": true
+  },
+  "latest_integrator_recheck_20261202": {
+    "observed_at": "2026-12-02T19:50:41+02:00",
+    "canonical_branch": "agent/codex/fitness-recovery/20261023",
+    "canonical_branch_tip_before_release_pointer_update": "7c15f069534018b09cdce50cc16b68c2521ea8c3",
+    "canonical_application_head": "218c9c78cdc17e9b4c622fe9f0204be6c93a7b05",
+    "merged_prs": [
+      324,
+      325
+    ],
+    "gps_map_pr284": {
+      "branch": "agent/codex/gps-open-source-stack-20261109",
+      "current_head": "274155eafdfff381009ef5814a621f32b225f1a8",
+      "canonical_application_head": "218c9c78cdc17e9b4c622fe9f0204be6c93a7b05",
+      "ahead": 19,
+      "behind": 219,
+      "changed_files": 13,
+      "exact_head_ci": "NONE",
+      "historical_run": 42694452852,
+      "historical_run_source_sha": "3fcbe6acbb4dc660284c74c8392818996e1de7ee",
+      "historical_artifact_id": 13707718861,
+      "historical_artifact_currently_listed": false,
+      "status": "DRAFT_DO_NOT_MERGE",
+      "canonical_map_already_present": true,
+      "unique_delta": "Location Settings bridge/button only after #93 releases MainActivity/Manifest ownership"
+    },
+    "latest_completed_play_readback": {
+      "run_id": 45872277536,
+      "rerun_job_id": 142838066709,
+      "observed_at": "2026-12-01T17:21:11Z",
+      "internal": {
+        "version_code": 51019,
+        "status": "completed"
+      },
+      "alpha": {
+        "version_code": 51007,
+        "status": "draft"
+      },
+      "production": "NOT_VERIFIED_NOT_LISTED",
+      "artifact_id": 15516432034,
+      "artifact_zip_sha256": "c884d908ff8b80fbfda8e3362603f870c44ebe739b03ad32e08894461d0db07f",
+      "embedded_json_sha256": "09e7a346e5e1c893d4323d20105d8f4d63",
+      "artifact_download_sha256_verified": true,
+      "fresh_live_readback": true,
+      "upload_attempted": false,
+      "commit_attempted": false,
+      "probe_semantics": "Temporary empty Play edit created to read details/listings/tracks and deleted in finally; no listing, track, release, version, upload or commit mutation."
+    },
+    "current_play_probe_attempt": {
+      "run_id": 45872277536,
+      "run_attempt": 4,
+      "queued_at": "2026-12-02T17:52:55Z",
+      "status": "QUEUED",
+      "jobs_returned": 0,
+      "artifact_id": null,
+      "fresh_readback_completed": false,
+      "no_play_mutation_claimed": true
+    },
+    "device": {
+      "desktop_commander": "OFFLINE",
+      "last_seen_hours": 368,
       "device": "Samsung SM-A217F",
       "session_state": "UNKNOWN",
       "physical_p0": "BLOCKED_NOT_RUN",
