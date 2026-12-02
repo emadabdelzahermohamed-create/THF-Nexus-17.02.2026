@@ -36,6 +36,48 @@ import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.max
 
+private fun finishedActivityPayload(snapshot: ActivitySnapshot): String {
+    val activityId = ActivityFinishHandoffPolicy.activityId(snapshot.startedAtWallMs)
+        ?: throw IllegalArgumentException("Finished activity is missing its stable start identity")
+    val route = JSONArray()
+    snapshot.route.forEach { point ->
+        route.put(
+            JSONObject()
+                .put("lat", point.latitude)
+                .put("lng", point.longitude)
+                .put("altitudeMetres", point.altitudeMetres)
+                .put("accuracyMetres", point.accuracyMetres)
+                .put("elapsedMs", point.elapsedMs),
+        )
+    }
+    return JSONObject()
+        .put("activityId", activityId)
+        .put("active", false)
+        .put("paused", false)
+        .put("phase", snapshot.phase.wireName)
+        .put("mode", snapshot.mode?.wireName ?: "")
+        .put("startedAtWallMs", snapshot.startedAtWallMs)
+        .put("elapsedMs", snapshot.elapsedMs)
+        .put("distanceMetres", snapshot.distanceMetres)
+        .put("steps", snapshot.stepDelta)
+        .put("currentSpeedKph", 0.0)
+        .put("averageSpeedKph", snapshot.averageSpeedKph)
+        .put("paceMinutesPerKm", snapshot.paceMinutesPerKm)
+        .put("estimatedCaloriesKcal", snapshot.estimatedCaloriesKcal)
+        .put("gpsPointCount", snapshot.gpsPointCount)
+        .put("lastAccuracyMetres", snapshot.lastAccuracyMetres)
+        .put("observedAccuracyMetres", snapshot.observedAccuracyMetres)
+        .put("gpsFixState", snapshot.gpsFixState)
+        .put("route", route)
+        .toString()
+}
+
+private fun pendingFinishedActivityId(payload: String): String? = runCatching {
+    val snapshot = JSONObject(payload)
+    snapshot.optString("activityId").takeIf { it.isNotBlank() }
+        ?: ActivityFinishHandoffPolicy.activityId(snapshot.optLong("startedAtWallMs"))
+}.getOrNull()
+
 /**
  * Owns any live tracking session so collection is independent from MainActivity/WebView lifecycle.
  * A foreground notification is deliberately required: if the UI goes to the background, the user
@@ -48,6 +90,9 @@ class ActivityTrackingService : Service(), SensorEventListener {
         const val ACTION_STOP_TRACKING = "com.topherofit.thf.pulse.STOP_TRACKING"
         const val ACTION_RESTORE_ACTIVITY = "com.topherofit.thf.pulse.RESTORE_ACTIVITY"
         private const val PENDING_FINISHED_ACTIVITY_KEY = "pending_finished_activity_json"
+        private const val PENDING_FINISHED_ACTIVITY_ACK_KEY = "pending_finished_activity_ack_id"
+        private const val WEB_PREFS_NAME = "thf_fitness_v2_local"
+        private const val WEB_FINISHED_ACTIVITY_ACK_KEY = "web_activityFinishAck"
         const val ACTION_PAUSE_TRACKING = "com.topherofit.thf.pulse.PAUSE_TRACKING"
         const val ACTION_RESUME_TRACKING = "com.topherofit.thf.pulse.RESUME_TRACKING"
         const val EXTRA_MODE = "mode"
@@ -165,10 +210,64 @@ class ActivityTrackingService : Service(), SensorEventListener {
 
         fun resumeActivity() { instance?.resumeActivityInternal() }
 
+        /**
+         * Returns an unacknowledged finished snapshot without consuming it. The WebView first
+         * persists the activity, then writes the matching ID through the existing setPref bridge.
+         * Promote that bridge marker to this store with a synchronous commit before removing the
+         * pending snapshot. If the process dies between the two commits, the durable marker lets
+         * the next read finish the removal without losing the already-persisted WebView record.
+         */
         fun takePendingFinishedActivitySnapshot(context: Context): String {
             val prefs = context.getSharedPreferences(ACTIVITY_CHECKPOINT_PREFS, Context.MODE_PRIVATE)
             val pending = prefs.getString(PENDING_FINISHED_ACTIVITY_KEY, "") ?: ""
-            if (pending.isNotBlank()) prefs.edit().remove(PENDING_FINISHED_ACTIVITY_KEY).apply()
+            val webPreferences = context.getSharedPreferences(WEB_PREFS_NAME, Context.MODE_PRIVATE)
+            if (pending.isBlank()) {
+                prefs.edit().remove(PENDING_FINISHED_ACTIVITY_ACK_KEY).commit()
+                webPreferences.edit().remove(WEB_FINISHED_ACTIVITY_ACK_KEY).commit()
+                return ""
+            }
+
+            val pendingId = pendingFinishedActivityId(pending) ?: return pending
+            val durableAcknowledgementId = prefs.getString(PENDING_FINISHED_ACTIVITY_ACK_KEY, null)
+            if (ActivityFinishHandoffPolicy.hasMatchingAcknowledgement(pendingId, durableAcknowledgementId)) {
+                val removed = prefs.edit()
+                    .remove(PENDING_FINISHED_ACTIVITY_KEY)
+                    .remove(PENDING_FINISHED_ACTIVITY_ACK_KEY)
+                    .commit()
+                if (!removed) {
+                    prefs.edit()
+                        .putString(PENDING_FINISHED_ACTIVITY_KEY, pending)
+                        .putString(PENDING_FINISHED_ACTIVITY_ACK_KEY, pendingId)
+                        .apply()
+                    android.util.Log.e(TAG, "Failed to remove an acknowledged finished activity snapshot")
+                    return pending
+                }
+                webPreferences.edit().remove(WEB_FINISHED_ACTIVITY_ACK_KEY).commit()
+                return ""
+            }
+
+            val webAcknowledgementId = webPreferences.getString(WEB_FINISHED_ACTIVITY_ACK_KEY, null)
+            if (ActivityFinishHandoffPolicy.hasMatchingAcknowledgement(pendingId, webAcknowledgementId)) {
+                val prepared = prefs.edit().putString(PENDING_FINISHED_ACTIVITY_ACK_KEY, pendingId).commit()
+                if (!prepared) {
+                    android.util.Log.e(TAG, "Failed to durably prepare finished activity acknowledgement")
+                    return pending
+                }
+                val removed = prefs.edit()
+                    .remove(PENDING_FINISHED_ACTIVITY_KEY)
+                    .remove(PENDING_FINISHED_ACTIVITY_ACK_KEY)
+                    .commit()
+                if (!removed) {
+                    prefs.edit()
+                        .putString(PENDING_FINISHED_ACTIVITY_KEY, pending)
+                        .putString(PENDING_FINISHED_ACTIVITY_ACK_KEY, pendingId)
+                        .apply()
+                    android.util.Log.e(TAG, "Finished activity acknowledgement removal will be retried")
+                    return pending
+                }
+                webPreferences.edit().remove(WEB_FINISHED_ACTIVITY_ACK_KEY).commit()
+                return ""
+            }
             return pending
         }
 
@@ -1097,14 +1196,67 @@ class ActivityTrackingService : Service(), SensorEventListener {
         }
     }
 
+    private fun persistFinishedActivitySnapshot(snapshot: ActivitySnapshot): Boolean {
+        val preferences = getSharedPreferences(ACTIVITY_CHECKPOINT_PREFS, MODE_PRIVATE)
+        val previousPendingFinished = preferences.getString(PENDING_FINISHED_ACTIVITY_KEY, null)
+        val previousPendingId = previousPendingFinished
+            ?.takeIf { it.isNotBlank() }
+            ?.let(::pendingFinishedActivityId)
+        val previousDurableAcknowledgementId =
+            preferences.getString(PENDING_FINISHED_ACTIVITY_ACK_KEY, null)
+        val webPreferences = getSharedPreferences(WEB_PREFS_NAME, MODE_PRIVATE)
+        val webAcknowledgementId = webPreferences.getString(WEB_FINISHED_ACTIVITY_ACK_KEY, null)
+
+        if (!ActivityFinishHandoffPolicy.canReplacePending(
+                pendingPayloadExists = !previousPendingFinished.isNullOrBlank(),
+                pendingId = previousPendingId,
+                webAcknowledgementId = webAcknowledgementId,
+                durableAcknowledgementId = previousDurableAcknowledgementId,
+            )
+        ) {
+            android.util.Log.e(TAG, "Refusing to replace a finished activity that WebView has not acknowledged")
+            return false
+        }
+
+        val editor = preferences.edit()
+            .putString(PENDING_FINISHED_ACTIVITY_KEY, finishedActivityPayload(snapshot))
+            .remove(PENDING_FINISHED_ACTIVITY_ACK_KEY)
+            .remove(ACTIVITY_CHECKPOINT_KEY)
+            .remove("activity_paused")
+        val persisted = ActivitySessionCheckpointPersistencePolicy.persist(
+            forceSynchronously = true,
+            commit = editor::commit,
+            apply = editor::apply,
+        )
+        if (!persisted) {
+            val rollback = preferences.edit()
+            if (previousPendingFinished.isNullOrBlank()) {
+                rollback.remove(PENDING_FINISHED_ACTIVITY_KEY)
+            } else {
+                rollback.putString(PENDING_FINISHED_ACTIVITY_KEY, previousPendingFinished)
+            }
+            if (previousDurableAcknowledgementId == null) {
+                rollback.remove(PENDING_FINISHED_ACTIVITY_ACK_KEY)
+            } else {
+                rollback.putString(PENDING_FINISHED_ACTIVITY_ACK_KEY, previousDurableAcknowledgementId)
+            }
+            rollback.apply()
+            android.util.Log.e(TAG, "Failed to atomically persist the finished activity handoff")
+            return false
+        }
+        webPreferences.edit().remove(WEB_FINISHED_ACTIVITY_ACK_KEY).commit()
+        lastActivityCheckpointWriteElapsedMs = 0L
+        return true
+    }
+
     private fun finishActivityInternal(): ActivitySnapshot {
         if (activityMode == null) return lastActivitySnapshot
         val final = ActivitySnapshotPolicy.finish(buildActivitySnapshot(active = false))
-        if (!clearActivityCheckpoint()) {
-            // Do not report a completed session when its durable checkpoint could not be cleared.
-            // Keep the foreground service and live sensors available so the user can retry.
+        if (!persistFinishedActivitySnapshot(final)) {
+            // Keep the same live session, sensors and notification until its finished snapshot
+            // can be handed off durably and any older pending snapshot has been acknowledged.
             saveActivityCheckpoint(force = true)
-            throw IllegalStateException("Unable to durably finish activity; the session remains active")
+            throw IllegalStateException("Unable to durably hand off finished activity; the session remains active")
         }
         lastActivitySnapshot = final
         unregisterActivitySources()
@@ -1140,46 +1292,12 @@ class ActivityTrackingService : Service(), SensorEventListener {
     private fun finishFromNotification() {
         if (activityMode != null) {
             val final = ActivitySnapshotPolicy.finish(buildActivitySnapshot(active = false))
-            val route = JSONArray()
-            final.route.forEach { point ->
-                route.put(JSONObject().put("lat", point.latitude).put("lng", point.longitude)
-                    .put("altitudeMetres", point.altitudeMetres).put("accuracyMetres", point.accuracyMetres)
-                    .put("elapsedMs", point.elapsedMs))
-            }
-            val payload = JSONObject().put("active", false).put("paused", false)
-                .put("phase", final.phase.wireName).put("mode", final.mode?.wireName ?: "")
-                .put("startedAtWallMs", final.startedAtWallMs).put("elapsedMs", final.elapsedMs)
-                .put("distanceMetres", final.distanceMetres).put("steps", final.stepDelta)
-                .put("currentSpeedKph", 0.0).put("averageSpeedKph", final.averageSpeedKph)
-                .put("paceMinutesPerKm", final.paceMinutesPerKm).put("estimatedCaloriesKcal", final.estimatedCaloriesKcal)
-                .put("gpsPointCount", final.gpsPointCount).put("lastAccuracyMetres", final.lastAccuracyMetres)
-                .put("observedAccuracyMetres", final.observedAccuracyMetres).put("gpsFixState", final.gpsFixState)
-                .put("route", route)
-            val preferences = getSharedPreferences(ACTIVITY_CHECKPOINT_PREFS, MODE_PRIVATE)
-            val previousPendingFinished = preferences.getString(PENDING_FINISHED_ACTIVITY_KEY, null)
-            val editor = preferences.edit()
-                .putString(PENDING_FINISHED_ACTIVITY_KEY, payload.toString())
-                .remove(ACTIVITY_CHECKPOINT_KEY)
-                .remove("activity_paused")
-            val persisted = ActivitySessionCheckpointPersistencePolicy.persist(
-                forceSynchronously = true,
-                commit = editor::commit,
-                apply = editor::apply,
-            )
-            if (!persisted) {
-                android.util.Log.e(TAG, "Failed to atomically persist notification-finished activity; retaining the active session")
-                val rollback = preferences.edit()
-                if (previousPendingFinished == null) {
-                    rollback.remove(PENDING_FINISHED_ACTIVITY_KEY)
-                } else {
-                    rollback.putString(PENDING_FINISHED_ACTIVITY_KEY, previousPendingFinished)
-                }
-                rollback.apply()
+            if (!persistFinishedActivitySnapshot(final)) {
+                android.util.Log.e(TAG, "Notification Stop remains active until the finished activity handoff is durable")
                 saveActivityCheckpoint(force = true)
                 notificationManager.notify(NOTIFICATION_ID, buildNotification())
                 return
             }
-            lastActivityCheckpointWriteElapsedMs = 0L
         }
         stopCurrentSession()
     }
