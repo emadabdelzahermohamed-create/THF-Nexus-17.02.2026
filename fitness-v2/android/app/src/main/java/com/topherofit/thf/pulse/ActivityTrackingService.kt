@@ -235,6 +235,10 @@ class ActivityTrackingService : Service(), SensorEventListener {
                     .remove(PENDING_FINISHED_ACTIVITY_ACK_KEY)
                     .commit()
                 if (!removed) {
+                    prefs.edit()
+                        .putString(PENDING_FINISHED_ACTIVITY_KEY, pending)
+                        .putString(PENDING_FINISHED_ACTIVITY_ACK_KEY, pendingId)
+                        .apply()
                     android.util.Log.e(TAG, "Failed to remove an acknowledged finished activity snapshot")
                     return pending
                 }
@@ -254,6 +258,10 @@ class ActivityTrackingService : Service(), SensorEventListener {
                     .remove(PENDING_FINISHED_ACTIVITY_ACK_KEY)
                     .commit()
                 if (!removed) {
+                    prefs.edit()
+                        .putString(PENDING_FINISHED_ACTIVITY_KEY, pending)
+                        .putString(PENDING_FINISHED_ACTIVITY_ACK_KEY, pendingId)
+                        .apply()
                     android.util.Log.e(TAG, "Finished activity acknowledgement removal will be retried")
                     return pending
                 }
