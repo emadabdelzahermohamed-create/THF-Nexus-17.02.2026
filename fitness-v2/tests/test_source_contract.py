@@ -952,5 +952,70 @@ class GpsStationarySpeedAccuracySourceContractTest(unittest.TestCase):
         self.assertNotIn("clearActivityCheckpoint()", restore_failure)
 
 
+
+class ActivityFinishHandoffSourceContractTest(unittest.TestCase):
+    def test_notification_and_in_app_stop_share_atomic_native_handoff(self):
+        service = (ANDROID / "app" / "src" / "main" / "java" / "com" / "topherofit" / "thf" / "pulse" / "ActivityTrackingService.kt").read_text()
+        finish_start = service.index("private fun finishActivityInternal()")
+        finish_end = service.index("private fun finishWorkoutInternal()", finish_start)
+        finish = service[finish_start:finish_end]
+        notification_start = service.index("private fun finishFromNotification()")
+        notification_end = service.index("private fun stopCurrentSession(", notification_start)
+        notification = service[notification_start:notification_end]
+        persist_start = service.index("private fun persistFinishedActivitySnapshot(")
+        persist_end = service.index("private fun finishActivityInternal()", persist_start)
+        persist = service[persist_start:persist_end]
+
+        self.assertIn("persistFinishedActivitySnapshot(final)", finish)
+        self.assertIn("persistFinishedActivitySnapshot(final)", notification)
+        self.assertIn("finishedActivityPayload(snapshot)", persist)
+        self.assertIn("putString(PENDING_FINISHED_ACTIVITY_KEY", persist)
+        self.assertIn("remove(ACTIVITY_CHECKPOINT_KEY)", persist)
+        self.assertIn("forceSynchronously = true", persist)
+        self.assertIn("commit = editor::commit", persist)
+        self.assertIn("if (!persisted)", persist)
+        self.assertIn("saveActivityCheckpoint(force = true)", finish)
+        self.assertIn("saveActivityCheckpoint(force = true)", notification)
+
+    def test_native_pending_snapshot_requires_matching_webview_ack_and_durable_promotion(self):
+        service = (ANDROID / "app" / "src" / "main" / "java" / "com" / "topherofit" / "thf" / "pulse" / "ActivityTrackingService.kt").read_text()
+        main = (ANDROID / "app" / "src" / "main" / "java" / "com" / "topherofit" / "thf" / "pulse" / "MainActivity.kt").read_text()
+        take_start = service.index("fun takePendingFinishedActivitySnapshot(context: Context)")
+        take_end = service.index("fun finishActivity(): ActivitySnapshot", take_start)
+        take = service[take_start:take_end]
+
+        self.assertIn('private const val WEB_PREFS_NAME = "thf_fitness_v2_local"', service)
+        self.assertIn('private const val WEB_FINISHED_ACTIVITY_ACK_KEY = "web_activityFinishAck"', service)
+        self.assertIn('private const val PREFS = "thf_fitness_v2_local"', main)
+        self.assertIn('putString("web_$key", value.orEmpty())', main)
+        self.assertIn("PENDING_FINISHED_ACTIVITY_ACK_KEY", take)
+        self.assertIn("ActivityFinishHandoffPolicy.hasMatchingAcknowledgement", take)
+        self.assertIn("val prepared = prefs.edit().putString(PENDING_FINISHED_ACTIVITY_ACK_KEY, pendingId).commit()", take)
+        self.assertIn("val removed = prefs.edit()", take)
+        self.assertNotIn("prefs.edit().remove(PENDING_FINISHED_ACTIVITY_KEY).apply()", take)
+
+    def test_webview_ack_follows_verified_persistent_history_write_for_both_stop_paths(self):
+        app = (ANDROID / "app" / "src" / "main" / "assets" / "pulse" / "app.js").read_text()
+        self.assertIn("let storeDurable = false", app)
+        persist_start = app.index("function persistFinishedActivity(snapshot,notify=false)")
+        persist_end = app.index("function acknowledgeFinishedActivity(snapshot)", persist_start)
+        persist = app[persist_start:persist_end]
+        ack_start = persist_end
+        ack_end = app.index("function recoverPendingActivitySession()", ack_start)
+        acknowledge = app[ack_start:ack_end]
+        recover_start = ack_end
+        recover_end = app.index("function stopAndSaveActivity()", recover_start)
+        recover = app[recover_start:recover_end]
+        stop_start = recover_end
+        stop_end = app.index("function renderActivityHistory()", stop_start)
+        stop = app[stop_start:stop_end]
+
+        self.assertIn("if(!storeDurable", persist)
+        self.assertLess(persist.index("store.setItem"), persist.index("store.getItem"))
+        self.assertLess(acknowledge.index("N.setPref('activityFinishAck',id)"), acknowledge.index("N.takePendingFinishedActivitySnapshot()"))
+        self.assertLess(recover.index("persistFinishedActivity(snapshot,false)"), recover.index("acknowledgeFinishedActivity(snapshot)"))
+        self.assertLess(stop.index("persistFinishedActivity(snapshot,true)"), stop.index("acknowledgeFinishedActivity(snapshot)"))
+
+
 if __name__ == "__main__":
     unittest.main()

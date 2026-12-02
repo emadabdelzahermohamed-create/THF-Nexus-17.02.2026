@@ -5,9 +5,20 @@
   const PROGRAMS = Array.isArray(window.THF_PROGRAMS) ? window.THF_PROGRAMS : [];
   const motionManifest = window.THF_MOTION_MANIFEST || {};
   const $ = id => document.getElementById(id);
+  let storeDurable = false;
   const store = (() => {
-    try { localStorage.setItem('__thf_probe', '1'); localStorage.removeItem('__thf_probe'); return localStorage; }
-    catch { const memory = new Map(); return {getItem:key=>memory.get(key)||null,setItem:(key,value)=>memory.set(key,String(value)),removeItem:key=>memory.delete(key)}; }
+    try {
+      localStorage.setItem('__thf_probe', '1');
+      const probePassed = localStorage.getItem('__thf_probe') === '1';
+      localStorage.removeItem('__thf_probe');
+      if (!probePassed) throw new Error('localStorage probe failed');
+      storeDurable = true;
+      return localStorage;
+    } catch {
+      storeDurable = false;
+      const memory = new Map();
+      return {getItem:key=>memory.get(key)||null,setItem:(key,value)=>memory.set(key,String(value)),removeItem:key=>memory.delete(key)};
+    }
   })();
   const voiceGuidance = window.THFVoiceGuidance.createVoiceGuidance({
     storage: store,
@@ -43,8 +54,8 @@
   Object.assign(COPY.en, {readinessToday:"Today's readiness",todaySummary:"Today's summary",trainContentType:'Training content type',programSections:'Program sections',clearSearch:'Clear search',trainingSections:'Training sections',volumeChartLabel:'Training volume chart',onboardingBenefitsLabel:'Plan benefits',close:'Close'});
   Object.assign(COPY.ar, {sensorEvidence:'قياس الحركة',sensorVerified:'حساسات الهاتف',sensorWaiting:'بانتظار بيانات الحركة',stepsLive:'الخطوات',detectorEvents:'نبضات الخطوة',confidence:'الثقة',sensorSamples:'عينات الحركة',manualUnverified:'يدوي / غير موثق'});
   Object.assign(COPY.en, {sensorEvidence:'Motion evidence',sensorVerified:'Phone sensors',sensorWaiting:'Waiting for motion data',stepsLive:'Steps',detectorEvents:'Step events',confidence:'Confidence',sensorSamples:'Motion samples',manualUnverified:'Manual / unverified'});
-  Object.assign(COPY.ar, {activityEyebrow:'نشاط فعلي بالخارج',activityQuickTitle:'ابدأ نشاطًا بـ GPS',activityQuickHint:'المشي والجري وركوب الدراجة جلسات مستقلة عن برامج التمارين، وتستمر في الخلفية بإشعار دائم.',activityTitle:'المشي والجري والدراجة',backgroundReady:'يستمر بالخلفية',walk:'مشي',run:'جري',cycle:'دراجة',gpsSteps:'GPS + خطوات',gpsSpeed:'GPS + سرعة',selectActivity:'اختر نشاطًا للبدء',gpsWaiting:'جارٍ تثبيت موقع عالي الدقة',gpsFiltered:'تم رصد الموقع — النقطة لم تُقبل لاحتساب المسافة',gpsStale:'إشارة الموقع متوقفة',gpsOff:'الموقع مغلق',gpsRouteHint:'بانتظار تثبيت موقع حديث لعرض خريطتك ومسارك الحقيقي.',pace:'الوتيرة',speed:'السرعة',gpsAccuracy:'دقة GPS',mapRecenter:'إعادة التمركز',mapGoogle:'فتح في خرائط Google',activityMapLabel:'خريطة مسار النشاط',live:'مباشر',activityBackgroundHint:'يمكنك قفل الشاشة أو فتح تطبيق آخر؛ الإشعار الدائم يؤكد أن الجلسة ما زالت تعمل.',stopAndSaveActivity:'إيقاف وحفظ النشاط',recentActivities:'آخر الأنشطة',backToday:'العودة لليوم',weightKg:'الوزن لحساب السعرات',activitySaved:'تم حفظ النشاط.',pauseActivity:'إيقاف مؤقت',resumeActivity:'استئناف',activityAutoPauseLeave:'إيقاف الجلسة مؤقتًا عند مغادرة شاشة النشاط',activityPermissionNeeded:'اسمح بالموقع وقياس النشاط لبدء التتبع.',activityRunning:'النشاط مستمر بالخلفية',impactPeak:'قمة التسارع',rotationPeak:'قمة الدوران',stability:'الثبات',motionSamplesShort:'عينات الحركة',stepEventsShort:'نبضات الخطوة'});
-  Object.assign(COPY.en, {activityEyebrow:'Outdoor activity',activityQuickTitle:'Start a GPS activity',activityQuickHint:'Walking, running and cycling are independent activity sessions, separate from workout programs, and continue in the background with an ongoing notification.',activityTitle:'Walk, run and cycle',backgroundReady:'Background ready',walk:'Walk',run:'Run',cycle:'Cycle',gpsSteps:'GPS + steps',gpsSpeed:'GPS + speed',selectActivity:'Choose an activity to start',gpsWaiting:'Acquiring high-accuracy location',gpsFiltered:'Location observed — fix not accepted for distance',gpsStale:'Location signal stalled',gpsOff:'Location is off',gpsRouteHint:'Waiting for a fresh GPS fix to show your map and real route.',pace:'Pace',speed:'Speed',gpsAccuracy:'GPS accuracy',mapRecenter:'Recenter map',mapGoogle:'Open in Google Maps',activityMapLabel:'Activity route map',live:'live',activityBackgroundHint:'You can lock the screen or open another app; the ongoing notification confirms tracking is still active.',stopAndSaveActivity:'Stop and save activity',recentActivities:'Recent activities',backToday:'Back to Today',weightKg:'Weight for calorie estimate',activitySaved:'Activity saved.',pauseActivity:'Pause',resumeActivity:'Resume',activityAutoPauseLeave:'Pause the session when leaving the activity screen',activityPermissionNeeded:'Allow location and activity access to start tracking.',activityRunning:'Activity continues in background',impactPeak:'Acceleration peak',rotationPeak:'Rotation peak',stability:'Stability',motionSamplesShort:'Motion samples',stepEventsShort:'Step events'});
+  Object.assign(COPY.ar, {activityEyebrow:'نشاط فعلي بالخارج',activityQuickTitle:'ابدأ نشاطًا بـ GPS',activityQuickHint:'المشي والجري وركوب الدراجة جلسات مستقلة عن برامج التمارين، وتستمر في الخلفية بإشعار دائم.',activityTitle:'المشي والجري والدراجة',backgroundReady:'يستمر بالخلفية',walk:'مشي',run:'جري',cycle:'دراجة',gpsSteps:'GPS + خطوات',gpsSpeed:'GPS + سرعة',selectActivity:'اختر نشاطًا للبدء',gpsWaiting:'جارٍ تثبيت موقع عالي الدقة',gpsFiltered:'تم رصد الموقع — النقطة لم تُقبل لاحتساب المسافة',gpsStale:'إشارة الموقع متوقفة',gpsOff:'الموقع مغلق',gpsRouteHint:'بانتظار تثبيت موقع حديث لعرض خريطتك ومسارك الحقيقي.',pace:'الوتيرة',speed:'السرعة',gpsAccuracy:'دقة GPS',mapRecenter:'إعادة التمركز',mapGoogle:'فتح في خرائط Google',activityMapLabel:'خريطة مسار النشاط',live:'مباشر',activityBackgroundHint:'يمكنك قفل الشاشة أو فتح تطبيق آخر؛ الإشعار الدائم يؤكد أن الجلسة ما زالت تعمل.',stopAndSaveActivity:'إيقاف وحفظ النشاط',recentActivities:'آخر الأنشطة',backToday:'العودة لليوم',weightKg:'الوزن لحساب السعرات',activitySaved:'تم حفظ النشاط.',activitySavePending:'انتهى النشاط، لكن تعذر حفظه في سجل الجهاز. سيُعاد الحفظ عند توفر التخزين.',pauseActivity:'إيقاف مؤقت',resumeActivity:'استئناف',activityAutoPauseLeave:'إيقاف الجلسة مؤقتًا عند مغادرة شاشة النشاط',activityPermissionNeeded:'اسمح بالموقع وقياس النشاط لبدء التتبع.',activityRunning:'النشاط مستمر بالخلفية',impactPeak:'قمة التسارع',rotationPeak:'قمة الدوران',stability:'الثبات',motionSamplesShort:'عينات الحركة',stepEventsShort:'نبضات الخطوة'});
+  Object.assign(COPY.en, {activityEyebrow:'Outdoor activity',activityQuickTitle:'Start a GPS activity',activityQuickHint:'Walking, running and cycling are independent activity sessions, separate from workout programs, and continue in the background with an ongoing notification.',activityTitle:'Walk, run and cycle',backgroundReady:'Background ready',walk:'Walk',run:'Run',cycle:'Cycle',gpsSteps:'GPS + steps',gpsSpeed:'GPS + speed',selectActivity:'Choose an activity to start',gpsWaiting:'Acquiring high-accuracy location',gpsFiltered:'Location observed — fix not accepted for distance',gpsStale:'Location signal stalled',gpsOff:'Location is off',gpsRouteHint:'Waiting for a fresh GPS fix to show your map and real route.',pace:'Pace',speed:'Speed',gpsAccuracy:'GPS accuracy',mapRecenter:'Recenter map',mapGoogle:'Open in Google Maps',activityMapLabel:'Activity route map',live:'live',activityBackgroundHint:'You can lock the screen or open another app; the ongoing notification confirms tracking is still active.',stopAndSaveActivity:'Stop and save activity',recentActivities:'Recent activities',backToday:'Back to Today',weightKg:'Weight for calorie estimate',activitySaved:'Activity saved.',activitySavePending:'Activity ended, but device history storage is unavailable. It will be retried when storage is available.',pauseActivity:'Pause',resumeActivity:'Resume',activityAutoPauseLeave:'Pause the session when leaving the activity screen',activityPermissionNeeded:'Allow location and activity access to start tracking.',activityRunning:'Activity continues in background',impactPeak:'Acceleration peak',rotationPeak:'Rotation peak',stability:'Stability',motionSamplesShort:'Motion samples',stepEventsShort:'Step events'});
 
   Object.assign(COPY.ar, {wellnessEyebrow:'العافية اليومية',wellnessTitle:'الماء والتغذية والعادات',wellnessLocal:'محلي على الجهاز',waterTitle:'الترطيب اليومي',waterGoalLabel:'هدف الماء (مل)',waterDisclaimer:'الاحتياج يختلف حسب النشاط والطقس والحالة الصحية؛ هذا سجل شخصي وليس وصفة طبية.',foodBalanceTitle:'توازن الطعام اليوم',vegetableServings:'حصص الخضروات',sweetServings:'حصص الحلويات',foodDisclaimer:'سجل اختياراتك للتوعية دون لوم أو حرمان أو تعويض الطعام بالتمرين.',cycleTrackerTitle:'متابعة الدورة الشهرية',lastPeriodStart:'أول يوم من آخر دورة',cycleLengthLabel:'طول الدورة المعتاد (21–45 يومًا)',nextPeriodEstimate:'موعد تقديري للدورة التالية',cycleDisclaimer:'تقدير تقريبي لا يؤكد التبويض أو يمنع الحمل ولا يشخّص حالة صحية.',habitTrackerTitle:'تغيير العادات بخطوات صغيرة',habitChoose:'اختر عادة للمتابعة',habitSleep:'النوم المنتظم',habitSmoking:'تقليل التدخين / الإقلاع',habitSugary:'تقليل المشروبات السكرية',habitSedentary:'تقليل الجلوس الطويل',habitLogToday:'سجل نجاح اليوم',wellnessPrivacy:'بيانات العافية والدورة محفوظة محليًا على هذا الجهاز في هذا السجل، ولا تُرسل إلى الحساب أو الخادم من هذه الشاشة.'});
   Object.assign(COPY.en, {wellnessEyebrow:'Daily wellness',wellnessTitle:'Hydration, food and habits',wellnessLocal:'Saved on device',waterTitle:'Daily hydration',waterGoalLabel:'Water goal (ml)',waterDisclaimer:'Needs vary with activity, weather and health status; this is a personal log, not medical advice.',foodBalanceTitle:'Today’s food balance',vegetableServings:'Vegetable servings',sweetServings:'Sweet servings',foodDisclaimer:'Log choices for awareness without guilt, restriction, or compensating for food with exercise.',cycleTrackerTitle:'Menstrual cycle tracker',lastPeriodStart:'First day of last period',cycleLengthLabel:'Usual cycle length (21–45 days)',nextPeriodEstimate:'Estimated next period',cycleDisclaimer:'A rough estimate; it does not confirm ovulation, prevent pregnancy or diagnose a health condition.',habitTrackerTitle:'Build habits in small steps',habitChoose:'Choose a habit to track',habitSleep:'Consistent sleep',habitSmoking:'Reduce / quit smoking',habitSugary:'Reduce sugary drinks',habitSedentary:'Break up long sitting',habitLogToday:'Log today as successful',wellnessPrivacy:'Wellness and cycle data in this tracker are saved locally on this device and are not sent to the account or server from this screen.'});
@@ -714,9 +725,52 @@
   function startActivityPolling(){stopActivityPolling();state.activityPoll=setInterval(()=>renderActivity(readActivitySnapshot()),1000);}
   function stopActivityPolling(){if(state.activityPoll){clearInterval(state.activityPoll);state.activityPoll=null;}}
   function startActivity(mode){showScreen('activityScreen',false);const live=readActivitySnapshot();if(live?.active){state.activitySnapshot=live;renderActivity(live);startActivityPolling();return;}if(!N||typeof N.beginActivitySession!=='function'){toast(t('activityPermissionNeeded'));return;}const result=parse(N.beginActivitySession(mode,profileWeightKg()),{});state.activitySnapshot={...state.activitySnapshot,...result,mode:result.mode||mode,route:state.activitySnapshot?.route||[]};renderActivity(state.activitySnapshot);startActivityPolling();if(result.permissionRequired)toast(t('activityPermissionNeeded'));}
-  function persistFinishedActivity(snapshot,notify=false){if(Number(snapshot?.startedAtWallMs)<=0||Number(snapshot?.elapsedMs)<=0)return false;const entry={id:`activity-${snapshot.startedAtWallMs}`,mode:snapshot.mode,startedAtWallMs:snapshot.startedAtWallMs,date:new Date(snapshot.startedAtWallMs).toISOString(),elapsedMs:snapshot.elapsedMs,distanceMetres:snapshot.distanceMetres||0,steps:snapshot.steps||0,averageSpeedKph:snapshot.averageSpeedKph||0,paceMinutesPerKm:snapshot.paceMinutesPerKm,estimatedCaloriesKcal:snapshot.estimatedCaloriesKcal||0,gpsPointCount:snapshot.gpsPointCount||0,route:snapshot.route||[]};const entries=activityHistory().filter(item=>item.id!==entry.id);entries.push(entry);store.setItem('pulse.v2.activities',JSON.stringify(entries.slice(-100)));renderActivityHistory();renderToday();if(notify)toast(t('activitySaved'));return true;}
-  function recoverPendingActivitySession(){if(!N||typeof N.takePendingFinishedActivitySnapshot!=='function')return;const snapshot=parse(N.takePendingFinishedActivitySnapshot(),null);if(snapshot&&persistFinishedActivity(snapshot,false))toast(t('activitySaved'));}
-  function stopAndSaveActivity(){if(!N||typeof N.endActivitySession!=='function')return;const snapshot=parse(N.endActivitySession(),{});stopActivityPolling();renderActivity(snapshot);persistFinishedActivity(snapshot,true);}
+  function persistFinishedActivity(snapshot,notify=false){
+    if(!storeDurable||Number(snapshot?.startedAtWallMs)<=0||Number(snapshot?.elapsedMs)<=0){
+      if(notify)toast(t('activitySavePending'));
+      return false;
+    }
+    const entry={id:String(snapshot.activityId||`activity-${snapshot.startedAtWallMs}`),mode:snapshot.mode,startedAtWallMs:snapshot.startedAtWallMs,date:new Date(snapshot.startedAtWallMs).toISOString(),elapsedMs:snapshot.elapsedMs,distanceMetres:snapshot.distanceMetres||0,steps:snapshot.steps||0,averageSpeedKph:snapshot.averageSpeedKph||0,paceMinutesPerKm:snapshot.paceMinutesPerKm,estimatedCaloriesKcal:snapshot.estimatedCaloriesKcal||0,gpsPointCount:snapshot.gpsPointCount||0,route:snapshot.route||[]};
+    try{
+      const entries=activityHistory().filter(item=>item.id!==entry.id);
+      entries.push(entry);
+      const serialized=JSON.stringify(entries.slice(-100));
+      store.setItem('pulse.v2.activities',serialized);
+      if(store.getItem('pulse.v2.activities')!==serialized)throw new Error('activity history write could not be verified');
+      renderActivityHistory();renderToday();if(notify)toast(t('activitySaved'));return true;
+    }catch{
+      if(notify)toast(t('activitySavePending'));
+      return false;
+    }
+  }
+  function acknowledgeFinishedActivity(snapshot){
+    if(!N||typeof N.setPref!=='function'||typeof N.takePendingFinishedActivitySnapshot!=='function')return false;
+    const id=String(snapshot?.activityId||(Number(snapshot?.startedAtWallMs)>0?`activity-${snapshot.startedAtWallMs}`:''));
+    if(!id)return false;
+    try{
+      N.setPref('activityFinishAck',id);
+      const remaining=parse(N.takePendingFinishedActivitySnapshot(),null);
+      const remainingId=remaining?.activityId||(Number(remaining?.startedAtWallMs)>0?`activity-${remaining.startedAtWallMs}`:'');
+      return !remaining||remainingId!==id;
+    }catch{return false;}
+  }
+  function recoverPendingActivitySession(){
+    if(!N||typeof N.takePendingFinishedActivitySnapshot!=='function')return;
+    const snapshot=parse(N.takePendingFinishedActivitySnapshot(),null);
+    if(!snapshot)return;
+    if(persistFinishedActivity(snapshot,false)){
+      acknowledgeFinishedActivity(snapshot);
+      toast(t('activitySaved'));
+    }else{
+      toast(t('activitySavePending'));
+    }
+  }
+  function stopAndSaveActivity(){
+    if(!N||typeof N.endActivitySession!=='function')return;
+    const snapshot=parse(N.endActivitySession(),{});
+    stopActivityPolling();renderActivity(snapshot);
+    if(persistFinishedActivity(snapshot,true))acknowledgeFinishedActivity(snapshot);
+  }
   function renderActivityHistory(){const node=$('activityHistory');if(!node)return;const entries=activityHistory().slice().reverse().slice(0,12);node.innerHTML=entries.length?entries.map(entry=>`<article class="history-item"><div><h3>${escapeHtml(activityModeName(entry.mode))}</h3><p class="small muted">${new Date(entry.date).toLocaleString(locale())} · ${(Number(entry.distanceMetres||0)/1000).toFixed(2)} km · ${formatElapsed(entry.elapsedMs)}</p></div><strong>${Math.round(Number(entry.estimatedCaloriesKcal||0))} kcal</strong></article>`).join(''):`<p class="muted">${escapeHtml(t('emptyHistory'))}</p>`;}
 
   function defaultProfile(){return{goal:'general_fitness',level:'beginner',days:3,weightKg:70,equipment:['body only']};}
