@@ -22,12 +22,11 @@ class HealthSourceTrustPolicyTest {
     }
 
     @Test
-    fun approved_provider_matching_normalizes_case_and_outer_whitespace() {
-        assertTrue(
-            HealthSourceTrustPolicy.isApprovedHealthConnectProvider(
-                "  COM.SEC.ANDROID.APP.SHEALTH  ",
-            ),
-        )
+    fun approved_provider_matching_requires_exact_package_identity() {
+        assertFalse(HealthSourceTrustPolicy.isApprovedHealthConnectProvider("COM.SEC.ANDROID.APP.SHEALTH"))
+        assertFalse(HealthSourceTrustPolicy.isApprovedHealthConnectProvider("  com.sec.android.app.shealth"))
+        assertFalse(HealthSourceTrustPolicy.isApprovedHealthConnectProvider("com.sec.android.app.shealth "))
+        assertFalse(HealthSourceTrustPolicy.isApprovedHealthConnectProvider("com.sec.android.app.shealth.attacker"))
     }
 
     @Test

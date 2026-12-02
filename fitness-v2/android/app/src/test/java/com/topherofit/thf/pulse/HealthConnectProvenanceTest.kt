@@ -39,12 +39,43 @@ class HealthConnectProvenanceTest {
         assertNotEquals(first, otherProvider)
     }
 
-    @Test fun reviewedWriterAllowlistIsExplicitAndNormalized() {
+    @Test fun reviewedWriterAllowlistRequiresExactPackageIdentity() {
         assertTrue(HealthSourceTrustPolicy.isApprovedHealthConnectProvider("com.google.android.apps.fitness"))
-        assertTrue(HealthSourceTrustPolicy.isApprovedHealthConnectProvider(" COM.SEC.ANDROID.APP.SHEALTH "))
+        assertTrue(HealthSourceTrustPolicy.isApprovedHealthConnectProvider("com.sec.android.app.shealth"))
         assertTrue(HealthSourceTrustPolicy.isApprovedHealthConnectProvider("com.samsung.android.wear.shealth"))
+        assertFalse(HealthSourceTrustPolicy.isApprovedHealthConnectProvider(" COM.SEC.ANDROID.APP.SHEALTH "))
+        assertFalse(HealthSourceTrustPolicy.isApprovedHealthConnectProvider("COM.SEC.ANDROID.APP.SHEALTH"))
+        assertFalse(HealthSourceTrustPolicy.isApprovedHealthConnectProvider("com.sec.android.app.shealth "))
         assertFalse(HealthSourceTrustPolicy.isApprovedHealthConnectProvider("com.example.unreviewed.health"))
         assertFalse(HealthSourceTrustPolicy.isApprovedHealthConnectProvider(" "))
+    }
+
+    @Test fun caseVariantOfReviewedProviderIsNotRewardVerified() {
+        val result = HealthRecordEvidencePolicy.assess(
+            appPackageName = "com.topherofit.thf.pulse",
+            dataOrigin = "COM.SEC.ANDROID.APP.SHEALTH",
+            recordType = "StepsRecord",
+            recordId = "record-case-12345678",
+            trustedRecordingMethod = true,
+            deviceType = Device.TYPE_PHONE,
+        )
+        assertEquals(IntegrityClass.SUPPORTED, result.integrityClass)
+        assertFalse(result.verifiedForRewards)
+        assertEquals("UNTRUSTED_PROVIDER", result.reason)
+    }
+
+    @Test fun whitespacePaddedReviewedProviderIsNotRewardVerified() {
+        val result = HealthRecordEvidencePolicy.assess(
+            appPackageName = "com.topherofit.thf.pulse",
+            dataOrigin = " com.sec.android.app.shealth ",
+            recordType = "StepsRecord",
+            recordId = "record-space-12345678",
+            trustedRecordingMethod = true,
+            deviceType = Device.TYPE_PHONE,
+        )
+        assertEquals(IntegrityClass.SUPPORTED, result.integrityClass)
+        assertFalse(result.verifiedForRewards)
+        assertEquals("UNTRUSTED_PROVIDER", result.reason)
     }
 
     @Test fun onlyActivityCompatibleDeviceClassesAreAccepted() {

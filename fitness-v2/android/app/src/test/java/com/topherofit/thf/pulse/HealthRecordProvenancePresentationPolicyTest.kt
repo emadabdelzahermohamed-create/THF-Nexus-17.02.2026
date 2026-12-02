@@ -202,17 +202,29 @@ class HealthRecordProvenancePresentationPolicyTest {
     }
 
     @Test
-    fun sourcePackageNormalizationIsDeterministicAndReasonIsConstrained() {
+    fun sourcePackageIdentityIsNotNormalizedAndReasonIsConstrained() {
         val summary = HealthRecordProvenancePresentationPolicy.summarize(
             evidence(
-                source = "  COM.SAMSUNG.ANDROID.WEAR.SHEALTH  ",
+                source = "COM.SAMSUNG.ANDROID.WEAR.SHEALTH",
                 reason = "approved provider\n<script>",
             ),
         )
 
-        assertEquals("com.samsung.android.wear.shealth", summary.sourcePackage)
+        assertEquals("COM.SAMSUNG.ANDROID.WEAR.SHEALTH", summary.sourcePackage)
+        assertFalse(summary.rewardEligible)
         assertEquals("UNSPECIFIED", summary.verificationReason)
         assertFalse(summary.toString().contains("<script>"))
+    }
+
+    @Test
+    fun whitespacePaddedSourcePackageIsNotExposedOrRewardEligible() {
+        val summary = HealthRecordProvenancePresentationPolicy.summarize(
+            evidence(source = " com.sec.android.app.shealth "),
+        )
+
+        assertNull(summary.sourcePackage)
+        assertNull(summary.recordKey)
+        assertFalse(summary.rewardEligible)
     }
 
     @Test
