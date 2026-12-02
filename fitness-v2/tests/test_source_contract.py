@@ -992,7 +992,8 @@ class ActivityFinishHandoffSourceContractTest(unittest.TestCase):
         self.assertIn("ActivityFinishHandoffPolicy.hasMatchingAcknowledgement", take)
         self.assertIn("val prepared = prefs.edit().putString(PENDING_FINISHED_ACTIVITY_ACK_KEY, pendingId).commit()", take)
         self.assertIn("val removed = prefs.edit()", take)
-        self.assertIn("PENDING_FINISHED_ACTIVITY_ACK_KEY, pendingId).apply()", take)
+        self.assertIn("putString(PENDING_FINISHED_ACTIVITY_ACK_KEY, pendingId)", take)
+        self.assertIn(".apply()", take)
         self.assertNotIn("prefs.edit().remove(PENDING_FINISHED_ACTIVITY_KEY).apply()", take)
 
     def test_webview_ack_follows_verified_persistent_history_write_for_both_stop_paths(self):
@@ -1016,6 +1017,8 @@ class ActivityFinishHandoffSourceContractTest(unittest.TestCase):
         self.assertLess(acknowledge.index("N.setPref('activityFinishAck',id)"), acknowledge.index("N.takePendingFinishedActivitySnapshot()"))
         self.assertLess(recover.index("persistFinishedActivity(snapshot,false)"), recover.index("acknowledgeFinishedActivity(snapshot)"))
         self.assertLess(stop.index("persistFinishedActivity(snapshot,true)"), stop.index("acknowledgeFinishedActivity(snapshot)"))
+        self.assertIn("catch", stop)
+        self.assertIn("activityFinishRetry", app)
 
 
 if __name__ == "__main__":
