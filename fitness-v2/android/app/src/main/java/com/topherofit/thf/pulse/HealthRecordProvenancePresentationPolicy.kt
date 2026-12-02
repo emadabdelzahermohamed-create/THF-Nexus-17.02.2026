@@ -3,7 +3,6 @@ package com.topherofit.thf.pulse
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.metadata.Device
 import androidx.health.connect.client.records.metadata.Metadata
-import java.util.Locale
 
 /**
  * Privacy-reduced, UI-safe projection of a selected Health Connect record.
@@ -46,7 +45,7 @@ internal object HealthRecordProvenancePresentationPolicy {
     )
 
     fun summarize(evidence: HealthRecordEvidence): HealthRecordProvenanceSummary {
-        val source = normalizeSourcePackage(evidence.dataOrigin)
+        val source = validateSourcePackage(evidence.dataOrigin)
         val stableRecordType = normalizeRecordType(evidence.recordType)
         val recordId = evidence.recordId.trim()
 
@@ -74,7 +73,7 @@ internal object HealthRecordProvenancePresentationPolicy {
         // must not turn an unreviewed Health Connect writer into reward-eligible provenance.
         // The repository's evidence decision remains authoritative; this layer only fails closed.
         val approvedSource = source != null &&
-            HealthSourceTrustPolicy.isApprovedHealthConnectProvider(source)
+            HealthSourceTrustPolicy.isApprovedHealthConnectProvider(evidence.dataOrigin)
         val sportEvidenceEligible = isSportEvidenceEligible(
             evidence = evidence,
             sourcePackage = source,
@@ -160,12 +159,8 @@ internal object HealthRecordProvenancePresentationPolicy {
         ).eligibleForVerifiedSwimmingProgress
     }
 
-    private fun normalizeSourcePackage(raw: String): String? {
-        val normalized = raw.trim().lowercase(Locale.ROOT)
-        return normalized.takeIf {
-            it.length <= 255 && packageNamePattern.matches(it)
-        }
-    }
+    private fun validateSourcePackage(raw: String): String? =
+        raw.takeIf { it.length <= 255 && packageNamePattern.matches(it) }
 
     private fun normalizeRecordType(raw: String): String? {
         val normalized = raw.trim()
