@@ -749,9 +749,12 @@
     if(!id)return false;
     try{
       N.setPref('activityFinishAck',id);
-      const remaining=parse(N.takePendingFinishedActivitySnapshot(),null);
-      const remainingId=remaining?.activityId||(Number(remaining?.startedAtWallMs)>0?`activity-${remaining.startedAtWallMs}`:'');
-      return !remaining||remainingId!==id;
+      const remainingRaw=N.takePendingFinishedActivitySnapshot();
+      if(!remainingRaw)return true;
+      const remaining=parse(remainingRaw,null);
+      if(!remaining)return false;
+      const remainingId=remaining.activityId||(Number(remaining.startedAtWallMs)>0?`activity-${remaining.startedAtWallMs}`:'');
+      return Boolean(remainingId)&&remainingId!==id;
     }catch{return false;}
   }
   function recoverPendingActivitySession(){
