@@ -29,7 +29,7 @@ Only the canonical integrator writes release/versionCode allocation, release wor
 |---|---|---|---|
 | MainActivity.kt, AndroidManifest.xml, native Health/settings bridge | #93 | Draft; base is stale; requested Health scopes exceed the five canonical permissions | Do not edit concurrently or merge broad scope; least-privilege and policy/privacy reconciliation first |
 | Physical P0 snapshot tooling | #118 | Open; not mergeable; device offline | Evidence tooling only; no device PASS |
-| Legacy Health permission guard | #137 | Open; not mergeable; superseded by #320/#323 | Do not merge duplicate guard |
+| Legacy Health permission guard | #137 | Closed unmerged as superseded by #320/#323/#325 | Keep the merged canonical guard only |
 | Workout resume / stale-state protection | #216/#217 | Draft stacked pair; no exact-head CI | Never merge #216 alone; rebase pair and test combined head |
 | Offline active-workout demo motion | #224 | Draft; shared WebView files; physical offline acceptance incomplete | Reconcile with #216/#217 |
 | GPS route display smoothing | #248 | Draft; display-only, no verified production call site | Never use as a distance/metric source |
