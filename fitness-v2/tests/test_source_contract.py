@@ -1014,6 +1014,7 @@ class ActivityFinishHandoffSourceContractTest(unittest.TestCase):
 
         self.assertIn("if(!storeDurable", persist)
         self.assertLess(persist.index("store.setItem"), persist.index("store.getItem"))
+        self.assertLess(persist.index("store.getItem"), persist.index("return true"))
         self.assertLess(acknowledge.index("N.setPref('activityFinishAck',id)"), acknowledge.index("N.takePendingFinishedActivitySnapshot()"))
         self.assertIn("if(!remainingRaw)return true", acknowledge)
         self.assertIn("if(!remaining)return false", acknowledge)
