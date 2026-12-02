@@ -1616,12 +1616,14 @@
     "open_priority": {
       "93": "Draft; owns MainActivity/Manifest/Health/settings bridge; base is stale; requested scopes exceed five canonical permissions.",
       "118": "Open physical P0 snapshot tooling; not mergeable; device offline.",
-      "137": "Open legacy Health permission guard; superseded by #320/#323; do not merge duplicate.",
       "224": "Draft offline active-workout demo motion; shared WebView files and physical acceptance incomplete.",
       "248": "Draft display-only GPS route smoother; no verified production call site; never a metric source.",
       "284": "Draft GPS map/provider fallback; 19 ahead / 219 behind, 13 files, no current-head CI; do not merge wholesale.",
       "321": "Open physical acceptance issue; source handoff implementation merged in #324; process-death QA pending.",
       "216/217": "Draft stacked workout resume/stale-state pair; no exact-head CI; never merge #216 alone."
+    },
+    "closed_unmerged": {
+      "137": "closed unmerged as superseded by merged #320/#323/#325"
     }
   },
   "lease_registry": {
@@ -4553,8 +4555,8 @@
     "competition_metric": "strength_volume_kg_reps provisional only",
     "no_gps_payouts": true
   },
-  "release_pointer_update_base_sha": "7c15f069534018b09cdce50cc16b68c2521ea8c3",
-  "release_ops_checkpoint_commit": "7c15f069534018b09cdce50cc16b68c2521ea8c3",
+  "release_pointer_update_base_sha": "9440891cc9123d68489d6288e1af892e2a40e498",
+  "release_ops_checkpoint_commit": "9440891cc9123d68489d6288e1af892e2a40e498",
   "latest_integrator_recheck_20261129": {
     "observed_at": "2026-11-29T18:23:31Z",
     "canonical_branch_tip": "0ece6f176b1fd1d13c6b9997d8e4b7a408a03fb5",
@@ -5023,7 +5025,7 @@
   "latest_integrator_recheck_20261202": {
     "observed_at": "2026-12-02T19:50:41+02:00",
     "canonical_branch": "agent/codex/fitness-recovery/20261023",
-    "canonical_branch_tip_before_release_pointer_update": "7c15f069534018b09cdce50cc16b68c2521ea8c3",
+    "canonical_branch_tip_before_release_pointer_update": "9440891cc9123d68489d6288e1af892e2a40e498",
     "canonical_application_head": "218c9c78cdc17e9b4c622fe9f0204be6c93a7b05",
     "merged_prs": [
       324,
