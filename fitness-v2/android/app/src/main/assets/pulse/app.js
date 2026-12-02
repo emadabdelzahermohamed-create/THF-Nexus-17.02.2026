@@ -737,11 +737,13 @@
       const serialized=JSON.stringify(entries.slice(-100));
       store.setItem('pulse.v2.activities',serialized);
       if(store.getItem('pulse.v2.activities')!==serialized)throw new Error('activity history write could not be verified');
-      renderActivityHistory();renderToday();if(notify)toast(t('activitySaved'));return true;
     }catch{
       if(notify)toast(t('activitySavePending'));
       return false;
     }
+    try{renderActivityHistory();renderToday();}catch(error){console.warn('Activity history was saved but its view could not refresh',error);}
+    if(notify)toast(t('activitySaved'));
+    return true;
   }
   function acknowledgeFinishedActivity(snapshot){
     if(!N||typeof N.setPref!=='function'||typeof N.takePendingFinishedActivitySnapshot!=='function')return false;
