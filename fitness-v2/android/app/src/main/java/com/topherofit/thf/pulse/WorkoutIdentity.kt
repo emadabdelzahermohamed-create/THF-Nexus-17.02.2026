@@ -27,8 +27,11 @@ object WorkoutIdentity {
         recordType: String,
         recordId: String,
     ): String {
+        // DataOrigin.packageName is an exact writer identity. Normalizing case or
+        // whitespace here can collide an unreviewed origin with a reviewed writer before
+        // source-scoped version deduplication runs.
         val payload = listOf(
-            dataOrigin.trim().lowercase(),
+            dataOrigin,
             recordType.trim(),
             recordId.trim(),
         ).joinToString(":")
