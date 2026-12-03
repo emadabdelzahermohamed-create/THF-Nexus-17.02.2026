@@ -42,7 +42,13 @@ object HealthRecordEvidencePolicy {
                 reason = "SELF_AUTHORED",
             )
         }
-        if (!trustedRecordingMethod) {
+        // Defense in depth: the caller's classification must agree with the raw
+        // Health Connect metadata. A stale or incorrect Boolean must not promote a
+        // manual/unknown metric or exercise record into verified evidence.
+        val rawMethodIsTrusted =
+            recordingMethod == Metadata.RECORDING_METHOD_ACTIVELY_RECORDED ||
+                recordingMethod == Metadata.RECORDING_METHOD_AUTOMATICALLY_RECORDED
+        if (!trustedRecordingMethod || !rawMethodIsTrusted) {
             return HealthRecordEvidenceAssessment(
                 integrityClass = IntegrityClass.MANUAL,
                 verifiedForRewards = false,
