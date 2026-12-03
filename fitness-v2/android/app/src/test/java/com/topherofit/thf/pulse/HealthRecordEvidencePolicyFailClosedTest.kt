@@ -2,6 +2,7 @@ package com.topherofit.thf.pulse
 
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.metadata.Device
+import androidx.health.connect.client.records.metadata.Metadata
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -13,13 +14,16 @@ class HealthRecordEvidencePolicyFailClosedTest {
         isExerciseSession: Boolean = false,
         exerciseType: Int? = null,
         observedAtEpochMillis: Long? = 3_000L,
+        recordingMethod: Int? = Metadata.RECORDING_METHOD_ACTIVELY_RECORDED,
+        trustedRecordingMethod: Boolean = true,
     ) = HealthRecordEvidencePolicy.assess(
         appPackageName = "com.topherofit.thf.pulse",
         dataOrigin = "com.sec.android.app.shealth",
         recordType = recordType,
         recordId = "record-12345678",
-        trustedRecordingMethod = true,
+        trustedRecordingMethod = trustedRecordingMethod,
         deviceType = Device.TYPE_PHONE,
+        recordingMethod = recordingMethod,
         exerciseType = exerciseType,
         startEpochMillis = if (isExerciseSession) 1_000L else null,
         endEpochMillis = if (isExerciseSession) 2_000L else null,
@@ -135,4 +139,42 @@ class HealthRecordEvidencePolicyFailClosedTest {
         assertEquals(IntegrityClass.VERIFIED, result.integrityClass)
         assertTrue(result.verifiedForRewards)
     }
+
+    @Test
+    fun trustedCallerFlagCannotOverrideManualRawRecordingMethod() {
+        val result = assess(
+            recordType = HealthRecordType.STEPS.stableId,
+            recordingMethod = Metadata.RECORDING_METHOD_MANUAL_ENTRY,
+        )
+
+        assertEquals(IntegrityClass.MANUAL, result.integrityClass)
+        assertFalse(result.verifiedForRewards)
+        assertEquals("MANUAL_OR_UNKNOWN_METHOD", result.reason)
+    }
+
+    @Test
+    fun missingRawRecordingMethodCannotBeRewardVerified() {
+        val result = assess(
+            recordType = HealthRecordType.STEPS.stableId,
+            recordingMethod = null,
+        )
+
+        assertEquals(IntegrityClass.MANUAL, result.integrityClass)
+        assertFalse(result.verifiedForRewards)
+        assertEquals("MANUAL_OR_UNKNOWN_METHOD", result.reason)
+    }
+
+    @Test
+    fun rawActiveMethodCannotOverrideUntrustedCallerClassification() {
+        val result = assess(
+            recordType = HealthRecordType.STEPS.stableId,
+            recordingMethod = Metadata.RECORDING_METHOD_ACTIVELY_RECORDED,
+            trustedRecordingMethod = false,
+        )
+
+        assertEquals(IntegrityClass.MANUAL, result.integrityClass)
+        assertFalse(result.verifiedForRewards)
+        assertEquals("MANUAL_OR_UNKNOWN_METHOD", result.reason)
+    }
+
 }
