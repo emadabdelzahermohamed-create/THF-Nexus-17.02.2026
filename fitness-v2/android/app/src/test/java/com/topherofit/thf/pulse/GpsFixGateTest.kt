@@ -80,6 +80,43 @@ class GpsFixGateTest {
             assertFalse(accepts(first.copy(speedMps = speed)))
     }
     @Test
+    fun rejectsFreshPreviousAnchorWithNonFiniteCoordinates() {
+        val malformedPrevious = first.copy(latitude = Double.NaN)
+        val candidate = first.copy(latitude = 30.00004, elapsedMs = 102_000L)
+
+        // Without validating the anchor, NaN distance/speed comparisons can fall through as accepted.
+        assertFalse(accepts(candidate, malformedPrevious))
+    }
+
+    @Test
+    fun rejectsFreshMockPreviousAnchor() {
+        val mockPrevious = first.copy(mock = true)
+        val candidate = first.copy(latitude = 30.00004, elapsedMs = 102_000L)
+
+        assertFalse(accepts(candidate, mockPrevious))
+    }
+
+    @Test
+    fun rejectsMockAnchorDuringProviderTransition() {
+        val mockPrevious = first.copy(mock = true, sourceLabel = "network")
+        val fusedCandidate = first.copy(
+            latitude = 30.00004,
+            elapsedMs = 102_000L,
+            sourceLabel = "fused",
+        )
+
+        assertFalse(
+            GpsFixGate.acceptsSourceTransition(
+                fusedCandidate,
+                mockPrevious,
+                ActivityMode.WALK,
+                sessionStartedMs = 90_000L,
+                nowMs = 110_000L,
+            ),
+        )
+    }
+
+    @Test
     fun fixFreshnessWindowIncludesThirtySecondBoundaryAndRejectsInvalidTimes() {
         assertTrue(GpsFixGate.isFreshElapsedTime(80_000L, 110_000L))
         assertFalse(GpsFixGate.isFreshElapsedTime(79_999L, 110_000L))

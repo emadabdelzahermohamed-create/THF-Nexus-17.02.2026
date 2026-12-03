@@ -34,8 +34,10 @@ object GpsFixGate {
         // A stale previous point is not a valid speed reference after an observation gap.
         val freshPrevious = previous?.takeIf { isFreshElapsedTime(it.elapsedMs, nowMs) }
         if (freshPrevious != null) {
-            if (fix.elapsedMs <= freshPrevious.elapsedMs) return false
-            if (!freshPrevious.accuracyMetres.isFinite() || freshPrevious.accuracyMetres <= 0.0) return false
+            // A fresh timestamp is not enough: a corrupt or mock anchor must never become
+            // a displacement reference. NaN coordinates can otherwise make speed comparisons
+            // evaluate false and let the current fix fall through as accepted.
+            if (!isValidAnchor(freshPrevious) || fix.elapsedMs <= freshPrevious.elapsedMs) return false
             val distance = ActivityMetrics.distanceMetres(freshPrevious.latitude, freshPrevious.longitude, fix.latitude, fix.longitude)
             // GPS displacement is uncertain at both endpoints. Use the worse accuracy radius so
             // a single weak fix cannot make a small stationary wander look like measured movement.
@@ -65,11 +67,7 @@ object GpsFixGate {
             return false
         }
         val freshPrevious = previous?.takeIf { isFreshElapsedTime(it.elapsedMs, nowMs) } ?: return true
-        if (fix.elapsedMs <= freshPrevious.elapsedMs ||
-            !freshPrevious.latitude.isFinite() || freshPrevious.latitude !in -90.0..90.0 ||
-            !freshPrevious.longitude.isFinite() || freshPrevious.longitude !in -180.0..180.0 ||
-            !freshPrevious.accuracyMetres.isFinite() || freshPrevious.accuracyMetres <= 0.0
-        ) {
+        if (!isValidAnchor(freshPrevious) || fix.elapsedMs <= freshPrevious.elapsedMs) {
             return false
         }
         val elapsedMs = fix.elapsedMs - freshPrevious.elapsedMs
@@ -87,6 +85,13 @@ object GpsFixGate {
         ).coerceAtLeast(0.0)
         return ActivityMetrics.averageSpeedKph(conservativeDisplacement, elapsedMs) <= maxSpeedKph(mode)
     }
+
+    /** A previous point is a speed reference only when its own measurement is trustworthy. */
+    private fun isValidAnchor(fix: GpsFix): Boolean =
+        !fix.mock &&
+            fix.latitude.isFinite() && fix.latitude in -90.0..90.0 &&
+            fix.longitude.isFinite() && fix.longitude in -180.0..180.0 &&
+            fix.accuracyMetres.isFinite() && fix.accuracyMetres > 0.0
 
     private fun maxSpeedKph(mode: ActivityMode): Double = when (mode) {
         ActivityMode.WALK -> 13.0
