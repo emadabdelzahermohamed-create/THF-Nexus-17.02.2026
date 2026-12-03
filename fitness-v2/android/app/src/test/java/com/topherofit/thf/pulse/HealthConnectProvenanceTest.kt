@@ -57,6 +57,7 @@ class HealthConnectProvenanceTest {
             recordType = "StepsRecord",
             recordId = "record-case-12345678",
             trustedRecordingMethod = true,
+            recordingMethod = Metadata.RECORDING_METHOD_ACTIVELY_RECORDED,
             deviceType = Device.TYPE_PHONE,
         )
         assertEquals(IntegrityClass.SUPPORTED, result.integrityClass)
@@ -71,6 +72,7 @@ class HealthConnectProvenanceTest {
             recordType = "StepsRecord",
             recordId = "record-space-12345678",
             trustedRecordingMethod = true,
+            recordingMethod = Metadata.RECORDING_METHOD_ACTIVELY_RECORDED,
             deviceType = Device.TYPE_PHONE,
         )
         assertEquals(IntegrityClass.SUPPORTED, result.integrityClass)
@@ -99,6 +101,7 @@ class HealthConnectProvenanceTest {
             recordType = "StepsRecord",
             recordId = "record-12345678",
             trustedRecordingMethod = true,
+            recordingMethod = Metadata.RECORDING_METHOD_ACTIVELY_RECORDED,
             deviceType = Device.TYPE_WATCH,
         )
         assertEquals(IntegrityClass.VERIFIED, result.integrityClass)
@@ -113,6 +116,7 @@ class HealthConnectProvenanceTest {
             recordType = "StepsRecord",
             recordId = "fit-record-12345678",
             trustedRecordingMethod = true,
+            recordingMethod = Metadata.RECORDING_METHOD_ACTIVELY_RECORDED,
             deviceType = Device.TYPE_PHONE,
         )
         assertEquals(IntegrityClass.VERIFIED, result.integrityClass)
@@ -126,6 +130,7 @@ class HealthConnectProvenanceTest {
             recordType = "StepsRecord",
             recordId = "record-12345678",
             trustedRecordingMethod = true,
+            recordingMethod = Metadata.RECORDING_METHOD_ACTIVELY_RECORDED,
             deviceType = Device.TYPE_WATCH,
         )
         assertEquals(IntegrityClass.SUPPORTED, result.integrityClass)
@@ -141,6 +146,7 @@ class HealthConnectProvenanceTest {
                 recordType = "StepsRecord",
                 recordId = "record-12345678",
                 trustedRecordingMethod = true,
+                recordingMethod = Metadata.RECORDING_METHOD_ACTIVELY_RECORDED,
                 deviceType = deviceType,
             )
         }
@@ -158,6 +164,7 @@ class HealthConnectProvenanceTest {
             recordType = "ExerciseSessionRecord",
             recordId = "record-12345678",
             trustedRecordingMethod = true,
+            recordingMethod = Metadata.RECORDING_METHOD_ACTIVELY_RECORDED,
             deviceType = Device.TYPE_PHONE,
         )
         assertEquals(IntegrityClass.REJECTED, result.integrityClass)
@@ -172,6 +179,7 @@ class HealthConnectProvenanceTest {
             recordType = "StepsRecord",
             recordId = "record-12345678",
             trustedRecordingMethod = false,
+            recordingMethod = Metadata.RECORDING_METHOD_MANUAL_ENTRY,
             deviceType = Device.TYPE_WATCH,
         )
         assertEquals(IntegrityClass.MANUAL, result.integrityClass)
@@ -271,6 +279,7 @@ class HealthConnectProvenanceTest {
             recordType = "ExerciseSessionRecord",
             recordId = "swimming-session-1",
             trustedRecordingMethod = true,
+            recordingMethod = Metadata.RECORDING_METHOD_ACTIVELY_RECORDED,
             deviceType = Device.TYPE_WATCH,
             recordingMethod = Metadata.RECORDING_METHOD_AUTOMATICALLY_RECORDED,
             startEpochMillis = 1_000L,
@@ -308,6 +317,7 @@ class HealthConnectProvenanceTest {
             recordType = "a",
             recordId = "swimming-session-1",
             trustedRecordingMethod = true,
+            recordingMethod = Metadata.RECORDING_METHOD_ACTIVELY_RECORDED,
             deviceType = Device.TYPE_PHONE,
             recordingMethod = Metadata.RECORDING_METHOD_AUTOMATICALLY_RECORDED,
             exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL,
@@ -329,6 +339,7 @@ class HealthConnectProvenanceTest {
             recordType = HealthRecordType.EXERCISE_SESSION.stableId,
             recordId = "swimming-session-stable-type",
             trustedRecordingMethod = true,
+            recordingMethod = Metadata.RECORDING_METHOD_ACTIVELY_RECORDED,
             deviceType = Device.TYPE_PHONE,
             recordingMethod = Metadata.RECORDING_METHOD_AUTOMATICALLY_RECORDED,
             exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL,
