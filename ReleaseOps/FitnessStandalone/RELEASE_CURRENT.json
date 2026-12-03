@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "observed_at": "2026-12-03T17:03:55Z",
+  "observed_at": "2026-12-03T17:07:08Z",
   "canonical_branch": "agent/codex/fitness-recovery/20261023",
   "package": "com.topherofit.thf.pulse",
   "candidate": {
@@ -5154,7 +5154,7 @@
     "independently_verified": "ZIP and extracted JSON SHA-256 recomputed after download on 2026-12-03"
   },
   "latest_checkpoint_20261203": {
-    "observed_at": "2026-12-03T17:03:55Z",
+    "observed_at": "2026-12-03T17:07:08Z",
     "canonical_branch": "agent/codex/fitness-recovery/20261023",
     "canonical_application_head": "195cc7838d7b6fceabc74772b3f3ef1875e47edc",
     "merged_prs": [
@@ -5299,7 +5299,7 @@
     }
   },
   "latest_integrator_recheck_20261203": {
-    "observed_at": "2026-12-03T17:03:55Z",
+    "observed_at": "2026-12-03T17:07:08Z",
     "canonical_branch": "agent/codex/fitness-recovery/20261023",
     "canonical_application_head": "195cc7838d7b6fceabc74772b3f3ef1875e47edc",
     "merged_prs": [
