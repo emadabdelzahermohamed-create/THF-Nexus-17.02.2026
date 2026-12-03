@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "observed_at": "2026-11-29T18:04:49Z",
+  "observed_at": "2026-12-03T17:03:55Z",
   "canonical_branch": "agent/codex/fitness-recovery/20261023",
   "package": "com.topherofit.thf.pulse",
   "candidate": {
@@ -25,7 +25,9 @@
     ],
     "signed_aab_sha256_recomputed_this_run": false,
     "signed_aab_artifact_retrievable": false,
-    "signed_aab_artifact_status": "Build artifact for run 40516382792 is no longer returned by GitHub; recorded signed AAB SHA is preserved but could not be freshly rehashed."
+    "signed_aab_artifact_status": "Build artifact for run 40516382792 is no longer returned by GitHub; recorded signed AAB SHA is preserved but could not be freshly rehashed.",
+    "status": "HISTORICAL_NOT_CURRENT_SOURCE",
+    "note": "Historical signed AAB record only. Its source SHA 76053bd9127c38d8065eb7ac250bdeb34ab67854 is not the current canonical application head; artifact is no longer retrievable. Do not use for this source or rebuild/reupload unchanged bytes."
   },
   "play": {
     "track": "internal",
@@ -41,23 +43,21 @@
     "production": "NOT_VERIFIED_NOT_LISTED_IN_READBACK",
     "latest_state_probe": {
       "run_id": 45872277536,
-      "run_attempt": 2,
+      "run_attempt": 5,
       "url": "https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/45872277536",
       "head_sha": "8905c6dc5e39dbd47c16a993225729e13cebe880",
-      "workflow_blob_sha1": "28e721a486940a0eb50b05519e76ab545d53f0bc",
-      "observed_at": "2026-11-27T17:51:25Z",
-      "completed_at": "2026-11-27T17:51:42Z",
+      "observed_at": "2026-12-02T18:10:16Z",
+      "completed_at": "2026-12-02T18:10:16Z",
       "conclusion": "success",
-      "job_id": 140662113292,
+      "job_id": 143657975704,
       "job_name": "probe",
       "job_conclusion": "success",
-      "artifact_id": 15222725086,
-      "artifact_sha256": "79b0718acfbf63d60324011832c11ac69b578c4894203d621998b86efb3577ef",
+      "artifact_id": 15635383895,
+      "artifact_sha256": "9a4cbc27ef439a9cf6a5b73aa805078d3dd99764f586e5cefc4cf8a460ba5639",
       "artifact_download_sha256_verified": true,
       "embedded_json_sha256": "09e7a346e5e1c893d4328a0894d03c0071e7319bf33516f0423d20105d8f4d63",
       "package": "com.topherofit.thf.pulse",
       "contact_email": "TopHeroFit@gmail.com",
-      "contact_website": "https://thf-fitness-pulse-ul26f1.v2.appdeploy.ai/",
       "tracks": [
         {
           "track": "internal",
@@ -72,13 +72,13 @@
           "status": "draft"
         }
       ],
-      "production": "NOT_VERIFIED_NOT_LISTED_IN_READBACK",
+      "production": "NOT_VERIFIED_NOT_LISTED",
       "upload_attempted": false,
       "commit_attempted": false,
       "fresh_live_readback": true,
-      "workflow_change": "reran only the existing read-only probe job; temporary empty edit created and deleted to read current API state; no workflow logic, listing, track, version, upload or commit mutation",
-      "artifact_download_sha256_verified_at": "2026-11-29",
-      "fresh_live_readback_on_20261129": false
+      "workflow_change": "Read-only publication-state probe; no listing, track, release, version, upload or commit mutation.",
+      "artifact_download_sha256_verified_at": "2026-12-03",
+      "independently_verified": "ZIP and extracted JSON SHA-256 recomputed after download on 2026-12-03"
     },
     "previous_state_probe_20261103": {
       "run_id": 41686496926,
@@ -310,21 +310,22 @@
     "note": "Prior validated Internal evidence retained; no rollback or production action taken."
   },
   "release_gates": {
-    "physical_p0": "BLOCKED_NOT_RUN; Desktop Commander localhost OFFLINE (last seen about 296 hours); Samsung SM-A217F state UNKNOWN; no ADB/device mutation.",
-    "health_policy_privacy": "PR #320 merged after exact-head CI; guard confirms four implemented read metrics and five canonical permissions, with no HeartRateRecord reader. Play Health/Data Safety/privacy reconciliation and physical Health grants/revoke/no-data/wearable tests remain unverified.",
-    "production": "NOT_VERIFIED",
+    "physical_p0": "BLOCKED_NOT_RUN; Desktop Commander OFFLINE; Samsung SM-A217F state UNKNOWN; no ADB/device mutation in this run.",
+    "health_policy_privacy": "PR #327 raw recordingMethod and #328 exact writer-origin key hardening merged after exact-head CI. This is metadata/policy validation, not hardware attestation. Five canonical permissions/four read families remain; policy/privacy, Data Safety and physical grant/revoke tests are still open.",
+    "production": "NOT_VERIFIED; requires separate policy/privacy, Data Safety/listing and physical acceptance.",
     "maps_native_sdk_key": "NOT_REQUIRED_FOR_CURRENT_OSM_LEAFLET_STACK; do not add Google Maps Rx, Maps SDK billing or a Maps key. Google directions remains an optional external handoff.",
     "listing_truthfulness": "Fresh independent Google Play API readback 2026-11-27T17:51:42Z, run 45872277536 attempt 2: Internal 51019 Completed; Alpha 51007 Draft; Production not listed/not verified. Artifact 15222725086 ZIP SHA-256 79b0718acfbf63d60324011832c11ac69b578c4894203d621998b86efb3577ef; embedded JSON SHA-256 09e7a346e5e1c893d4328a0894d03c0071e7319bf33516f0423d20105d8f4d63; both independently rehashed. Arabic and English listings remain unchanged; support email TopHeroFit@gmail.com; calorie/derived metrics described as estimates. uploadAttempted=false; commitAttempted=false. Probe created/deleted a temporary empty edit only. Physical P0 and policy/privacy remain open.",
-    "competition_backend": "PR #269 merged; provisional strength_volume_kg_reps only. No independently verified GPS activity leaderboard; rewardEligible=false; no THF payouts authorized.",
-    "gps_accuracy": "PR #316 merged and exact-head CI passed; #318 notification Finish durability merged; physical GPS P0 remains BLOCKED_NOT_RUN; PR #284 remains Draft at 274155e... (19 ahead / 193 behind, no current-head CI).",
-    "route_sync": "DESIGN_ONLY_NOT_IMPLEMENTED; finished GPS route history remains WebView localStorage; no authenticated backend route-sync endpoint/table or precise-location upload verified.",
+    "competition_backend": "Server-side competition checks remain; GPS rewards and payouts disabled; strength_volume_kg_reps provisional; no GPS leaderboard reward authorization.",
+    "gps_accuracy": "PR #326 merged after exact-head CI and validates malformed/mock previous anchors. This is source-policy hardening only; physical GPS P0 remains BLOCKED_NOT_RUN. PR #284 current head has no exact-head CI and remains Draft.",
+    "route_sync": "DESIGN_ONLY_NOT_IMPLEMENTED; completed GPS routes remain WebView localStorage; no authenticated backend route-sync path verified; no precise-location upload by default.",
     "anti_cheat": "ActivityEvidenceAnomalyPolicy.assessSegment remains tested but unwired by design: its per-pair 3m threshold and sport ceilings overlap but differ from GpsFixGate + GpsDistanceAccumulator. Do not stack gates or credit its per-pair distance. Design one unified evidence decision and calibrate with physical traces before GPS rewards. GPS rewardEligible=false.",
-    "signing_prerequisites": "Owner Google Play/API write permission and GCP Secret Manager signing-key access remain NOT_VERIFIED. New #316/#317 AABs are unsigned QA validation artifacts. Next versionCode 51020 remains UNALLOCATED.",
+    "signing_prerequisites": "Owner Google Play/API write prerequisites NOT_VERIFIED; GCP signing-key access NOT_VERIFIED.",
     "pr_ownership": "PR #318 merged at a7f249e... and #320 merged at 841b0424... after exact-head CI. PR #319 closed unmerged as superseded by #320. PR #284 remains Draft (19 ahead / 193 behind, no current-head CI) and overlaps #316/#318/#93/#216/#224. #93/#216/#217/#224/#248 remain Draft.",
     "next_android_version": "51020 UNALLOCATED; allocate only after owner Play/API write and GCP signing-key prerequisites, exact final-head Android CI and physical P0 QA pass.",
-    "session_persistence": "Native notification Finish now atomically persists the finished snapshot and removes the active checkpoint in #318; exact-head CI passed; physical notification/process-death QA remains BLOCKED_NOT_RUN. WebView workout resume #216/#217 remains Draft and untested in GitHub Actions."
+    "session_persistence": "Native notification Finish now atomically persists the finished snapshot and removes the active checkpoint in #318; exact-head CI passed; physical notification/process-death QA remains BLOCKED_NOT_RUN. WebView workout resume #216/#217 remains Draft and untested in GitHub Actions.",
+    "combined_tree_ci": "Canonical push run 47158681529 on 195cc7838d7b6fceabc74772b3f3ef1875e47edc: changed-app PASS; deterministic-build SKIPPED by canonical-branch guard. No combined-tree Android unit/lint/AAB build."
   },
-  "next_action": "Restore the authorized Samsung SM-A217F/Desktop Commander connection; read-only preflight first, then physical P0 without disturbing any unknown active session. Keep #284 Draft; only consider a minimal Location Settings bridge after #93 releases MainActivity. Reconcile anti-cheat as one unified decision path rather than stacking ActivityEvidenceAnomalyPolicy on GpsFixGate/GpsDistanceAccumulator. Do not allocate 51020, sign or upload until owner API/key, exact final-head CI and physical P0 pass. Keep route sync separate and opt-in.",
+  "next_action": "Rebase/reconcile PR #93 and run exact-head CI; keep #284 Draft and extract only the minimal Location Settings bridge after #93 releases MainActivity/Manifest; restore authorized SM-A217F/Desktop Commander and complete physical P0; then inspect account/backend route-sync contracts. Do not allocate 51020, sign or upload before owner API/key, exact final-head Android CI and physical P0 PASS.",
   "canonical_validation": {
     "merged_pr": 184,
     "merged_head_sha": "c904107ab1a03733b4df708ec2033aa31f1867c0",
@@ -1524,7 +1525,7 @@
     }
   },
   "canonical_branch_head_before_evidence_refresh": "a8692a06ff93a7bb1b293f9eac986402f3f020c6",
-  "canonical_app_source_sha": "218c9c78cdc17e9b4c622fe9f0204be6c93a7b05",
+  "canonical_app_source_sha": "195cc7838d7b6fceabc74772b3f3ef1875e47edc",
   "current_integrations": {
     "gps_health": {
       "pr": 267,
@@ -3404,9 +3405,14 @@
     ]
   },
   "next_version_code": {
-    "version_code": 51020,
+    "value": 51020,
     "status": "UNALLOCATED",
-    "allocation_gate": "owner Play/API and signing-key prerequisites + exact-head Android CI + physical P0 QA"
+    "allocation_gates": [
+      "owner Play/API write prerequisites verified",
+      "GCP signing-key access verified",
+      "exact final-head Android CI PASS",
+      "physical P0 PASS"
+    ]
   },
   "latest_validation_candidate": {
     "source_sha": "26e90573ddda077ca2665ebdccd5600cc9316dd7",
@@ -4028,8 +4034,8 @@
     }
   },
   "canonical_releaseops_parent_before_20261124_checkpoint": "62e7cbf90c6d13656b0035f8fc86b1bf6b8bb683",
-  "canonical_application_head": "218c9c78cdc17e9b4c622fe9f0204be6c93a7b05",
-  "canonical_branch_head_before_release_pointer_update": "394c312dc8cd7295754e360d85944927bccfad42",
+  "canonical_application_head": "195cc7838d7b6fceabc74772b3f3ef1875e47edc",
+  "canonical_branch_head_before_release_pointer_update": "195cc7838d7b6fceabc74772b3f3ef1875e47edc",
   "canonical_branch_head_before_final_docs_reconciliation": "29ceacb0200bb1da26d7efe5535fa4cfa74b8a29",
   "gps_current_head_ci": {
     "pr": 311,
@@ -5096,6 +5102,226 @@
         "exact final-head Android CI PASS",
         "physical P0 PASS"
       ]
+    },
+    "no_release_or_play_mutation": true
+  },
+  "current_release_candidate": {
+    "status": "NONE_FOR_CURRENT_CANONICAL_HEAD",
+    "source_sha": "195cc7838d7b6fceabc74772b3f3ef1875e47edc",
+    "version_code": null,
+    "signed_aab_sha256": null,
+    "signing": "NOT_RUN",
+    "play_upload": "NOT_RUN",
+    "note": "The final canonical source has no combined-tree release candidate or signed AAB. Per-PR validation AABs are unsigned QA artifacts with versionCode 51019."
+  },
+  "latest_play_readback_20261203": {
+    "run_id": 45872277536,
+    "run_attempt": 5,
+    "url": "https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/45872277536",
+    "head_sha": "8905c6dc5e39dbd47c16a993225729e13cebe880",
+    "observed_at": "2026-12-02T18:10:16Z",
+    "completed_at": "2026-12-02T18:10:16Z",
+    "conclusion": "success",
+    "job_id": 143657975704,
+    "job_name": "probe",
+    "job_conclusion": "success",
+    "artifact_id": 15635383895,
+    "artifact_sha256": "9a4cbc27ef439a9cf6a5b73aa805078d3dd99764f586e5cefc4cf8a460ba5639",
+    "artifact_download_sha256_verified": true,
+    "embedded_json_sha256": "09e7a346e5e1c893d4328a0894d03c0071e7319bf33516f0423d20105d8f4d63",
+    "package": "com.topherofit.thf.pulse",
+    "contact_email": "TopHeroFit@gmail.com",
+    "tracks": [
+      {
+        "track": "internal",
+        "version_code": 51019,
+        "release_name": "THF Fitness 51019 Internal",
+        "status": "completed"
+      },
+      {
+        "track": "alpha",
+        "version_code": 51007,
+        "release_name": "Top Hero Fit 51007 Closed Test",
+        "status": "draft"
+      }
+    ],
+    "production": "NOT_VERIFIED_NOT_LISTED",
+    "upload_attempted": false,
+    "commit_attempted": false,
+    "fresh_live_readback": true,
+    "workflow_change": "Read-only publication-state probe; no listing, track, release, version, upload or commit mutation.",
+    "artifact_download_sha256_verified_at": "2026-12-03",
+    "independently_verified": "ZIP and extracted JSON SHA-256 recomputed after download on 2026-12-03"
+  },
+  "latest_checkpoint_20261203": {
+    "observed_at": "2026-12-03T17:03:55Z",
+    "canonical_branch": "agent/codex/fitness-recovery/20261023",
+    "canonical_application_head": "195cc7838d7b6fceabc74772b3f3ef1875e47edc",
+    "merged_prs": [
+      {
+        "pr": 326,
+        "tested_source_sha": "e7a82fbc90e7a942f67eb8d935206bd735f32c05",
+        "exact_head_run": 47049744670,
+        "merge_sha": "628316b30b13a3ec6bd6b3ff5135d2f7e2df3080",
+        "artifact_id": 15692394027,
+        "artifact_zip_sha256": "1aca232d615a9801edb426b42f651758b513b5008092b1e7c17c8984e306c443",
+        "tests": {
+          "product": 85,
+          "source_contract": 45,
+          "backend": 29,
+          "android_api36": "PASS",
+          "unit_lint_apk_unsigned_aab": "PASS"
+        },
+        "post_merge_blob_verified": true
+      },
+      {
+        "pr": 327,
+        "tested_source_sha": "604c0e3ed95ade65a4e4199668fcf423f39d1995",
+        "exact_head_run": 47120943677,
+        "merge_sha": "6942d6480c0dd978420761a220dbdc9da67e8359",
+        "artifact_id": 15730891760,
+        "artifact_zip_sha256": "06d49a331e2ccf9a6685c00b1cccf90c14798d0941720ced46ae573baebc2e91",
+        "tests": {
+          "product": 85,
+          "source_contract": 45,
+          "backend": 29,
+          "android_api36": "PASS",
+          "unit_lint_apk_unsigned_aab": "PASS"
+        },
+        "post_merge_blob_verified": true
+      },
+      {
+        "pr": 328,
+        "tested_source_sha": "5b2130f7b770e158066b047b763d58d1050c47a0",
+        "exact_head_run": 47121543411,
+        "merge_sha": "195cc7838d7b6fceabc74772b3f3ef1875e47edc",
+        "artifact_id": 15731436773,
+        "artifact_zip_sha256": "94b470e0987ac6aab889f57c40be37489b1b83ce48f7626d0b679e1fd1ca5531",
+        "tests": {
+          "product": 85,
+          "source_contract": 45,
+          "backend": 29,
+          "android_api36": "PASS",
+          "unit_lint_apk_unsigned_aab": "PASS"
+        },
+        "post_merge_blob_verified": true
+      }
+    ],
+    "handoffs_disjoint": true,
+    "post_merge_blob_readback": {
+      "files_verified": 7,
+      "all_blob_shas_match": true
+    },
+    "final_canonical_push_run": {
+      "run_id": 47158681529,
+      "conclusion": "success",
+      "head_sha": "195cc7838d7b6fceabc74772b3f3ef1875e47edc",
+      "changed_app": "success",
+      "deterministic_build": "skipped_by_canonical_branch_guard",
+      "combined_tree_android_build": "NOT_RUN"
+    },
+    "signed_aab": "NONE_FOR_CURRENT_HEAD",
+    "version_code_allocated": false,
+    "play_upload_attempted": false
+  },
+  "gps_map_pr284_20261203": {
+    "branch": "agent/codex/gps-open-source-stack-20261109",
+    "current_head": "274155eafdfff381009ef5814a621f32b225f1a8",
+    "original_handoff_head": "3fcbe6acbb4dc660284c74c8392818996e1de7ee",
+    "current_base_sha": "f596bcf722d5fac810538907ad6180999774bfc3",
+    "canonical_application_head": "195cc7838d7b6fceabc74772b3f3ef1875e47edc",
+    "ahead": 19,
+    "behind": 230,
+    "changed_files": 13,
+    "exact_head_ci": "NONE",
+    "historical_run": 42694452852,
+    "historical_run_source_sha": "3fcbe6acbb4dc660284c74c8392818996e1de7ee",
+    "historical_artifact_id": 13707718861,
+    "historical_artifact_currently_listed": false,
+    "overlaps": [
+      "app.js",
+      "ActivityTrackingService.kt",
+      "MainActivity.kt",
+      "test_source_contract.py"
+    ],
+    "status": "DRAFT_DO_NOT_MERGE",
+    "canonical_map_already_present": "Leaflet + OpenStreetMap + OpenTopoMap + EOX Sentinel-2",
+    "unique_delta": "Minimal Location Settings bridge/button only after PR #93 releases MainActivity/Manifest ownership"
+  },
+  "current_prs_20261203": {
+    "93": {
+      "state": "open",
+      "draft": true,
+      "head": "1cc08cef7dae7f432275fd23960f4390a49db14c",
+      "base": "a2000151de09adaf4344e8d2626b14cc0140aa0e",
+      "ahead": 2,
+      "behind": 533,
+      "changed_files": 12,
+      "exact_head_ci": "NONE",
+      "lease": [
+        "MainActivity.kt",
+        "AndroidManifest.xml",
+        "Health Services/settings bridge",
+        "strings",
+        "test_source_contract.py"
+      ]
+    },
+    "118": {
+      "state": "open",
+      "decision": "physical P0 evidence tooling; device offline"
+    },
+    "224": {
+      "state": "draft",
+      "decision": "offline demo motion; shared WebView and physical acceptance pending"
+    },
+    "248": {
+      "state": "draft",
+      "decision": "display-only route smoothing; never use as distance/metric source"
+    },
+    "284": {
+      "state": "open",
+      "draft": true,
+      "head": "274155eafdfff381009ef5814a621f32b225f1a8",
+      "base": "f596bcf722d5fac810538907ad6180999774bfc3",
+      "ahead": 19,
+      "behind": 230,
+      "changed_files": 13,
+      "exact_head_ci": "NONE",
+      "decision": "do not merge wholesale"
+    },
+    "321": {
+      "state": "open",
+      "decision": "source implementation merged via #324; physical process-death/ack retry acceptance pending"
+    },
+    "216/217": {
+      "state": "draft",
+      "decision": "stacked workout resume pair; no exact-head CI; do not merge separately"
+    }
+  },
+  "latest_integrator_recheck_20261203": {
+    "observed_at": "2026-12-03T17:03:55Z",
+    "canonical_branch": "agent/codex/fitness-recovery/20261023",
+    "canonical_application_head": "195cc7838d7b6fceabc74772b3f3ef1875e47edc",
+    "merged_prs": [
+      326,
+      327,
+      328
+    ],
+    "final_push_run": 47158681529,
+    "final_push_run_conclusion": "success",
+    "combined_tree_android_build": "NOT_RUN; deterministic-build skipped by canonical branch guard",
+    "latest_play_readback_run": 45872277536,
+    "latest_play_readback_attempt": 5,
+    "latest_play_artifact_id": 15635383895,
+    "latest_play_artifact_zip_sha256": "9a4cbc27ef439a9cf6a5b73aa805078d3dd99764f586e5cefc4cf8a460ba5639",
+    "physical_p0": "BLOCKED_NOT_RUN",
+    "device": "Samsung SM-A217F",
+    "desktop_commander": "OFFLINE",
+    "owner_play_api_write_prerequisites": "NOT_VERIFIED",
+    "gcp_signing_key_access": "NOT_VERIFIED",
+    "next_version_code": {
+      "value": 51020,
+      "status": "UNALLOCATED"
     },
     "no_release_or_play_mutation": true
   }
