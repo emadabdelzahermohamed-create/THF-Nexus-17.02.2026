@@ -194,9 +194,15 @@ object ActivitySessionCheckpointCodec {
         paused: Boolean,
     ): Long? {
         if (paused || checkpoint.phase != ActivitySessionPhase.ACTIVE) return null
-        if (checkpoint.lastAccuracyMetres?.let { it.isFinite() && it > 0f } != true) return null
+        val maxAcceptedAccuracyMetres = GpsFixGate.maxAcceptedAccuracyMetres(checkpoint.mode).toFloat()
+        if (checkpoint.lastAccuracyMetres?.let {
+                it.isFinite() && it > 0f && it <= maxAcceptedAccuracyMetres
+            } != true
+        ) return null
         val point = checkpoint.route.lastOrNull() ?: return null
-        if (!point.accuracyMetres.isFinite() || point.accuracyMetres <= 0f) return null
+        if (!point.accuracyMetres.isFinite() || point.accuracyMetres <= 0f ||
+            point.accuracyMetres > maxAcceptedAccuracyMetres
+        ) return null
         val maxRouteElapsedMs = checkpoint.savedAtElapsedMs - checkpoint.startedAtElapsedMs
         if (maxRouteElapsedMs < 0L || point.elapsedMs !in 0L..maxRouteElapsedMs) return null
         return runCatching { Math.addExact(checkpoint.startedAtElapsedMs, point.elapsedMs) }.getOrNull()
