@@ -319,6 +319,40 @@ class HealthRecordProvenancePresentationPolicyTest {
     }
 
     @Test
+    fun unmappedFutureExerciseTypeCannotBePresentedAsRewardEligible() {
+        val summary = HealthRecordProvenancePresentationPolicy.summarize(
+            evidence(
+                type = "ExerciseSessionRecord",
+                device = Device.TYPE_WATCH,
+                exerciseType = Int.MAX_VALUE,
+                startEpochMillis = 1_000L,
+                endEpochMillis = 2_000L,
+                observedAtEpochMillis = 3_000L,
+                integrity = IntegrityClass.VERIFIED,
+                verified = true,
+            ),
+        )
+
+        assertFalse(summary.rewardEligible)
+    }
+
+    @Test
+    fun reviewedOtherExerciseTypeRemainsEligibleAtPresentationBoundary() {
+        val summary = HealthRecordProvenancePresentationPolicy.summarize(
+            evidence(
+                type = "ExerciseSessionRecord",
+                device = Device.TYPE_PHONE,
+                exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING,
+                startEpochMillis = 1_000L,
+                endEpochMillis = 2_000L,
+                observedAtEpochMillis = 3_000L,
+            ),
+        )
+
+        assertTrue(summary.rewardEligible)
+    }
+
+    @Test
     fun futureDatedExerciseSessionCannotBePresentedAsRewardEligible() {
         val summary = HealthRecordProvenancePresentationPolicy.summarize(
             evidence(
