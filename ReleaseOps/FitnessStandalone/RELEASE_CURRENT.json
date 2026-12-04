@@ -307,15 +307,25 @@
       "active_session_interrupted": false
     },
     "local_apksigner_verification": "INDETERMINATE: local apksigner lacks the ML-DSA KeyFactory required by the v3.2 signer; this is a verifier limitation, not an app-signature failure. No signature PASS inferred.",
-    "physical_p0": "BLOCKED_NOT_RUN; Desktop Commander localhost OFFLINE; Samsung SM-A217F app/session state UNKNOWN; no ADB or device mutation.",
+    "physical_p0": "BLOCKED_NOT_RUN; Desktop Commander localhost OFFLINE; Samsung SM-A217F state UNKNOWN; no ADB or device mutation.",
     "latest_connection_check": {
-      "checked_on": "2026-11-29",
+      "checked_on": "2026-12-04",
       "device": "localhost",
       "status": "OFFLINE",
-      "last_seen_hours": 296,
+      "last_seen_hours": 416,
       "current_phone_session_state": "UNKNOWN; preserve; no ADB/session actions",
       "no_adb_or_session_actions": true
-    }
+    },
+    "current_observation": {
+      "observed_at": "2026-12-04T17:54:31Z",
+      "device": "Samsung SM-A217F",
+      "connection": "Desktop Commander OFFLINE",
+      "session_state": "UNKNOWN",
+      "physical_p0": "BLOCKED_NOT_RUN",
+      "no_adb_or_device_mutation": true,
+      "last_historical_location_mode": "0; not re-read"
+    },
+    "last_verified_play_installed_version_observed_at": "2026-11-01T21:24:32Z"
   },
   "prior_known_good": {
     "version_code": 51014,
@@ -1626,19 +1636,25 @@
       "322": "fail-closed in-app Stop persistence guard",
       "323": "Health source and swimming-device provenance tests",
       "324": "two-phase crash-recoverable finished-activity acknowledgement",
-      "325": "exact Health Connect writer identity; no case/whitespace normalization"
+      "325": "exact Health Connect writer identity",
+      "326": "previous GPS anchor validation",
+      "327": "raw Health recording-method gate",
+      "328": "exact Health writer key identity",
+      "329": "sport-specific restored GPS checkpoint anchor accuracy",
+      "330": "unmapped Health exercise-type presentation guard"
     },
     "open_priority": {
-      "93": "Draft; owns MainActivity/Manifest/Health/settings bridge; base is stale; requested scopes exceed five canonical permissions.",
-      "118": "Open physical P0 snapshot tooling; not mergeable; device offline.",
+      "93": "Draft; owns MainActivity/Manifest/Health/settings bridge; 2 ahead / 540 behind; no exact-head CI.",
+      "118": "Open physical P0 evidence tooling; not mergeable; device offline.",
+      "160": "Draft Arabic exercise-cue/catalog cleanup; secondary to GPS/release gate.",
       "224": "Draft offline active-workout demo motion; shared WebView files and physical acceptance incomplete.",
       "248": "Draft display-only GPS route smoother; no verified production call site; never a metric source.",
-      "284": "Draft GPS map/provider fallback; 19 ahead / 219 behind, 13 files, no current-head CI; do not merge wholesale.",
-      "321": "Open physical acceptance issue; source handoff implementation merged in #324; process-death QA pending.",
+      "284": "Draft GPS map/provider fallback; 19 ahead / 237 behind, 13 files, no current-head CI; do not merge wholesale.",
+      "321": "Open physical acceptance issue; source implementation merged in #324; process-death/retry QA pending.",
       "216/217": "Draft stacked workout resume/stale-state pair; no exact-head CI; never merge #216 alone."
     },
     "closed_unmerged": {
-      "137": "closed unmerged as superseded by merged #320/#323/#325"
+      "137": "closed unmerged as superseded by merged Health/source-policy handoffs"
     }
   },
   "lease_registry": {
@@ -5134,7 +5150,7 @@
   },
   "current_release_candidate": {
     "status": "NONE_FOR_CURRENT_CANONICAL_HEAD",
-    "source_sha": "195cc7838d7b6fceabc74772b3f3ef1875e47edc",
+    "source_sha": "4828d93650ccb8ab334dcd39e159d057ac8896ca",
     "version_code": null,
     "signed_aab_sha256": null,
     "signing": "NOT_RUN",
