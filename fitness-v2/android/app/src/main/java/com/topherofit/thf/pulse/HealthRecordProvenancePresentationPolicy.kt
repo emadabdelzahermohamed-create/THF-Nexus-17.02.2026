@@ -120,6 +120,12 @@ internal object HealthRecordProvenancePresentationPolicy {
         }
 
         val exerciseType = evidence.exerciseType ?: return false
+        // Mirror the repository evidence boundary: a future or unmapped Health Connect
+        // exercise type must not become reward-eligible merely because it is not swimming.
+        // Keep the reviewed mapper/reconciliation allowlist as the single type authority.
+        if (HealthExerciseSessionReconciliationPolicy.kindForExerciseType(exerciseType) == null) {
+            return false
+        }
         val start = evidence.startEpochMillis ?: return false
         val end = evidence.endEpochMillis ?: return false
         if (start < 0L || end <= start) return false
