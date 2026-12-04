@@ -21,10 +21,7 @@ object GpsFixGate {
         fixElapsedMs >= 0L && fixElapsedMs <= nowMs && nowMs - fixElapsedMs <= MAX_FIX_AGE_MS
 
     fun accepts(fix: GpsFix, previous: GpsFix?, mode: ActivityMode, sessionStartedMs: Long, nowMs: Long): Boolean {
-        val maxAccuracyMetres = when (mode) {
-            ActivityMode.WALK, ActivityMode.RUN -> 25.0
-            ActivityMode.CYCLE -> 40.0
-        }
+        val maxAccuracyMetres = maxAcceptedAccuracyMetres(mode)
         if (fix.mock || !fix.accuracyMetres.isFinite() || fix.accuracyMetres <= 0.0 || fix.accuracyMetres > maxAccuracyMetres) return false
         if (!fix.latitude.isFinite() || fix.latitude !in -90.0..90.0 ||
             !fix.longitude.isFinite() || fix.longitude !in -180.0..180.0) return false
@@ -84,6 +81,12 @@ object GpsFixGate {
             displacement - max(1.0, endpointUncertaintyMetres * 0.5).coerceAtMost(8.0)
         ).coerceAtLeast(0.0)
         return ActivityMetrics.averageSpeedKph(conservativeDisplacement, elapsedMs) <= maxSpeedKph(mode)
+    }
+
+    /** Maximum horizontal accuracy admitted for a new fix in each activity mode. */
+    fun maxAcceptedAccuracyMetres(mode: ActivityMode): Double = when (mode) {
+        ActivityMode.WALK, ActivityMode.RUN -> 25.0
+        ActivityMode.CYCLE -> 40.0
     }
 
     /** A previous point is a speed reference only when its own measurement is trustworthy. */
