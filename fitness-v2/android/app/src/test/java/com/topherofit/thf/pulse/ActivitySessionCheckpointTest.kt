@@ -175,6 +175,54 @@ class ActivitySessionCheckpointTest {
     }
 
     @Test
+    fun restoredAnchorMustMeetTheCurrentSportSpecificAccuracyThreshold() {
+        fun withAccuracy(mode: ActivityMode, accuracyMetres: Float): ActivitySessionCheckpoint {
+            val original = checkpoint().copy(mode = mode)
+            return original.copy(
+                lastAccuracyMetres = accuracyMetres,
+                route = original.route.map { it.copy(accuracyMetres = accuracyMetres) },
+            )
+        }
+
+        assertTrue(
+            ActivitySessionCheckpointCodec.restorableLastFixElapsedMs(
+                withAccuracy(ActivityMode.WALK, 25f),
+                paused = false,
+            ) != null,
+        )
+        assertNull(
+            ActivitySessionCheckpointCodec.restorableLastFixElapsedMs(
+                withAccuracy(ActivityMode.WALK, 25.1f),
+                paused = false,
+            ),
+        )
+        assertTrue(
+            ActivitySessionCheckpointCodec.restorableLastFixElapsedMs(
+                withAccuracy(ActivityMode.RUN, 25f),
+                paused = false,
+            ) != null,
+        )
+        assertNull(
+            ActivitySessionCheckpointCodec.restorableLastFixElapsedMs(
+                withAccuracy(ActivityMode.RUN, 25.1f),
+                paused = false,
+            ),
+        )
+        assertTrue(
+            ActivitySessionCheckpointCodec.restorableLastFixElapsedMs(
+                withAccuracy(ActivityMode.CYCLE, 40f),
+                paused = false,
+            ) != null,
+        )
+        assertNull(
+            ActivitySessionCheckpointCodec.restorableLastFixElapsedMs(
+                withAccuracy(ActivityMode.CYCLE, 40.1f),
+                paused = false,
+            ),
+        )
+    }
+
+    @Test
     fun pausedOrMissingAccuracyCheckpointCannotSeedALiveAnchor() {
         val original = checkpoint()
 
