@@ -68,3 +68,5 @@ jobs:
 # 2026-11-25 19:43 Cairo read-only publication-state refresh; no listing, track, version, artifact, upload, or commit mutation.
 
 # 2026-11-26 19:50 Cairo read-only publication-state refresh; no listing, track, version, artifact, upload, or commit mutation.
+
+# 2026-12-05 19:03 Cairo read-only publication-state refresh after exact-head-tested GPS/Health merges #331/#332; no listing, track, version, upload, or commit mutation.
