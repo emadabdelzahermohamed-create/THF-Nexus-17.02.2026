@@ -480,8 +480,8 @@ class HealthConnectRepository(private val context: Context) {
             deviceType = device?.type,
             recordingMethod = method,
             exerciseType = session?.exerciseType,
-            startEpochMillis = session?.startTime?.toEpochMilli(),
-            endEpochMillis = session?.endTime?.toEpochMilli(),
+            startEpochMillis = HealthRecordTimePolicy.epochMillisOrNull(session?.startTime),
+            endEpochMillis = HealthRecordTimePolicy.epochMillisOrNull(session?.endTime),
             isExerciseSession = session != null,
             observedAtEpochMillis = observedAt.toEpochMilli(),
         )
@@ -536,8 +536,8 @@ class HealthConnectRepository(private val context: Context) {
             verifiedForRewards = finalAssessment.verifiedForRewards,
             verificationReason = finalAssessment.reason,
             exerciseType = session?.exerciseType,
-            startEpochMillis = session?.startTime?.toEpochMilli(),
-            endEpochMillis = session?.endTime?.toEpochMilli(),
+            startEpochMillis = HealthRecordTimePolicy.epochMillisOrNull(session?.startTime),
+            endEpochMillis = HealthRecordTimePolicy.epochMillisOrNull(session?.endTime),
             observedAtEpochMillis = observedAt.toEpochMilli(),
         )
     }
