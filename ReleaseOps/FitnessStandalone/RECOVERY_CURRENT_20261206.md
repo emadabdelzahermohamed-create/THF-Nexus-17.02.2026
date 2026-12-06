@@ -1,10 +1,10 @@
 # TopHeroFit — Canonical Recovery Checkpoint (2026-12-06)
 
-Observed: 2026-12-06 17:45:26Z (19:45:26 Africa/Cairo), publication-state artifact creation time.
+Observed: 2026-12-06 17:59:00Z (19:59:00 Africa/Cairo), latest publication-state artifact creation time.
 Repository: emadabdelzahermohamed-create/THF-Nexus-17.02.2026
 Canonical branch: agent/codex/fitness-recovery/20261023
 Application source head after PR #334: d343840e4b9a6bcb3e27dcf0dd302b2ce754c2b0
-ReleaseOps tip at read-only Play probe trigger: f70c768073a1010aeb514a188f9d16601a3d92a0
+ReleaseOps tip at latest read-only Play probe trigger: 6562dc9a4f33069aeb20613e2ab04080fe2c8c7d
 Package: com.topherofit.thf.pulse
 Scope: TopHeroFit only.
 
@@ -81,12 +81,13 @@ Completed GPS route history remains in WebView localStorage. No authenticated ba
 
 ## Latest live Google Play readback
 
-Fresh read-only probe [run 47681011508](https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/47681011508), completed successfully on 2026-12-06. Probe artifact created 2026-12-06 17:45:26Z.
+Fresh read-only probe [run 47682366774](https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/47682366774), completed successfully 2026-12-06 17:59:03Z after PR #334 merged. The probe read the Play state after the Health policy integration.
 
-- Probe job 146181803959 — SUCCESS.
-- Readback artifact 16000743442; GitHub digest sha256:077d3229480cd1c15ce6f19262a9b27362346c3c230ab38200a66d191cc5750b.
-- Downloaded artifact and independently recomputed ZIP SHA-256: 077d3229480cd1c15ce6f19262a9b27362346c3c230ab38200a66d191cc5750b.
+- Probe job 146186145423 — SUCCESS.
+- Readback artifact 16001536517; GitHub digest sha256:5bf64a169f4ed0daf3c29c42f0dcbfd3060afc968d4ba857dbad6b45ff0d6db4.
+- Downloaded artifact and independently recomputed ZIP SHA-256: 5bf64a169f4ed0daf3c29c42f0dcbfd3060afc968d4ba857dbad6b45ff0d6db4.
 - Extracted fitness-publication-state.json SHA-256 independently recomputed: 09e7a346e5e1c893d4328a0894d03c0071e7319bf33516f0423d20105d8d4f63.
+- Probe head: 6562dc9a4f33069aeb20613e2ab04080fe2c8c7d; artifact created 17:59:00Z.
 - Package: com.topherofit.thf.pulse; support email: TopHeroFit@gmail.com.
 - Internal: versionCode 51019, Completed.
 - Alpha: versionCode 51007, Draft.
