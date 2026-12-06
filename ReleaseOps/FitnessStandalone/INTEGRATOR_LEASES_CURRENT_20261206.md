@@ -4,6 +4,7 @@ Repository: emadabdelzahermohamed-create/THF-Nexus-17.02.2026
 Canonical branch: agent/codex/fitness-recovery/20261023
 Application source head: d343840e4b9a6bcb3e27dcf0dd302b2ce754c2b0
 ReleaseOps tip before this checkpoint set: f70c768073a1010aeb514a188f9d16601a3d92a0
+Latest Play-probe tip used for current PR divergence: 6562dc9a4f33069aeb20613e2ab04080fe2c8c7d
 Checkpoint commits: b263d1f0adb4ea24b4bde0d414c375406868f00f, 4e2d590cb913cce9ab93d989072861c76d5e6ed3.
 
 ## Canonical writer authority
@@ -46,7 +47,7 @@ PR #333 changed only two test files. Exact-head CI passed changed-app and determ
 
 | PR / issue | Current state | Ownership / rule |
 |---|---|---|
-| #93 | Draft; head 1cc08cef7dae7f432275fd23960f4390a49db14c; 2 ahead / 555 behind current ReleaseOps tip; 12 files; no exact-head CI | Owns MainActivity.kt, AndroidManifest.xml, Health Services/settings bridge, strings, source-contract tests and Health design docs. Rebase/reconcile recent Health hardening and least-privilege scopes before merge. |
+| #93 | Draft; head 1cc08cef7dae7f432275fd23960f4390a49db14c; 2 ahead / 565 behind as of Play-probe tip 6562dc9a4f33069aeb20613e2ab04080fe2c8c7d; 12 files; no exact-head CI | Owns MainActivity.kt, AndroidManifest.xml, Health Services/settings bridge, strings, source-contract tests and Health design docs. Rebase/reconcile recent Health hardening and least-privilege scopes before merge. |
 | #284 | Draft; head 274155eafdfff381009ef5814a621f32b225f1a8; 19 ahead / 252 behind pre-checkpoint canonical tip; 13 files; no workflow run for live head | Stale GPS fallback handoff overlaps canonical app.js, ActivityTrackingService.kt, MainActivity.kt and test_source_contract.py. Do not merge/cherry-pick wholesale. Only consider minimal Location Settings bridge after #93 releases MainActivity/Manifest. |
 | #118 | Open, not mergeable; head 1dee6b430ac63a344d1ca5bd2b8fd5901dd84d46; 2 files | Physical P0 evidence tooling. Target device unavailable; no device PASS. |
 | #216 | Draft; head 1ef915886fdac62c8fe1d5e50505fd354d989ee3; 5 files | First half of stacked workout-resume/stale-state pair. Do not merge alone. |
@@ -74,12 +75,14 @@ PR #333 changed only two test files. Exact-head CI passed changed-app and determ
 
 ## Latest live Google Play state readback
 
-Fresh read-only probe [run 47681011508](https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/47681011508), completed 2026-12-06 17:45:26Z.
+Fresh read-only probe [run 47682366774](https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/47682366774), completed 2026-12-06 17:59:03Z after PR #334 merged.
 
 - Internal 51019 Completed; Alpha 51007 Draft; Production not listed/not verified.
-- Artifact 16000743442; ZIP SHA-256 077d3229480cd1c15ce6f19262a9b27362346c3c230ab38200a66d191cc5750b; extracted JSON SHA-256 09e7a346e5e1c893d4328a0894d03c0071e7319bf33516f0423d20105d8d4f63. Both independently recomputed after download.
+- Artifact 16001536517; ZIP SHA-256 5bf64a169f4ed0daf3c29c42f0dcbfd3060afc968d4ba857dbad6b45ff0d6db4; extracted JSON SHA-256 09e7a346e5e1c893d4328a0894d03c0071e7319bf33516f0423d20105d8d4f63. Both independently recomputed after download.
+- Probe head 6562dc9a4f33069aeb20613e2ab04080fe2c8c7d; job 146186145423 SUCCESS.
 - uploadAttempted=false; commitAttempted=false; temporary empty edit created and deleted; no persisted Play mutation.
 - Production not listed/not verified.
+
 
 ## Release and device gates
 
