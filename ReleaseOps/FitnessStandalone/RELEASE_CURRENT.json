@@ -5938,20 +5938,34 @@
       "d343840e4b9a6bcb3e27dcf0dd302b2ce754c2b0",
       "6562dc9a4f33069aeb20613e2ab04080fe2c8c7d",
       "3c6774b4a51e1ca88f4e898d66890a619917296e",
-      "7626362fd7b7e86c95c376208bf186580258b471"
+      "7626362fd7b7e86c95c376208bf186580258b471",
+      "0da099492ec3b43d90acdf783e43537514161f70",
+      "68b2f8df2d373983e9df97d1b232577f975920a7"
     ],
-    "releaseops_tip_before_final_pointer_update": "7626362fd7b7e86c95c376208bf186580258b471"
+    "releaseops_tip_before_final_pointer_update": "68b2f8df2d373983e9df97d1b232577f975920a7"
   },
   "current_release_gates": {
     "owner_google_play_api_write_prerequisites": "NOT_VERIFIED",
     "gcp_signing_key_access": "NOT_VERIFIED",
-    "exact_final_head_android_ci": "NOT_RUN_ON_CURRENT_COMBINED_SOURCE",
+    "exact_final_head_android_ci": "PASS_TREE_IDENTICAL_TO_TESTED_PR_HEAD",
     "physical_gps_session_p0": "BLOCKED_NOT_RUN",
     "next_android_version_code": 51020,
     "next_android_version_code_status": "UNALLOCATED",
     "current_source_signed_aab_sha256": null,
     "production_policy_privacy_data_safety": "NOT_CLEARED",
-    "authenticated_opt_in_route_sync": "NOT_IMPLEMENTED"
+    "authenticated_opt_in_route_sync": "NOT_IMPLEMENTED",
+    "exact_final_head_android_ci_evidence": {
+      "run_id": 47681690264,
+      "tested_pr_head": "cc32182b6de6c15056914b8c50cb3f504e6c72b4",
+      "merge_source_head": "d343840e4b9a6bcb3e27dcf0dd302b2ce754c2b0",
+      "tested_tree_sha": "b9f86016abcc7aeb621dce9f5b1f8c1cb8c2417b",
+      "merge_tree_identical": true,
+      "candidate_artifact_id": 16001760827,
+      "candidate_artifact_zip_sha256": "390f08e857ed7c7ed3a7297d67f221da7eab5110f00be6ea20665e63856028c6",
+      "candidate_version_code": 51019,
+      "candidate_aab_signed": false,
+      "release_aab_available": false
+    }
   },
   "current_pr_status": {
     "pr_333": {
