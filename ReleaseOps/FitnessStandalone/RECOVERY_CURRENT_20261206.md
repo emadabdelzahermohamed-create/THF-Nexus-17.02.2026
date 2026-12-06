@@ -102,7 +102,7 @@ Fresh read-only probe [run 47682366774](https://github.com/emadabdelzahermohamed
 - Physical GPS/session P0: BLOCKED_NOT_RUN. No ADB, app Stop, install, session action or device setting mutation was attempted in this run.
 - Owner Google Play/API write prerequisites: NOT_VERIFIED.
 - GCP signing-key access: NOT_VERIFIED.
-- No combined-tree Android build or signed AAB exists for current source head d343840e4b9a6bcb3e27dcf0dd302b2ce754c2b0. PR validation AABs are QA candidates at versionCode 51019, not signed release artifacts.
+- Exact-head Android candidate CI [47681690264](https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/47681690264) passed on PR head cc32182b6de6c15056914b8c50cb3f504e6c72b4; its Git tree b9f86016abcc7aeb621dce9f5b1f8c1cb8c2417b exactly matches merge source head d343840e4b9a6bcb3e27dcf0dd302b2ce754c2b0. Candidate artifact 16001760827 ZIP SHA-256 390f08e857ed7c7ed3a7297d67f221da7eab5110f00be6ea20665e63856028c6 contains QA APK and unsigned release AAB at versionCode 51019. No signed release AAB exists for this source tree.
 - Next Android versionCode 51020 remains UNALLOCATED. Do not allocate before owner API/key prerequisites, exact final-head Android CI and physical P0 PASS.
 - Production additionally requires policy/privacy, Data Safety/listing reconciliation and physical acceptance.
 
