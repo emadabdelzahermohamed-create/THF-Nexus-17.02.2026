@@ -1,5 +1,4 @@
 from pathlib import Path
-import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,16 +14,20 @@ class FitnessFusedLocationContractTest(unittest.TestCase):
         self.assertIn("com.google.android.gms:play-services-location:21.3.0", build)
         self.assertIn('LocationServices.getFusedLocationProviderClient', service)
 
-        request_match = re.search(
-            r"val finePermissionGranted\\s*=\\s*checkSelfPermission\\(Manifest\\.permission\\.ACCESS_FINE_LOCATION\\)"
-            r"\\s*==\\s*PackageManager\\.PERMISSION_GRANTED\\s+"
-            r"val request = LocationRequest\\.Builder\\(Priority\\.PRIORITY_HIGH_ACCURACY,\\s*1_000L\\)"
-            r"(?P<request>.*?)\\.build\\(\\)",
-            service,
-            re.DOTALL,
+        request_start = service.index(
+            "val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1_000L)"
         )
-        self.assertIsNotNone(request_match, "Fused request must derive its accuracy wait policy from fine-location permission")
-        request = request_match.group("request")
+        permission_start = service.rfind("val finePermissionGranted", 0, request_start)
+        self.assertGreaterEqual(permission_start, 0)
+        permission_assignment = service[permission_start:request_start]
+        self.assertIn(
+            "checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)",
+            permission_assignment,
+        )
+        self.assertIn("PackageManager.PERMISSION_GRANTED", permission_assignment)
+
+        request_end = service.index(".build()", request_start)
+        request = service[request_start:request_end]
         for required in (
             ".setMinUpdateIntervalMillis(1_000L)",
             ".setMaxUpdateAgeMillis(0L)",
