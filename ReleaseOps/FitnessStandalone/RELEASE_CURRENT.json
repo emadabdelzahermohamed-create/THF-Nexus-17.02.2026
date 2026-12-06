@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "observed_at": "2026-12-06T17:45:26Z",
+  "observed_at": "2026-12-06T17:59:03Z",
   "canonical_branch": "agent/codex/fitness-recovery/20261023",
   "package": "com.topherofit.thf.pulse",
   "candidate": {
@@ -42,19 +42,19 @@
     "independent_readback": "PASS",
     "production": "NOT_VERIFIED_NOT_LISTED_IN_READBACK",
     "latest_state_probe": {
-      "run_id": 47681011508,
-      "run_number": 863,
+      "run_id": 47682366774,
+      "run_number": 864,
       "run_attempt": 1,
-      "url": "https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/47681011508",
-      "head_sha": "f70c768073a1010aeb514a188f9d16601a3d92a0",
-      "observed_at": "2026-12-06T17:45:26Z",
-      "completed_at": "2026-12-06T17:45:26Z",
+      "url": "https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/47682366774",
+      "head_sha": "6562dc9a4f33069aeb20613e2ab04080fe2c8c7d",
+      "observed_at": "2026-12-06T17:59:00Z",
+      "completed_at": "2026-12-06T17:59:03Z",
       "conclusion": "success",
-      "job_id": 146181803959,
+      "job_id": 146186145423,
       "job_name": "probe",
       "job_conclusion": "success",
-      "artifact_id": 16000743442,
-      "artifact_sha256": "077d3229480cd1c15ce6f19262a9b27362346c3c230ab38200a66d191cc5750b",
+      "artifact_id": 16001536517,
+      "artifact_sha256": "5bf64a169f4ed0daf3c29c42f0dcbfd3060afc968d4ba857dbad6b45ff0d6db4",
       "artifact_download_sha256_verified": true,
       "embedded_json_sha256": "09e7a346e5e1c893d4328a0894d03c0071e7319bf33516f0423d20105d8d4f63",
       "package": "com.topherofit.thf.pulse",
@@ -78,9 +78,9 @@
       "commit_attempted": false,
       "fresh_live_readback": true,
       "temporary_empty_edit_created_and_deleted": true,
-      "workflow_change": "Comment-only read-only publication-state trigger after exact-head-tested PR #333; no listing, track, release, version, upload or commit mutation.",
+      "workflow_change": "Comment-only read-only publication-state trigger after exact-head-tested PR #334 merge; no listing, track, release, version, upload or commit mutation.",
       "artifact_download_sha256_verified_at": "2026-12-06",
-      "independently_verified": "Downloaded artifact 16000743442 and independently recomputed ZIP and extracted JSON SHA-256 on 2026-12-06.",
+      "independently_verified": "Downloaded artifact 16001536517 and independently recomputed ZIP and extracted JSON SHA-256 on 2026-12-06.",
       "listing_snapshot": {
         "default_language": "ar",
         "contact_website": "https://thf-fitness-pulse-ul26f1.v2.appdeploy.ai/",
@@ -5912,14 +5912,14 @@
   "canonical_source": {
     "branch": "agent/codex/fitness-recovery/20261023",
     "application_source_head": "d343840e4b9a6bcb3e27dcf0dd302b2ce754c2b0",
-    "releaseops_tip_at_play_probe": "f70c768073a1010aeb514a188f9d16601a3d92a0",
+    "releaseops_tip_at_play_probe": "6562dc9a4f33069aeb20613e2ab04080fe2c8c7d",
     "latest_canonical_push": {
       "run_id": 47682130022,
       "source_sha": "d343840e4b9a6bcb3e27dcf0dd302b2ce754c2b0",
       "changed_app": "success",
       "deterministic_build": "skipped",
       "competition_backend": "skipped",
-      "note": "Canonical push policy skips the deterministic build; the merged PR exact-head run 47681690264 completed deterministic-build successfully on an identical Git tree."
+      "note": "Canonical push policy skips deterministic-build; exact-head PR #334 run 47681690264 passed deterministic-build on the identical tree."
     },
     "checkpoint_files": {
       "recovery": "ReleaseOps/FitnessStandalone/RECOVERY_CURRENT_20261206.md",
@@ -5934,8 +5934,13 @@
       "3ec457f7f7467ea17b5c0616fea36bae8f98304e",
       "4aad7684cde0dce6dc1aa00f2a7309d87dadc6ed",
       "c9aae00a6bc647ca559ef23dd2dbe989952e7f8a",
-      "729f4da63f4649c65be47a9a46f2fccef47d0870"
-    ]
+      "729f4da63f4649c65be47a9a46f2fccef47d0870",
+      "d343840e4b9a6bcb3e27dcf0dd302b2ce754c2b0",
+      "6562dc9a4f33069aeb20613e2ab04080fe2c8c7d",
+      "3c6774b4a51e1ca88f4e898d66890a619917296e",
+      "7626362fd7b7e86c95c376208bf186580258b471"
+    ],
+    "releaseops_tip_before_final_pointer_update": "7626362fd7b7e86c95c376208bf186580258b471"
   },
   "current_release_gates": {
     "owner_google_play_api_write_prerequisites": "NOT_VERIFIED",
