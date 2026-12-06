@@ -1,7 +1,7 @@
 # TopHeroFit — GPS / Maps Quality Checkpoint (2026-12-06)
 
 Canonical branch: agent/codex/fitness-recovery/20261023
-Application source head after PR #333: 14d0922d649447c50f74a935afb68e4539c3aec2
+Application source head after PR #334: d343840e4b9a6bcb3e27dcf0dd302b2ce754c2b0
 ReleaseOps tip at probe trigger: f70c768073a1010aeb514a188f9d16601a3d92a0
 Scope: TopHeroFit only.
 
@@ -11,7 +11,7 @@ Scope: TopHeroFit only.
 - Street layer: OpenStreetMap with attribution.
 - Terrain layer: OpenTopoMap.
 - Satellite layer: EOX Sentinel-2.
-- Location-ready and Tracking-paused states remain distinct.
+- Native ActivityTrackingService emits gpsFixState=paused, but current app.js does not render a paused label; it falls through to the acquiring-location label. index.html has no activityLocationSettingsBtn, and MainActivity has no openLocationSettings bridge. This remains a real UI/recovery gap.
 - Route display smoothing is presentation-only.
 - GpsFixGate controls admission; GpsDistanceAccumulator is the sole distance-credit source. Never derive distance or rewards from smoothed display geometry.
 
@@ -38,12 +38,25 @@ No Google Maps SDK, archived Google Maps Rx, Maps billing dependency, API key or
 - Coverage now verifies HIGH_ACCURACY, 1-second cadence, zero cached age/batching, permission-level granularity, fine-permission-gated waitForAccurateLocation, weak-fix rejection before route/distance advancement, and preservation of mock/missing-accuracy/speed-accuracy provenance.
 - Test coverage only; no production GPS behavior change and no phone PASS.
 
+
+
+## Current native fallback behavior (canonical source, not PR #284)
+
+The canonical ActivityTrackingService is already more advanced than the stale #284 fallback implementation:
+- Fused requests use HIGH_ACCURACY at 1-second cadence, zero cached age/batching, permission-level granularity, and waitForAccurateLocation only when fine permission is granted.
+- If no accepted Fused fix arrives within 8 seconds, the service may register one authorized framework provider. A stale accepted fix uses a 12-second timeout; a silent GPS framework provider has a bounded 12-second chance before NETWORK fallback when coarse permission is available.
+- Approximate-only permission never attempts GPS_PROVIDER. Provider registration is bounded with exponential retry, generation checks, and exact callback/provider identity checks.
+- Fused remains subscribed as a recovery candidate while the framework provider owns metrics; it can retake ownership only with a fresh, at-least-as-accurate accepted fix. This is safer than #284's older behavior of removing Fused immediately after framework registration.
+- Provider switches reset only the live anchor/accumulator, not historical route display. One framework provider is active at a time.
+
+The source policy is not a physical guarantee. First-fix latency, real provider availability, battery behavior, and route accuracy remain unverified without SM-A217F P0.
+
 ## PR #284 — HOLD / Draft
 
 - Branch: agent/codex/gps-open-source-stack-20261109.
 - Live head: 274155eafdfff381009ef5814a621f32b225f1a8.
 - PR base SHA: f596bcf722d5fac810538907ad6180999774bfc3.
-- Compared with current ReleaseOps tip f70c768073a1010aeb514a188f9d16601a3d92a0: 19 ahead / 252 behind, diverged; 13 changed files.
+- Compared with the pre-checkpoint canonical tip f70c768073a1010aeb514a188f9d16601a3d92a0: 19 ahead / 252 behind, diverged; 13 changed files. The subsequent #334 merge and ReleaseOps checkpoint commits move the base further forward.
 - No workflow run exists for the live head.
 - Historical run [42694452852](https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/42694452852): changed-app SUCCESS, deterministic-build SUCCESS, competition-backend SKIPPED, but artifact listing is empty. It validates only old SHA 3fcbe6acbb4dc660284c74c8392818996e1de7ee.
 - Historical run 42694199295: deterministic-build FAILURE after a truncated MainActivity.kt upload at the 1,000-line read limit; artifact listing is empty. Earlier restoration of the 1,146-line file and motionSnapshot verification is not current-head evidence.
