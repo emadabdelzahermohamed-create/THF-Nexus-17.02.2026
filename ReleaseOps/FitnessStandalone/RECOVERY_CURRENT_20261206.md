@@ -3,7 +3,7 @@
 Observed: 2026-12-06 17:45:26Z (19:45:26 Africa/Cairo), publication-state artifact creation time.
 Repository: emadabdelzahermohamed-create/THF-Nexus-17.02.2026
 Canonical branch: agent/codex/fitness-recovery/20261023
-Application source head after PR #333: 14d0922d649447c50f74a935afb68e4539c3aec2
+Application source head after PR #334: d343840e4b9a6bcb3e27dcf0dd302b2ce754c2b0
 ReleaseOps tip at read-only Play probe trigger: f70c768073a1010aeb514a188f9d16601a3d92a0
 Package: com.topherofit.thf.pulse
 Scope: TopHeroFit only.
@@ -23,19 +23,19 @@ Scope: TopHeroFit only.
 
 This adds CI coverage only. It does not change GPS production behavior or establish physical GPS accuracy.
 
-Post-merge push run [47680895716](https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/47680895716) on merge SHA 14d0922d649447c50f74a935afb68e4539c3aec2: changed-app SUCCESS; deterministic-build SKIPPED; competition-backend SKIPPED. No combined-tree Android build or signed AAB exists for this source head.
+Post-merge push run [47680895716](https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/47680895716) on merge SHA 14d0922d649447c50f74a935afb68e4539c3aec2: changed-app SUCCESS; deterministic-build SKIPPED; competition-backend SKIPPED. After #334, canonical push run [47682130022](https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/47682130022) on merge SHA d343840e4b9a6bcb3e27dcf0dd302b2ce754c2b0: changed-app SUCCESS; deterministic-build SKIPPED; competition-backend SKIPPED. No combined-tree Android build or signed release AAB exists for the current source head.
 
-### PR #334 — exact Health Connect swimming device labels (not merged)
+### PR #334 — exact Health Connect swimming device labels (merged)
 
-- Tested PR head: f2776ee160e2d79993386b064ee3be69941f296e.
-- Exact-head candidate CI: [47657745535](https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/47657745535) — SUCCESS.
-- Jobs: changed-app SUCCESS; deterministic-build SUCCESS; competition-backend SKIPPED.
-- Candidate artifact: 15991750229; GitHub artifact digest sha256:e2bbfb53c3a123acb5728eba43f07a67caa61807faf42b0a1c5d77c5b533b32d.
-- Two files only: SwimmingEligibilityPolicy.kt and its unit tests.
+- Original handoff head: f2776ee160e2d79993386b064ee3be69941f296e; its first exact-head CI passed, but the base advanced.
+- Rebased head: cc32182b6de6c15056914b8c50cb3f504e6c72b4, parented directly on canonical base 3ec457f7f7467ea17b5c0616fea36bae8f98304e.
+- Rebased exact-head candidate CI: [47681690264](https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/47681690264) — SUCCESS. Jobs: changed-app SUCCESS; deterministic-build SUCCESS; competition-backend SKIPPED.
+- Candidate artifact: 16001760827; GitHub digest and independently recomputed downloaded ZIP SHA-256: 390f08e857ed7c7ed3a7297d67f221da7eab5110f00be6ea20665e63856028c6. Archive contains debug APK, unsigned release AAB and test/lint reports. AAB has no META-INF signature entries; this is QA evidence, not a signed release artifact.
+- The tested PR-head Git tree b9f86016abcc7aeb621dce9f5b1f8c1cb8c2417b exactly equals the merge commit tree.
+- Squash merge SHA: d343840e4b9a6bcb3e27dcf0dd302b2ce754c2b0.
+- Two changed file blobs were re-read from the canonical branch and exactly matched the tested PR-head blobs.
 - It restricts swimming metadata to exact mapper labels watch and fitness_band; aliases, case/whitespace variants and missing device metadata fail closed.
-- The canonical branch advanced after #333 and the read-only probe. PR #334 is now 3 ahead / 2 behind, diverged, and GitHub reports it not mergeable. Keep Draft. Rebase onto the current canonical branch and rerun exact-head CI before any merge.
 - This is a metadata policy guard, not physical watch attestation or proof that a swim occurred.
-
 ## GPS / Maps checkpoint
 
 - Canonical map remains Leaflet in Android WebView with attributed OpenStreetMap streets, OpenTopoMap terrain and EOX Sentinel-2 imagery.
@@ -43,12 +43,17 @@ Post-merge push run [47680895716](https://github.com/emadabdelzahermohamed-creat
 - PR #329 merged sport-specific restored-anchor checks: walk/run <=25m; cycling <=40m. Source-policy only.
 - PR #331 added stationary-speed regression tests only; it did not change production GPS behavior.
 - PR #333 now makes the actual permission-aware Fused contract discoverable in the candidate Product suite. It is test coverage, not a new GPS algorithm.
-- PR #284 remains Draft/HOLD. Live head 274155eafdfff381009ef5814a621f32b225f1a8; PR base SHA f596bcf722d5fac810538907ad6180999774bfc3. Compared with current ReleaseOps tip f70c768073a1010aeb514a188f9d16601a3d92a0: 19 ahead / 252 behind, diverged; 13 files. No workflow run exists for the live head.
+- PR #284 remains Draft/HOLD. Live head 274155eafdfff381009ef5814a621f32b225f1a8; PR base SHA f596bcf722d5fac810538907ad6180999774bfc3. Compared with the pre-checkpoint canonical tip f70c768073a1010aeb514a188f9d16601a3d92a0: 19 ahead / 252 behind, diverged; 13 files. Subsequent PR #334 merge and checkpoint commits move the base further forward. No workflow run exists for the live head.
 - Historical run 42694452852: changed-app SUCCESS, deterministic-build SUCCESS, competition-backend SKIPPED, but no artifacts are currently listed. It validates only old SHA 3fcbe6acbb4dc660284c74c8392818996e1de7ee.
 - Historical run 42694199295: deterministic-build FAILURE after the MainActivity upload was truncated at the 1,000-line read limit; no artifacts are listed. The earlier 1,146-line restoration and motionSnapshot check are not current-head evidence.
 - #284 overlaps canonical app.js, ActivityTrackingService.kt, MainActivity.kt and test_source_contract.py. Its old app.js presentation and service/provider hunks are stale against the canonical GPS and finish work. #93 still owns MainActivity.kt and AndroidManifest.xml.
 - Do not merge or cherry-pick #284 wholesale. Only candidate unique delta is a minimal Location Settings bridge/button after #93 releases shared native files, followed by exact-head CI and physical location/map P0.
 - Latest explicitly reported SM-A217F GPS checkpoint had app fine/coarse permission granted but device-wide location_mode=0. This was not rechecked in this run and no device setting was changed.
+
+
+### Current GPS UI gap
+
+The canonical ActivityTrackingService emits gpsFixState=paused, but current app.js does not render a paused label and falls through to the acquiring-location text. index.html has no Location Settings button and MainActivity has no openLocationSettings bridge. PR #284 contains this UI/bridge but is stale. Its older provider fallback removes Fused after framework registration; canonical service instead keeps Fused as a guarded recovery candidate and promotes only a fresh, at-least-as-accurate fix. Do not take #284's provider/service hunks. Extract only the minimal paused UI, Location Settings button/bridge and unique TopHeroFit User-Agent after #93 releases MainActivity ownership, then exact-head CI and physical P0.
 
 ## Activity session durability
 
@@ -68,7 +73,7 @@ PR #324 is merged and source-level two-phase finish is present:
 - GpsFixGate is admission policy; GpsDistanceAccumulator is the sole distance-credit source.
 - ActivityEvidenceAnomalyPolicy.assessSegment() remains tested but unwired. Do not stack uncalibrated gates.
 - GPS rewards and payouts remain disabled; strength_volume_kg_reps remains provisional.
-- competition-backend was skipped on the latest canonical push after #333. No competition leaderboard reward/payout authorization is established.
+- competition-backend was skipped on the latest canonical push after #334. No competition leaderboard reward/payout authorization is established.
 
 ## Separate route-sync gap
 
@@ -96,7 +101,7 @@ Fresh read-only probe [run 47681011508](https://github.com/emadabdelzahermohamed
 - Physical GPS/session P0: BLOCKED_NOT_RUN. No ADB, app Stop, install, session action or device setting mutation was attempted in this run.
 - Owner Google Play/API write prerequisites: NOT_VERIFIED.
 - GCP signing-key access: NOT_VERIFIED.
-- No combined-tree Android build or signed AAB exists for current source head 14d0922d649447c50f74a935afb68e4539c3aec2. PR validation AABs are QA candidates at versionCode 51019, not signed release artifacts.
+- No combined-tree Android build or signed AAB exists for current source head d343840e4b9a6bcb3e27dcf0dd302b2ce754c2b0. PR validation AABs are QA candidates at versionCode 51019, not signed release artifacts.
 - Next Android versionCode 51020 remains UNALLOCATED. Do not allocate before owner API/key prerequisites, exact final-head Android CI and physical P0 PASS.
 - Production additionally requires policy/privacy, Data Safety/listing reconciliation and physical acceptance.
 
