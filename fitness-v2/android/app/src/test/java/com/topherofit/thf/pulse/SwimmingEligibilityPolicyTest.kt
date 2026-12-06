@@ -1,5 +1,6 @@
 package com.topherofit.thf.pulse
 
+import androidx.health.connect.client.records.metadata.Device
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -37,12 +38,12 @@ class SwimmingEligibilityPolicyTest {
             evidence(
                 sport = SportKind.SWIMMING_OPEN_WATER,
                 source = "com.google.android.apps.fitness",
-                device = "fitness_tracker",
+                device = "fitness_band",
                 method = SwimmingRecordingMethod.ACTIVE,
             ),
         )
         val samsungWearable = SwimmingEligibilityPolicy.evaluate(
-            evidence(source = "com.samsung.android.wear.shealth", device = "smartwatch"),
+            evidence(source = "com.samsung.android.wear.shealth", device = "watch"),
         )
 
         assertTrue(pool.eligibleForVerifiedSwimmingProgress)
@@ -50,6 +51,41 @@ class SwimmingEligibilityPolicyTest {
         assertTrue(openWater.eligibleForVerifiedSwimmingProgress)
         assertEquals(SwimmingEligibilityReason.ELIGIBLE, openWater.reason)
         assertTrue(samsungWearable.eligibleForVerifiedSwimmingProgress)
+    }
+
+    @Test
+    fun swimming_device_labels_match_only_the_reviewed_health_connect_device_mapping() {
+        val watch = HealthSourceTrustPolicy.swimmingDeviceLabel(Device.TYPE_WATCH)
+        val band = HealthSourceTrustPolicy.swimmingDeviceLabel(Device.TYPE_FITNESS_BAND)
+
+        assertEquals("watch", watch)
+        assertEquals("fitness_band", band)
+        assertEquals(
+            setOf("watch", "fitness_band"),
+            listOfNotNull(watch, band).toSet(),
+        )
+        assertEquals(null, HealthSourceTrustPolicy.swimmingDeviceLabel(Device.TYPE_PHONE))
+        assertEquals(null, HealthSourceTrustPolicy.swimmingDeviceLabel(Device.TYPE_RING))
+        assertEquals(null, HealthSourceTrustPolicy.swimmingDeviceLabel(Device.TYPE_CHEST_STRAP))
+    }
+
+    @Test
+    fun aliases_and_malformed_device_labels_cannot_expand_swimming_eligibility() {
+        listOf(
+            "smartwatch",
+            "fitness_tracker",
+            "wearable",
+            " Watch ",
+            "WATCH",
+            "",
+        ).forEach { label ->
+            val result = SwimmingEligibilityPolicy.evaluate(evidence(device = label))
+            assertFalse("Unexpectedly accepted device label: $label", result.eligibleForVerifiedSwimmingProgress)
+            assertEquals(SwimmingEligibilityReason.INCOMPATIBLE_DEVICE, result.reason)
+        }
+        val missing = SwimmingEligibilityPolicy.evaluate(evidence(device = null))
+        assertFalse(missing.eligibleForVerifiedSwimmingProgress)
+        assertEquals(SwimmingEligibilityReason.INCOMPATIBLE_DEVICE, missing.reason)
     }
 
     @Test
