@@ -60,8 +60,8 @@ class GpsFusedLocationContractTest(unittest.TestCase):
         self.assertIn("return", rejected_path)
 
         app = APP.read_text()
-        self.assertIn("gpsFixState==='weak'", app)
-        self.assertIn("gpsWeak", app)
+        self.assertIn("gpsFixState==='filtered'", app)
+        self.assertIn("gpsFiltered", app)
 
     def test_location_conversion_preserves_mock_and_accuracy_provenance(self):
         service = SERVICE.read_text()
