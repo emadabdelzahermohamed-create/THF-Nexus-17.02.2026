@@ -5911,14 +5911,15 @@
   },
   "canonical_source": {
     "branch": "agent/codex/fitness-recovery/20261023",
-    "application_source_head": "14d0922d649447c50f74a935afb68e4539c3aec2",
+    "application_source_head": "d343840e4b9a6bcb3e27dcf0dd302b2ce754c2b0",
     "releaseops_tip_at_play_probe": "f70c768073a1010aeb514a188f9d16601a3d92a0",
     "latest_canonical_push": {
-      "run_id": 47680895716,
-      "source_sha": "14d0922d649447c50f74a935afb68e4539c3aec2",
+      "run_id": 47682130022,
+      "source_sha": "d343840e4b9a6bcb3e27dcf0dd302b2ce754c2b0",
       "changed_app": "success",
       "deterministic_build": "skipped",
-      "competition_backend": "skipped"
+      "competition_backend": "skipped",
+      "note": "Canonical push policy skips the deterministic build; the merged PR exact-head run 47681690264 completed deterministic-build successfully on an identical Git tree."
     },
     "checkpoint_files": {
       "recovery": "ReleaseOps/FitnessStandalone/RECOVERY_CURRENT_20261206.md",
@@ -5928,7 +5929,12 @@
     "checkpoint_commits": [
       "b263d1f0adb4ea24b4bde0d414c375406868f00f",
       "4e2d590cb913cce9ab93d989072861c76d5e6ed3",
-      "349b94c1f8eb63b0e87e34b8ca3ca99c5fb432b6"
+      "349b94c1f8eb63b0e87e34b8ca3ca99c5fb432b6",
+      "f70c768073a1010aeb514a188f9d16601a3d92a0",
+      "3ec457f7f7467ea17b5c0616fea36bae8f98304e",
+      "4aad7684cde0dce6dc1aa00f2a7309d87dadc6ed",
+      "c9aae00a6bc647ca559ef23dd2dbe989952e7f8a",
+      "729f4da63f4649c65be47a9a46f2fccef47d0870"
     ]
   },
   "current_release_gates": {
@@ -5950,10 +5956,13 @@
       "merge_sha": "14d0922d649447c50f74a935afb68e4539c3aec2"
     },
     "pr_334": {
-      "state": "DRAFT_HOLD",
-      "tested_head": "f2776ee160e2d79993386b064ee3be69941f296e",
-      "exact_head_ci": 47657745535,
-      "reason": "Canonical base advanced; rebase and rerun exact-head CI before merge."
+      "state": "MERGED",
+      "tested_head": "cc32182b6de6c15056914b8c50cb3f504e6c72b4",
+      "exact_head_ci": 47681690264,
+      "candidate_artifact_id": 16001760827,
+      "candidate_artifact_sha256": "390f08e857ed7c7ed3a7297d67f221da7eab5110f00be6ea20665e63856028c6",
+      "merge_sha": "d343840e4b9a6bcb3e27dcf0dd302b2ce754c2b0",
+      "merge_tree_matches_tested_tree": true
     },
     "pr_284": {
       "state": "DRAFT_HOLD",
@@ -5975,5 +5984,32 @@
     "last_recorded_preflight_at": "2026-11-01T21:24:32Z",
     "physical_p0": "BLOCKED_NOT_RUN",
     "note": "No device action or setting mutation was attempted on 2026-12-06."
+  },
+  "gps_map_current_truth": {
+    "native_service_paused_state": "EMITTED",
+    "webview_paused_label": "MISSING",
+    "location_settings_button": "MISSING",
+    "main_activity_open_location_settings_bridge": "MISSING",
+    "canonical_fused_fallback": "8s first accepted fix timeout; 12s stale accepted fix timeout; 12s GPS-to-network fallback; bounded retries; one framework provider; Fused retained as guarded recovery candidate",
+    "stale_pr_284_behavior": "DO_NOT_IMPORT_PROVIDER_HUNKS; old handoff removes Fused after fallback and is behind/overlapping",
+    "physical_p0": "BLOCKED_NOT_RUN"
+  },
+  "health_and_competition_current_truth": {
+    "health_connect_permissions": 5,
+    "health_read_families": [
+      "STEPS",
+      "EXERCISE_SESSIONS",
+      "DISTANCE",
+      "ACTIVE_CALORIES"
+    ],
+    "heart_rate_reader": "NOT_IMPLEMENTED",
+    "swimming_device_labels": [
+      "watch",
+      "fitness_band"
+    ],
+    "swimming_policy_pr_334": "MERGED_METADATA_POLICY_ONLY_NO_HARDWARE_ATTESTATION",
+    "gps_rewards_and_payouts": "DISABLED",
+    "competition_backend_latest_job": "SKIPPED",
+    "competition_leaderboard_rewards": "NOT_AUTHORIZED"
   }
 }
