@@ -46,13 +46,13 @@ class GpsFusedLocationContractTest(unittest.TestCase):
         handler = service[handler_start:converter_start]
 
         observed = handler.index("lastObservedLocation = Location(location)")
-        gate = handler.index("GpsFixGate.accepts", observed)
-        rejection = handler.index("if (!GpsFixGate.accepts", gate)
+        rejection = handler.index("if (!GpsFixGate.accepts", observed)
+        gate = handler.index("GpsFixGate.accepts", rejection)
         distance = handler.index("val distanceCredit", rejection)
         accepted = handler.index("lastLocation = Location(location)", distance)
-        self.assertLess(observed, gate)
-        self.assertLess(gate, rejection)
-        self.assertLess(rejection, distance)
+        self.assertLess(observed, rejection)
+        self.assertLess(rejection, gate)
+        self.assertLess(gate, distance)
         self.assertLess(distance, accepted)
 
         rejected_path = handler[rejection:distance]
