@@ -2,7 +2,7 @@
 
 Repository: emadabdelzahermohamed-create/THF-Nexus-17.02.2026
 Canonical branch: agent/codex/fitness-recovery/20261023
-Application source head: 14d0922d649447c50f74a935afb68e4539c3aec2
+Application source head: d343840e4b9a6bcb3e27dcf0dd302b2ce754c2b0
 ReleaseOps tip before this checkpoint set: f70c768073a1010aeb514a188f9d16601a3d92a0
 Checkpoint commits: b263d1f0adb4ea24b4bde0d414c375406868f00f, 4e2d590cb913cce9ab93d989072861c76d5e6ed3.
 
@@ -30,16 +30,24 @@ Only the canonical integrator writes release/version allocation, release workflo
 | #331 | 5d2bc55d49a03ea3db3f2c559b92ce006d6f1f1d | 47492167191 | 8ce8ab60c892af1fa16cb31f0ee560a80ceea4d5 | GPS stationary-speed regression tests |
 | #332 | 7d6e390df501afd91cc3e564221ade67cf6d1669 | 47526070086 | 8d855b6d3c16ea09a9ab1574fdc55aa0cdf432d2 | Health Connect timestamp overflow fail-closed guard |
 | #333 | 8b42693db83468781a5ac16dd3e3417e71b88e24 | 47620166558 | 14d0922d649447c50f74a935afb68e4539c3aec2 | Permission-aware Fused Location contract CI coverage |
+| #334 | cc32182b6de6c15056914b8c50cb3f504e6c72b4 | 47681690264 | d343840e4b9a6bcb3e27dcf0dd302b2ce754c2b0 | Exact Health Connect swimming device labels |
 
-PR #333 changed only two test files. Exact-head CI passed changed-app and deterministic-build. The two canonical file blobs were re-read and exactly matched the tested PR-head blobs. The post-merge push run 47680895716 passed changed-app but skipped deterministic-build and competition-backend. No combined-tree release build is established.
+PR #333 changed only two test files. Exact-head CI passed changed-app and deterministic-build. The two canonical file blobs were re-read and exactly matched the tested PR-head blobs. The post-merge push run 47680895716 passed changed-app but skipped deterministic-build and competition-backend. After #334, push run 47682130022 passed changed-app and skipped deterministic-build/competition-backend by canonical-branch policy. Exact-head candidate CI 47681690264 did run deterministic-build successfully on the identical tree.
+
+
+### Merged #334 evidence
+
+- Rebased tested head cc32182b6de6c15056914b8c50cb3f504e6c72b4, based on canonical 3ec457f7f7467ea17b5c0616fea36bae8f98304e.
+- Exact-head CI 47681690264: changed-app SUCCESS; deterministic-build SUCCESS; competition-backend SKIPPED.
+- Artifact 16001760827; GitHub digest and independently recomputed ZIP SHA-256 390f08e857ed7c7ed3a7297d67f221da7eab5110f00be6ea20665e63856028c6. QA-only, versionCode 51019, unsigned AAB; not a release artifact.
+- Tested PR tree equals merge tree b9f86016abcc7aeb621dce9f5b1f8c1cb8c2417b. Merge SHA d343840e4b9a6bcb3e27dcf0dd302b2ce754c2b0. Canonical file blobs match both tested PR blobs.
 
 ## Current PR ownership / holds
 
 | PR / issue | Current state | Ownership / rule |
 |---|---|---|
 | #93 | Draft; head 1cc08cef7dae7f432275fd23960f4390a49db14c; 2 ahead / 555 behind current ReleaseOps tip; 12 files; no exact-head CI | Owns MainActivity.kt, AndroidManifest.xml, Health Services/settings bridge, strings, source-contract tests and Health design docs. Rebase/reconcile recent Health hardening and least-privilege scopes before merge. |
-| #284 | Draft; head 274155eafdfff381009ef5814a621f32b225f1a8; 19 ahead / 252 behind current ReleaseOps tip; 13 files; no workflow run for live head | Stale GPS fallback handoff overlaps canonical app.js, ActivityTrackingService.kt, MainActivity.kt and test_source_contract.py. Do not merge/cherry-pick wholesale. Only consider minimal Location Settings bridge after #93 releases MainActivity/Manifest. |
-| #334 | Draft; head f2776ee160e2d79993386b064ee3be69941f296e; 3 ahead / 2 behind; 2 files | Exact-head CI 47657745535 passed on base 50352f4, but canonical branch advanced. Rebase onto current branch and rerun exact-head CI before merge. Exact swimming device labels only; no hardware attestation. |
+| #284 | Draft; head 274155eafdfff381009ef5814a621f32b225f1a8; 19 ahead / 252 behind pre-checkpoint canonical tip; 13 files; no workflow run for live head | Stale GPS fallback handoff overlaps canonical app.js, ActivityTrackingService.kt, MainActivity.kt and test_source_contract.py. Do not merge/cherry-pick wholesale. Only consider minimal Location Settings bridge after #93 releases MainActivity/Manifest. |
 | #118 | Open, not mergeable; head 1dee6b430ac63a344d1ca5bd2b8fd5901dd84d46; 2 files | Physical P0 evidence tooling. Target device unavailable; no device PASS. |
 | #216 | Draft; head 1ef915886fdac62c8fe1d5e50505fd354d989ee3; 5 files | First half of stacked workout-resume/stale-state pair. Do not merge alone. |
 | #217 | Draft; head 252febfc1d962ff7e1fe9310f0f355ac22f415bf; 15 files | Second half of stacked pair. Rebase/test the combined pair on canonical source; no exact-head CI. |
@@ -62,7 +70,7 @@ PR #333 changed only two test files. Exact-head CI passed changed-app and determ
 - GpsFixGate is admission policy; GpsDistanceAccumulator is the sole distance-credit source.
 - ActivityEvidenceAnomalyPolicy.assessSegment() remains tested but unwired; do not stack uncalibrated gates.
 - GPS rewards and payouts remain disabled; strength_volume_kg_reps remains provisional.
-- competition-backend was skipped on the latest canonical push; no GPS leaderboard reward/payout authorization is established.
+- competition-backend was skipped on the latest canonical push after #334; no GPS leaderboard reward/payout authorization is established.
 
 ## Latest live Google Play state readback
 
@@ -78,7 +86,7 @@ Fresh read-only probe [run 47681011508](https://github.com/emadabdelzahermohamed
 - Desktop Commander / ADB unavailable; SM-A217F current state UNKNOWN. Physical GPS/session P0 BLOCKED_NOT_RUN.
 - Owner Google Play/API write prerequisites: NOT_VERIFIED.
 - GCP signing-key access: NOT_VERIFIED.
-- No combined-tree Android build or signed AAB exists for application source head 14d0922d649447c50f74a935afb68e4539c3aec2. Candidate artifacts are QA validation outputs, not signed release artifacts.
+- No combined-tree Android build or signed AAB exists for application source head d343840e4b9a6bcb3e27dcf0dd302b2ce754c2b0. Candidate artifacts are QA validation outputs, not signed release artifacts.
 - Next versionCode 51020 remains UNALLOCATED. Do not allocate before owner API/key prerequisites, exact final-head Android CI and physical P0 PASS.
 - Production additionally requires policy/privacy, Data Safety/listing and physical acceptance.
 - Completed GPS route history remains WebView localStorage; authenticated opt-in route sync is not implemented.
