@@ -1,8 +1,8 @@
 package com.topherofit.thf.pulse
 
-import java.util.Locale
-
-/** Health Connect metadata required before a swimming record may enter the verified-progress path. */
+/**
+ * Health Connect metadata required before a swimming record may enter the verified-progress path.
+ */
 enum class SwimmingRecordKind { EXERCISE_SESSION, OTHER }
 enum class SwimmingRecordingMethod { AUTOMATIC, ACTIVE, MANUAL, UNKNOWN }
 
@@ -44,7 +44,10 @@ data class SwimmingEligibilityDecision(
  * and keep physical-device and downstream anti-cheat checks as separate gates.
  */
 object SwimmingEligibilityPolicy {
-    private val compatibleDeviceTypes = setOf("watch", "smartwatch", "fitness_band", "fitness_tracker")
+    // These are the exact labels emitted by HealthSourceTrustPolicy.swimmingDeviceLabel()
+    // for Health Connect Device.TYPE_WATCH and Device.TYPE_FITNESS_BAND. Do not accept
+    // caller-invented aliases such as "fitness_tracker" or "smartwatch" as device evidence.
+    private val compatibleDeviceTypes = setOf("watch", "fitness_band")
 
     fun evaluate(evidence: SwimmingEvidence): SwimmingEligibilityDecision {
         fun reject(reason: SwimmingEligibilityReason) = SwimmingEligibilityDecision(false, reason)
@@ -65,7 +68,9 @@ object SwimmingEligibilityPolicy {
         if (!HealthSourceTrustPolicy.isApprovedHealthConnectProvider(evidence.sourcePackage)) {
             return reject(SwimmingEligibilityReason.UNTRUSTED_SOURCE_PACKAGE)
         }
-        if (evidence.deviceType?.trim()?.lowercase(Locale.ROOT) !in compatibleDeviceTypes) {
+        // Exact label matching is intentional: the source mapper owns the Device.TYPE
+        // translation, and unreviewed aliases must not silently expand wearable eligibility.
+        if (evidence.deviceType !in compatibleDeviceTypes) {
             return reject(SwimmingEligibilityReason.INCOMPATIBLE_DEVICE)
         }
         if (evidence.recordKind != SwimmingRecordKind.EXERCISE_SESSION) {
