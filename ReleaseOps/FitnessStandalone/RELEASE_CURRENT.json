@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "observed_at": "2026-12-06T17:59:03Z",
+  "observed_at": "2026-12-07T17:44:41Z",
   "canonical_branch": "agent/codex/fitness-recovery/20261023",
   "package": "com.topherofit.thf.pulse",
   "candidate": {
@@ -1713,9 +1713,9 @@
   },
   "lease_registry": {
     "status": "FORMAL_FILE_UPDATED",
-    "checked_at": "2026-12-04T17:54:31Z",
-    "file": "ReleaseOps/FitnessStandalone/INTEGRATOR_LEASES_CURRENT_20261204.md",
-    "note": "Current file-level holds refreshed after PR #329 and #330 merges; #93 owns MainActivity/Manifest; stale #284 remains unmerged."
+    "checked_at": "2026-12-07T17:44:41Z",
+    "file": "ReleaseOps/FitnessStandalone/INTEGRATOR_LEASES_CURRENT_20261207.md",
+    "note": "#335/#336 merged after exact-head CI and exact tree readback; #93 still owns MainActivity/Manifest; #284 remains stale and overlapping."
   },
   "integrator_recheck_20261106_2023": {
     "observed_at": "2026-11-06T18:23:17Z",
@@ -1749,19 +1749,17 @@
     "physical_p0": "BLOCKED_DEVICE_OFFLINE"
   },
   "latest_play_readback": {
-    "run_id": 45872277536,
-    "run_attempt": 2,
-    "url": "https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/45872277536",
-    "head_sha": "8905c6dc5e39dbd47c16a993225729e13cebe880",
-    "workflow_blob_sha1": "28e721a486940a0eb50b05519e76ab545d53f0bc",
-    "observed_at": "2026-11-27T17:51:25Z",
-    "completed_at": "2026-11-27T17:51:42Z",
+    "run_id": 47882341710,
+    "run_attempt": 1,
+    "url": "https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/47882341710",
+    "head_sha": "f97b3872fbba12deb74d2e7dcfc1dca459478ceb",
+    "observed_at": "2026-12-07T17:44:41Z",
+    "completed_at": "2026-12-07T17:44:41Z",
     "conclusion": "success",
-    "job_id": 140662113292,
     "job_name": "probe",
     "job_conclusion": "success",
-    "artifact_id": 15222725086,
-    "artifact_sha256": "79b0718acfbf63d60324011832c11ac69b578c4894203d621998b86efb3577ef",
+    "artifact_id": 16087253011,
+    "artifact_sha256": "43165e6063c99616582e61cc661f42f835d7ef37639d2dfbdf338b1319cf7111",
     "artifact_download_sha256_verified": true,
     "embedded_json_sha256": "09e7a346e5e1c893d4328a0894d03c0071e7319bf33516f0423d20105d8f4d63",
     "package": "com.topherofit.thf.pulse",
@@ -1781,13 +1779,26 @@
         "status": "draft"
       }
     ],
-    "production": "NOT_VERIFIED_NOT_LISTED_IN_READBACK",
+    "production": "NOT_LISTED_IN_RETURNED_TRACKS",
     "upload_attempted": false,
     "commit_attempted": false,
     "fresh_live_readback": true,
-    "workflow_change": "reran only the existing read-only probe job; temporary empty edit created and deleted to read current API state; no workflow logic, listing, track, version, upload or commit mutation",
-    "artifact_download_sha256_verified_at": "2026-11-29",
-    "fresh_live_readback_on_20261129": false
+    "temporary_empty_edit_created_and_deleted": true,
+    "artifact_download_sha256_verified_at": "2026-12-07",
+    "workflow_change": "Comment-only trigger of the existing read-only publication-state probe after exact-head-tested PR #335/#336 integrations; no listing, track, version, upload or commit mutation.",
+    "listing_snapshot": {
+      "default_language": "ar",
+      "arabic_title": "Top Hero Fit: لياقة ونشاط",
+      "english_title": "Top Hero Fit: Fitness & GPS",
+      "support_email": "TopHeroFit@gmail.com",
+      "claims": [
+        "GPS walking/running/cycling sessions",
+        "background sessions with ongoing notification",
+        "offline-ready exercise content and structured programs",
+        "calories and derived metrics shown as estimates"
+      ],
+      "disclaimer": "Derived metrics are estimates, not medical measurements; GPS quality depends on device, location and surroundings."
+    }
   },
   "health_metric_truthfulness_candidate": {
     "pr": 282,
@@ -1820,49 +1831,44 @@
     "merge_hold": "Open exercise UX PRs #224/#247/#249/#250/#253/#254/#256/#258 also modify app.js"
   },
   "leases": {
-    "checked_on": "2026-12-04",
-    "registry": "ReleaseOps/FitnessStandalone/INTEGRATOR_LEASES_CURRENT_20261204.md",
+    "checked_on": "2026-12-07",
+    "registry": "ReleaseOps/FitnessStandalone/INTEGRATOR_LEASES_CURRENT_20261207.md",
     "shared_resources_assumed_free": false,
     "active_file_holds": [
       {
-        "surface": "GpsFixGate.kt and ActivitySessionCheckpoint.kt accuracy/restore policy",
-        "owner": "Canonical #329 merged",
-        "status": "Mode-specific <=25m walk/run and <=40m cycle restored-anchor policy merged after exact-head CI; physical P0 still required."
-      },
-      {
-        "surface": "MainActivity.kt, AndroidManifest.xml and native Health/location bridges",
+        "surface": "MainActivity.kt and AndroidManifest.xml / native Health Services bridge",
         "owner": "PR #93",
-        "status": "Draft; stale base; no exact-head CI; ownership remains active."
+        "status": "Draft; 2 ahead/573 behind; no exact-head CI; ownership remains active."
       },
       {
-        "surface": "GPS provider/service and distance accumulation",
-        "owner": "Canonical #316/#318/#324 and follow-up #329 merged",
-        "status": "Source implementation canonical; physical GPS/background/session P0 remains required."
-      },
-      {
-        "surface": "app.js/index.html active-workout resume",
-        "owner": "PR #216/#217",
-        "status": "Draft stack; no exact-head CI; do not merge #216 alone."
-      },
-      {
-        "surface": "app.js/index.html offline demo motion",
-        "owner": "PR #224",
-        "status": "Draft; shared WebView files; physical offline-media acceptance incomplete."
-      },
-      {
-        "surface": "GPS map/settings UI",
+        "surface": "GPS map/settings UI and legacy provider fallback",
         "owner": "PR #284",
-        "status": "Draft; stale and overlapping; only minimal settings bridge may be extracted after #93 releases MainActivity."
+        "status": "Draft; 19 ahead/270 behind; stale overlap; do not merge or cherry-pick wholesale. Extract only minimal settings/UA delta after #93 releases native ownership."
       },
       {
-        "surface": "GPS route display smoothing",
-        "owner": "PR #248",
-        "status": "Display-only; no verified production call site; never a metric source."
+        "surface": "app.js GPS accuracy presentation",
+        "owner": "Canonical PR #335 merged",
+        "status": "Current-fix accuracy gating is canonical; stale accuracy is hidden."
       },
       {
-        "surface": "Health provenance presentation",
-        "owner": "Canonical #330 merged",
-        "status": "Unmapped exercise types fail closed at presentation boundary; metadata policy only."
+        "surface": "HealthConnectRepository pagination",
+        "owner": "Canonical PR #336 merged",
+        "status": "Repeated/empty opaque page tokens fail closed; exact tested tree merged."
+      },
+      {
+        "surface": "unfinished workout resume",
+        "owner": "PR #216/#217",
+        "status": "Draft stacked pair; do not merge #216 alone."
+      },
+      {
+        "surface": "physical P0 evidence tooling",
+        "owner": "PR #118",
+        "status": "Open; 2 ahead/444 behind; no connected device; reconcile before use."
+      },
+      {
+        "surface": "finished activity persistence acceptance",
+        "owner": "Issue #321",
+        "status": "Open until physical process-death/ack retry/duplicate/history-clear tests pass."
       },
       {
         "surface": "ReleaseOps/version/workflows/signing/Google Play",
@@ -1989,7 +1995,7 @@
     "play_write": false,
     "production": "NOT_VERIFIED",
     "release_gate": "HOLD",
-    "blocker": "Physical P0 is blocked by offline SM-A217F; owner Play/API write prerequisites and GCP signing-key access are unverified; current merged source has no combined-tree Android build or signed AAB. Policy/privacy gates remain open. Route backup is not implemented."
+    "blocker": "Physical GPS/session/Health P0 is blocked by offline SM-A217F; owner Play/API write prerequisites and GCP signing-key access are unverified. Exact-head CI passed on the tested application tree, but the candidate AAB is unsigned QA versionCode 51019. Production privacy/Data Safety gates remain open; route backup is not implemented."
   },
   "appdeploy_policy_sync_20261109": {
     "app_id": "thf-fitness-pulse-ul26f1",
@@ -2459,11 +2465,13 @@
     "reason": "PR #292 exact application/test source is tested but still requires current-base combined-head CI and physical P0; PR #284 remains dirty and overlaps shared files."
   },
   "latest_checkpoint": {
-    "recovery": "ReleaseOps/FitnessStandalone/RECOVERY_CURRENT_20261204.md",
-    "gps_map": "ReleaseOps/FitnessStandalone/GPS_MAP_QUALITY_20261204.md",
-    "ownership": "ReleaseOps/FitnessStandalone/INTEGRATOR_LEASES_CURRENT_20261204.md",
+    "observed_at": "2026-12-07T17:44:41Z",
+    "recovery": "ReleaseOps/FitnessStandalone/RECOVERY_CURRENT_20261207.md",
+    "gps_map": "ReleaseOps/FitnessStandalone/GPS_MAP_QUALITY_20261207.md",
+    "ownership": "ReleaseOps/FitnessStandalone/INTEGRATOR_LEASES_CURRENT_20261207.md",
     "canonical_branch": "agent/codex/fitness-recovery/20261023",
-    "canonical_application_head": "4828d93650ccb8ab334dcd39e159d057ac8896ca"
+    "canonical_application_head": "ba25de9bb33ab97d6ca4382285038542786a4fdc",
+    "releaseops_tip_before_pointer_update": "6fddf846686dd4fef3012b059c8073d7038ed61f"
   },
   "gps_validation_candidate": {
     "pr_number": 297,
@@ -3498,7 +3506,7 @@
       "owner Play/API write prerequisites verified",
       "GCP signing-key access verified",
       "exact final-head Android CI PASS",
-      "physical P0 PASS"
+      "physical GPS/session/Health P0 PASS"
     ]
   },
   "latest_validation_candidate": {
@@ -4121,7 +4129,7 @@
     }
   },
   "canonical_releaseops_parent_before_20261124_checkpoint": "62e7cbf90c6d13656b0035f8fc86b1bf6b8bb683",
-  "canonical_application_head": "8d855b6d3c16ea09a9ab1574fdc55aa0cdf432d2",
+  "canonical_application_head": "ba25de9bb33ab97d6ca4382285038542786a4fdc",
   "canonical_branch_head_before_release_pointer_update": "6c1115ac5e907eb5f4e83f9203f8b02ec1d011bb",
   "canonical_branch_head_before_final_docs_reconciliation": "29ceacb0200bb1da26d7efe5535fa4cfa74b8a29",
   "gps_current_head_ci": {
@@ -5911,20 +5919,21 @@
   },
   "canonical_source": {
     "branch": "agent/codex/fitness-recovery/20261023",
-    "application_source_head": "d343840e4b9a6bcb3e27dcf0dd302b2ce754c2b0",
-    "releaseops_tip_at_play_probe": "6562dc9a4f33069aeb20613e2ab04080fe2c8c7d",
+    "application_source_head": "ba25de9bb33ab97d6ca4382285038542786a4fdc",
+    "releaseops_tip_at_play_probe": "f97b3872fbba12deb74d2e7dcfc1dca459478ceb",
     "latest_canonical_push": {
-      "run_id": 47682130022,
-      "source_sha": "d343840e4b9a6bcb3e27dcf0dd302b2ce754c2b0",
+      "run_id": 47882274031,
+      "source_sha": "ba25de9bb33ab97d6ca4382285038542786a4fdc",
+      "conclusion": "success",
       "changed_app": "success",
       "deterministic_build": "skipped",
       "competition_backend": "skipped",
-      "note": "Canonical push policy skips deterministic-build; exact-head PR #334 run 47681690264 passed deterministic-build on the identical tree."
+      "note": "Canonical push guard skips deterministic-build and competition-backend; exact-head PR #336 run 47881349262 passed deterministic-build on the identical merged application tree."
     },
     "checkpoint_files": {
-      "recovery": "ReleaseOps/FitnessStandalone/RECOVERY_CURRENT_20261206.md",
-      "gps": "ReleaseOps/FitnessStandalone/GPS_MAP_QUALITY_20261206.md",
-      "leases": "ReleaseOps/FitnessStandalone/INTEGRATOR_LEASES_CURRENT_20261206.md"
+      "recovery": "ReleaseOps/FitnessStandalone/RECOVERY_CURRENT_20261207.md",
+      "gps": "ReleaseOps/FitnessStandalone/GPS_MAP_QUALITY_20261207.md",
+      "leases": "ReleaseOps/FitnessStandalone/INTEGRATOR_LEASES_CURRENT_20261207.md"
     },
     "checkpoint_commits": [
       "b263d1f0adb4ea24b4bde0d414c375406868f00f",
@@ -5942,7 +5951,8 @@
       "0da099492ec3b43d90acdf783e43537514161f70",
       "68b2f8df2d373983e9df97d1b232577f975920a7"
     ],
-    "releaseops_tip_before_final_pointer_update": "68b2f8df2d373983e9df97d1b232577f975920a7"
+    "releaseops_tip_before_final_pointer_update": "6fddf846686dd4fef3012b059c8073d7038ed61f",
+    "latest_checkpoint_commit": "6fddf846686dd4fef3012b059c8073d7038ed61f"
   },
   "current_release_gates": {
     "owner_google_play_api_write_prerequisites": "NOT_VERIFIED",
@@ -5955,62 +5965,99 @@
     "production_policy_privacy_data_safety": "NOT_CLEARED",
     "authenticated_opt_in_route_sync": "NOT_IMPLEMENTED",
     "exact_final_head_android_ci_evidence": {
-      "run_id": 47681690264,
-      "tested_pr_head": "cc32182b6de6c15056914b8c50cb3f504e6c72b4",
-      "merge_source_head": "d343840e4b9a6bcb3e27dcf0dd302b2ce754c2b0",
-      "tested_tree_sha": "b9f86016abcc7aeb621dce9f5b1f8c1cb8c2417b",
+      "run_id": 47881349262,
+      "tested_pr_head": "ea6e736a7ebb7cdca77d07dfd9d8cceb02e6a362",
+      "merge_source_head": "ba25de9bb33ab97d6ca4382285038542786a4fdc",
+      "tested_tree_sha": "8cd259c175d8846613c65fa7a617c0a767fed23e",
       "merge_tree_identical": true,
-      "candidate_artifact_id": 16001760827,
-      "candidate_artifact_zip_sha256": "390f08e857ed7c7ed3a7297d67f221da7eab5110f00be6ea20665e63856028c6",
+      "candidate_artifact_id": 16087686589,
+      "candidate_artifact_zip_sha256": "7c8d49789a8a691316ccf1f2759d68460163cd0ba8c193ea1d7431f1f3284ec2",
+      "qa_apk_sha256": "d25ceab7de91ab2fab873488c5cad36b70110c0e9d933805b00eabec930b345e",
+      "validation_aab_sha256": "e9ac7651d598d76fc40c78a998c902d56cf38f30cc1aecbf9de220610f3baad2",
       "candidate_version_code": 51019,
       "candidate_aab_signed": false,
       "release_aab_available": false
     }
   },
   "current_pr_status": {
-    "pr_333": {
+    "pr_335": {
       "state": "MERGED",
-      "tested_head": "8b42693db83468781a5ac16dd3e3417e71b88e24",
-      "exact_head_ci": 47620166558,
-      "merge_sha": "14d0922d649447c50f74a935afb68e4539c3aec2"
+      "tested_head": "a7d5ef9be6360676891692354456146a0aef692e",
+      "exact_head_ci": 47766727352,
+      "merge_sha": "d9a0db127b39082d6f6a2fa3f95071f85a108813",
+      "tree_matches_tested": true
     },
-    "pr_334": {
+    "pr_336": {
       "state": "MERGED",
-      "tested_head": "cc32182b6de6c15056914b8c50cb3f504e6c72b4",
-      "exact_head_ci": 47681690264,
-      "candidate_artifact_id": 16001760827,
-      "candidate_artifact_sha256": "390f08e857ed7c7ed3a7297d67f221da7eab5110f00be6ea20665e63856028c6",
-      "merge_sha": "d343840e4b9a6bcb3e27dcf0dd302b2ce754c2b0",
-      "merge_tree_matches_tested_tree": true
+      "tested_head": "ea6e736a7ebb7cdca77d07dfd9d8cceb02e6a362",
+      "exact_head_ci": 47881349262,
+      "merge_sha": "ba25de9bb33ab97d6ca4382285038542786a4fdc",
+      "tree_matches_tested": true
     },
     "pr_284": {
       "state": "DRAFT_HOLD",
       "head": "274155eafdfff381009ef5814a621f32b225f1a8",
-      "exact_head_ci": null,
-      "reason": "Stale overlapping GPS handoff; no current-head CI; extract only minimal Location Settings bridge after PR #93 releases native ownership."
+      "base": "f596bcf722d5fac810538907ad6180999774bfc3",
+      "ahead_by": 19,
+      "behind_by": 270,
+      "changed_files": 13,
+      "exact_head_ci": "NOT_FOUND",
+      "historical_run": 42694452852,
+      "historical_run_validates_only_sha": "3fcbe6acbb4dc660284c74c8392818996e1de7ee"
     },
     "pr_93": {
       "state": "DRAFT_HOLD",
       "head": "1cc08cef7dae7f432275fd23960f4390a49db14c",
-      "exact_head_ci": null,
-      "reason": "Stale Health Services/Manifest/MainActivity handoff; rebase and reconcile before merge."
+      "base": "a2000151de09adaf4344e8d2626b14cc0140aa0e",
+      "ahead_by": 2,
+      "behind_by": 573,
+      "changed_files": 12,
+      "exact_head_ci": "NOT_FOUND"
+    },
+    "pr_118": {
+      "state": "OPEN",
+      "head": "1dee6b430ac63a344d1ca5bd2b8fd5901dd84d46",
+      "ahead_by": 2,
+      "behind_by": 444,
+      "changed_files": 2,
+      "scope": "physical P0 evidence tooling"
+    },
+    "pr_216": {
+      "state": "DRAFT_STACKED",
+      "head": "1ef915886fdac62c8fe1d5e50505fd354d989ee3",
+      "scope": "unfinished workout resume; do not merge alone"
+    },
+    "pr_217": {
+      "state": "DRAFT_STACKED",
+      "head": "252febfc1d962ff7e1fe9310f0f355ac22f415bf",
+      "scope": "stale active workout preservation; pair with #216"
+    },
+    "issue_321": {
+      "state": "OPEN",
+      "scope": "physical process-death, acknowledgement retry, duplicate delivery, Stop-source and history-clear acceptance"
     }
   },
   "device_latest_observation": {
     "device": "Samsung SM-A217F",
     "current_status": "UNKNOWN",
+    "desktop_commander": "OFFLINE",
+    "last_seen_hours_ago": 487,
     "adb": "UNAVAILABLE",
-    "last_recorded_preflight_at": "2026-11-01T21:24:32Z",
     "physical_p0": "BLOCKED_NOT_RUN",
-    "note": "No device action or setting mutation was attempted on 2026-12-06."
+    "last_recorded_location_mode": 0,
+    "last_recorded_location_mode_at": "2026-11-01",
+    "location_mode_rechecked": false,
+    "note": "No ADB action, app install/launch/Stop, session action, settings mutation or activity-data read was attempted."
   },
   "gps_map_current_truth": {
-    "native_service_paused_state": "EMITTED",
-    "webview_paused_label": "MISSING",
+    "canonical_map_stack": "Leaflet WebView + attributed OpenStreetMap streets + OpenTopoMap terrain + EOX Sentinel-2 cloudless 2016 satellite/hybrid",
+    "canonical_fused_fallback": "8s first accepted fix timeout; 12s stale accepted fix timeout; 12s silent GPS-to-NETWORK fallback when coarse permission is available; bounded retries; one framework provider; Fused retained as guarded recovery candidate",
+    "gps_accuracy_ui": "PR #335 MERGED; numeric accuracy and ±Xm only for current ready, unpaused, finite positive accepted fix",
+    "paused_state_ui": "VERIFIED_PRESENT_IN_SOURCE; service emits paused=true/gpsFixState=paused and null accuracy; MainActivity serializes paused; app.js displays locationPaused and Resume",
     "location_settings_button": "MISSING",
-    "main_activity_open_location_settings_bridge": "MISSING",
-    "canonical_fused_fallback": "8s first accepted fix timeout; 12s stale accepted fix timeout; 12s GPS-to-network fallback; bounded retries; one framework provider; Fused retained as guarded recovery candidate",
-    "stale_pr_284_behavior": "DO_NOT_IMPORT_PROVIDER_HUNKS; old handoff removes Fused after fallback and is behind/overlapping",
+    "main_activity_open_location_settings_bridge": "MISSING; PR #93 still owns MainActivity/Manifest",
+    "distinct_topherofit_user_agent": "NOT_VERIFIED",
+    "stale_pr_284": "DO_NOT_MERGE_WHOLESALE; 19 ahead/270 behind; overlaps app.js, index.html, ActivityTrackingService, MainActivity and source-contract tests; old provider hunk removes Fused after fallback",
     "physical_p0": "BLOCKED_NOT_RUN"
   },
   "health_and_competition_current_truth": {
@@ -6021,14 +6068,191 @@
       "DISTANCE",
       "ACTIVE_CALORIES"
     ],
-    "heart_rate_reader": "NOT_IMPLEMENTED",
+    "timestamp_overflow_guard": "MERGED #332",
     "swimming_device_labels": [
       "watch",
       "fitness_band"
     ],
-    "swimming_policy_pr_334": "MERGED_METADATA_POLICY_ONLY_NO_HARDWARE_ATTESTATION",
+    "swimming_policy_pr_334": "MERGED metadata allowlist only; no hardware attestation",
+    "page_token_guard_pr_336": "MERGED; repeated/empty tokens fail closed before appending page",
+    "heart_rate_reader": "NOT_IMPLEMENTED",
+    "hardware_attestation": "NOT_VERIFIED",
+    "activity_evidence_anomaly_policy": "EXISTS_BUT_NOT_WIRED_TO_ACTIVITY_ENGINE",
     "gps_rewards_and_payouts": "DISABLED",
     "competition_backend_latest_job": "SKIPPED",
     "competition_leaderboard_rewards": "NOT_AUTHORIZED"
+  },
+  "latest_checkpoint_20261207": {
+    "observed_at": "2026-12-07T17:44:41Z",
+    "recovery": "ReleaseOps/FitnessStandalone/RECOVERY_CURRENT_20261207.md",
+    "gps_map": "ReleaseOps/FitnessStandalone/GPS_MAP_QUALITY_20261207.md",
+    "ownership": "ReleaseOps/FitnessStandalone/INTEGRATOR_LEASES_CURRENT_20261207.md",
+    "canonical_branch": "agent/codex/fitness-recovery/20261023",
+    "canonical_application_head": "ba25de9bb33ab97d6ca4382285038542786a4fdc",
+    "releaseops_tip_before_pointer_update": "6fddf846686dd4fef3012b059c8073d7038ed61f"
+  },
+  "latest_play_readback_20261207": {
+    "run_id": 47882341710,
+    "run_attempt": 1,
+    "url": "https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/47882341710",
+    "head_sha": "f97b3872fbba12deb74d2e7dcfc1dca459478ceb",
+    "observed_at": "2026-12-07T17:44:41Z",
+    "completed_at": "2026-12-07T17:44:41Z",
+    "conclusion": "success",
+    "job_name": "probe",
+    "job_conclusion": "success",
+    "artifact_id": 16087253011,
+    "artifact_sha256": "43165e6063c99616582e61cc661f42f835d7ef37639d2dfbdf338b1319cf7111",
+    "artifact_download_sha256_verified": true,
+    "embedded_json_sha256": "09e7a346e5e1c893d4328a0894d03c0071e7319bf33516f0423d20105d8f4d63",
+    "package": "com.topherofit.thf.pulse",
+    "contact_email": "TopHeroFit@gmail.com",
+    "contact_website": "https://thf-fitness-pulse-ul26f1.v2.appdeploy.ai/",
+    "tracks": [
+      {
+        "track": "internal",
+        "version_code": 51019,
+        "release_name": "THF Fitness 51019 Internal",
+        "status": "completed"
+      },
+      {
+        "track": "alpha",
+        "version_code": 51007,
+        "release_name": "Top Hero Fit 51007 Closed Test",
+        "status": "draft"
+      }
+    ],
+    "production": "NOT_LISTED_IN_RETURNED_TRACKS",
+    "upload_attempted": false,
+    "commit_attempted": false,
+    "fresh_live_readback": true,
+    "temporary_empty_edit_created_and_deleted": true,
+    "artifact_download_sha256_verified_at": "2026-12-07",
+    "workflow_change": "Comment-only trigger of the existing read-only publication-state probe after exact-head-tested PR #335/#336 integrations; no listing, track, version, upload or commit mutation.",
+    "listing_snapshot": {
+      "default_language": "ar",
+      "arabic_title": "Top Hero Fit: لياقة ونشاط",
+      "english_title": "Top Hero Fit: Fitness & GPS",
+      "support_email": "TopHeroFit@gmail.com",
+      "claims": [
+        "GPS walking/running/cycling sessions",
+        "background sessions with ongoing notification",
+        "offline-ready exercise content and structured programs",
+        "calories and derived metrics shown as estimates"
+      ],
+      "disclaimer": "Derived metrics are estimates, not medical measurements; GPS quality depends on device, location and surroundings."
+    }
+  },
+  "latest_integrator_recheck_20261207": {
+    "observed_at": "2026-12-07T17:44:41Z",
+    "canonical_branch": "agent/codex/fitness-recovery/20261023",
+    "canonical_application_head": "ba25de9bb33ab97d6ca4382285038542786a4fdc",
+    "releaseops_tip_at_probe": "f97b3872fbba12deb74d2e7dcfc1dca459478ceb",
+    "merged_prs": [
+      {
+        "number": 335,
+        "tested_source_sha": "a7d5ef9be6360676891692354456146a0aef692e",
+        "exact_head_ci": 47766727352,
+        "ci_conclusion": "success",
+        "merge_sha": "d9a0db127b39082d6f6a2fa3f95071f85a108813",
+        "tested_tree": "90b7d32534c94c37bf8a9aa4b29c33cd9c9f3def",
+        "merge_tree_identical": true,
+        "scope": "show GPS accuracy only for a current accepted fix"
+      },
+      {
+        "number": 336,
+        "tested_source_sha": "ea6e736a7ebb7cdca77d07dfd9d8cceb02e6a362",
+        "exact_head_ci": 47881349262,
+        "ci_conclusion": "success",
+        "merge_sha": "ba25de9bb33ab97d6ca4382285038542786a4fdc",
+        "tested_tree": "8cd259c175d8846613c65fa7a617c0a767fed23e",
+        "merge_tree_identical": true,
+        "artifact_id": 16087686589,
+        "artifact_zip_sha256": "7c8d49789a8a691316ccf1f2759d68460163cd0ba8c193ea1d7431f1f3284ec2",
+        "qa_apk_sha256": "d25ceab7de91ab2fab873488c5cad36b70110c0e9d933805b00eabec930b345e",
+        "validation_aab_sha256": "e9ac7651d598d76fc40c78a998c902d56cf38f30cc1aecbf9de220610f3baad2",
+        "candidate_version_code": 51019,
+        "candidate_aab_signed": false,
+        "scope": "fail closed on repeated or empty Health Connect page tokens"
+      }
+    ],
+    "canonical_push_run": 47882274031,
+    "canonical_push_conclusion": "success",
+    "changed_app": "success",
+    "deterministic_build": "skipped",
+    "competition_backend": "skipped",
+    "post_merge_blob_verification": "Both merged trees exactly match their tested PR-head trees.",
+    "latest_play_readback_run": 47882341710,
+    "latest_play_artifact_id": 16087253011,
+    "latest_play_artifact_zip_sha256": "43165e6063c99616582e61cc661f42f835d7ef37639d2dfbdf338b1319cf7111",
+    "latest_play_embedded_json_sha256": "09e7a346e5e1c893d4328a0894d03c0071e7319bf33516f0423d20105d8f4d63",
+    "physical_p0": "BLOCKED_NOT_RUN",
+    "device": "Samsung SM-A217F",
+    "desktop_commander": "OFFLINE",
+    "owner_play_api_write_prerequisites": "NOT_VERIFIED",
+    "gcp_signing_key_access": "NOT_VERIFIED",
+    "next_version_code": {
+      "value": 51020,
+      "status": "UNALLOCATED"
+    },
+    "no_release_or_play_mutation": true
+  },
+  "current_prs_20261207": {
+    "pr_335": {
+      "state": "MERGED",
+      "tested_head": "a7d5ef9be6360676891692354456146a0aef692e",
+      "exact_head_ci": 47766727352,
+      "merge_sha": "d9a0db127b39082d6f6a2fa3f95071f85a108813",
+      "tree_matches_tested": true
+    },
+    "pr_336": {
+      "state": "MERGED",
+      "tested_head": "ea6e736a7ebb7cdca77d07dfd9d8cceb02e6a362",
+      "exact_head_ci": 47881349262,
+      "merge_sha": "ba25de9bb33ab97d6ca4382285038542786a4fdc",
+      "tree_matches_tested": true
+    },
+    "pr_284": {
+      "state": "DRAFT_HOLD",
+      "head": "274155eafdfff381009ef5814a621f32b225f1a8",
+      "base": "f596bcf722d5fac810538907ad6180999774bfc3",
+      "ahead_by": 19,
+      "behind_by": 270,
+      "changed_files": 13,
+      "exact_head_ci": "NOT_FOUND",
+      "historical_run": 42694452852,
+      "historical_run_validates_only_sha": "3fcbe6acbb4dc660284c74c8392818996e1de7ee"
+    },
+    "pr_93": {
+      "state": "DRAFT_HOLD",
+      "head": "1cc08cef7dae7f432275fd23960f4390a49db14c",
+      "base": "a2000151de09adaf4344e8d2626b14cc0140aa0e",
+      "ahead_by": 2,
+      "behind_by": 573,
+      "changed_files": 12,
+      "exact_head_ci": "NOT_FOUND"
+    },
+    "pr_118": {
+      "state": "OPEN",
+      "head": "1dee6b430ac63a344d1ca5bd2b8fd5901dd84d46",
+      "ahead_by": 2,
+      "behind_by": 444,
+      "changed_files": 2,
+      "scope": "physical P0 evidence tooling"
+    },
+    "pr_216": {
+      "state": "DRAFT_STACKED",
+      "head": "1ef915886fdac62c8fe1d5e50505fd354d989ee3",
+      "scope": "unfinished workout resume; do not merge alone"
+    },
+    "pr_217": {
+      "state": "DRAFT_STACKED",
+      "head": "252febfc1d962ff7e1fe9310f0f355ac22f415bf",
+      "scope": "stale active workout preservation; pair with #216"
+    },
+    "issue_321": {
+      "state": "OPEN",
+      "scope": "physical process-death, acknowledgement retry, duplicate delivery, Stop-source and history-clear acceptance"
+    }
   }
 }
