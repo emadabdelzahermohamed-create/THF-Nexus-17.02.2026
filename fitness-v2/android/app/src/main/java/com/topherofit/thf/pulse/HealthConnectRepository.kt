@@ -561,6 +561,7 @@ class HealthConnectRepository(private val context: Context) {
         end: Instant,
     ): List<T> {
         val records = mutableListOf<T>()
+        val pageTokenGuard = HealthRecordPageTokenGuard()
         var pageToken: String? = null
         do {
             val response = client.readRecords(
@@ -572,8 +573,12 @@ class HealthConnectRepository(private val context: Context) {
                     pageToken = pageToken,
                 ),
             )
+            val nextPageToken = response.pageToken
+            // Health Connect page tokens are opaque. Fail the whole read on a malformed
+            // or repeated continuation instead of looping forever or returning partial totals.
+            pageTokenGuard.validate(nextPageToken)
             records += response.records
-            pageToken = response.pageToken
+            pageToken = nextPageToken
         } while (pageToken != null)
         return records
     }
