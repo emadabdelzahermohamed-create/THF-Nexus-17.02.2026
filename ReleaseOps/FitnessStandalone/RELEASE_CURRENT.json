@@ -5949,10 +5949,14 @@
       "3c6774b4a51e1ca88f4e898d66890a619917296e",
       "7626362fd7b7e86c95c376208bf186580258b471",
       "0da099492ec3b43d90acdf783e43537514161f70",
-      "68b2f8df2d373983e9df97d1b232577f975920a7"
+      "68b2f8df2d373983e9df97d1b232577f975920a7",
+      "fc496f4b014debff3355ee49a308274c8d63a733",
+      "df254a17b1aae1cc9cf2b44d4e8c7f6eb5829271",
+      "6fddf846686dd4fef3012b059c8073d7038ed61f"
     ],
-    "releaseops_tip_before_final_pointer_update": "6fddf846686dd4fef3012b059c8073d7038ed61f",
-    "latest_checkpoint_commit": "6fddf846686dd4fef3012b059c8073d7038ed61f"
+    "releaseops_tip_before_final_pointer_update": "51c7bc93368108aab98ed1ae6c7c70cfb01d0194",
+    "latest_checkpoint_commit": "6fddf846686dd4fef3012b059c8073d7038ed61f",
+    "pointer_audit_note": "The three 2026-12-07 checkpoint documents are included in checkpoint_commits; this pointer refresh is a ReleaseOps-only commit and does not change the canonical application source tree."
   },
   "current_release_gates": {
     "owner_google_play_api_write_prerequisites": "NOT_VERIFIED",
