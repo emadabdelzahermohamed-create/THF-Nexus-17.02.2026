@@ -74,3 +74,5 @@ jobs:
 # 2026-12-06 19:41 Cairo read-only publication-state refresh after exact-head-tested GPS contract integration #333; no listing, track, version, upload, or commit mutation.
 
 # 2026-12-06 20:00 Cairo read-only publication-state refresh after exact-head-tested PR #334 merge; no listing, track, version, upload, or commit mutation.
+
+# 2026-12-07 19:45 Cairo read-only publication-state refresh after exact-head-tested GPS/Health integrations #335/#336; no listing, track, version, upload, or commit mutation.
