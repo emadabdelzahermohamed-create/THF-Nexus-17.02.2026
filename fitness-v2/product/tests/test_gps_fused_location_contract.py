@@ -63,6 +63,26 @@ class GpsFusedLocationContractTest(unittest.TestCase):
         self.assertIn("gpsFixState==='filtered'", app)
         self.assertIn("gpsFiltered", app)
 
+    def test_accuracy_metric_only_shows_a_current_accepted_fix(self):
+        app = APP.read_text()
+        render_start = app.index("function renderActivity(")
+        render_end = app.index("function startActivityPolling", render_start)
+        render = app[render_start:render_end]
+
+        self.assertIn("const displayLocationState=snapshot?.paused?'paused':gpsFixState;", render)
+        self.assertIn(
+            "const hasCurrentAcceptedFix=displayLocationState==='ready'&&Number.isFinite(acceptedAccuracy)&&acceptedAccuracy>0;",
+            render,
+        )
+        self.assertIn(
+            "$('activityAccuracy').textContent=hasCurrentAcceptedFix?Math.round(acceptedAccuracy):'—';",
+            render,
+        )
+        self.assertIn(
+            "const acceptedAccuracyLabel=hasCurrentAcceptedFix?` · ±${Math.round(acceptedAccuracy)}m`:'';",
+            render,
+        )
+
     def test_location_conversion_preserves_mock_and_accuracy_provenance(self):
         service = SERVICE.read_text()
         converter_start = service.index("private fun Location.toGpsFix()")
