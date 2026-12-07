@@ -1874,6 +1874,21 @@
         "surface": "ReleaseOps/version/workflows/signing/Google Play",
         "owner": "Canonical integrator only",
         "status": "Owner API write and GCP signing-key prerequisites unverified; 51020 unallocated."
+      },
+      {
+        "surface": "offline demo auto-animation in active workouts",
+        "owner": "PR #224",
+        "status": "Draft; app.js/index.html overlap; stale base; no exact-head CI or physical offline-media acceptance."
+      },
+      {
+        "surface": "GPS route presentation smoothing",
+        "owner": "PR #248",
+        "status": "Draft; display-only, never a metric source; stale base and no exact-head CI."
+      },
+      {
+        "surface": "exercise cue/catalog cleanup",
+        "owner": "PR #160 and related old content drafts",
+        "status": "Deferred outside current GPS/Health/release gates."
       }
     ]
   },
@@ -6039,6 +6054,23 @@
     "issue_321": {
       "state": "OPEN",
       "scope": "physical process-death, acknowledgement retry, duplicate delivery, Stop-source and history-clear acceptance"
+    },
+    "pr_224": {
+      "state": "DRAFT_DEFERRED",
+      "head": "cc703baa3cc0e1866e50aafb9a8caad26583fc0a",
+      "base": "51326dbf1b0a66062b82bc9a324bf7d31910b99c",
+      "scope": "offline demo auto-animation in active workouts; overlaps app.js/index.html; no current exact-head CI or physical offline-media acceptance"
+    },
+    "pr_248": {
+      "state": "DRAFT_DEFERRED",
+      "head": "67d3b438815fe83ced301551aee43f5a6548c91d",
+      "base": "a2000151de09adaf4344e8d2626b14cc0140aa0e",
+      "scope": "display-only GPS route smoothing; never a metric source; no current exact-head CI"
+    },
+    "pr_160": {
+      "state": "DRAFT_DEFERRED",
+      "head": "82e5ca5c2fe796b82cb8d02dbeece3f4b5df125c",
+      "scope": "Arabic exercise cue/catalog cleanup; outside current GPS/release gate"
     }
   },
   "device_latest_observation": {
@@ -6257,6 +6289,23 @@
     "issue_321": {
       "state": "OPEN",
       "scope": "physical process-death, acknowledgement retry, duplicate delivery, Stop-source and history-clear acceptance"
+    },
+    "pr_224": {
+      "state": "DRAFT_DEFERRED",
+      "head": "cc703baa3cc0e1866e50aafb9a8caad26583fc0a",
+      "base": "51326dbf1b0a66062b82bc9a324bf7d31910b99c",
+      "scope": "offline demo auto-animation in active workouts; overlaps app.js/index.html; no current exact-head CI or physical offline-media acceptance"
+    },
+    "pr_248": {
+      "state": "DRAFT_DEFERRED",
+      "head": "67d3b438815fe83ced301551aee43f5a6548c91d",
+      "base": "a2000151de09adaf4344e8d2626b14cc0140aa0e",
+      "scope": "display-only GPS route smoothing; never a metric source; no current exact-head CI"
+    },
+    "pr_160": {
+      "state": "DRAFT_DEFERRED",
+      "head": "82e5ca5c2fe796b82cb8d02dbeece3f4b5df125c",
+      "scope": "Arabic exercise cue/catalog cleanup; outside current GPS/release gate"
     }
   }
 }
