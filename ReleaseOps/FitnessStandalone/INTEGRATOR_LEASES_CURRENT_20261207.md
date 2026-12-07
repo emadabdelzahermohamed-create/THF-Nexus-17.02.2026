@@ -24,6 +24,8 @@ ReleaseOps tip at latest Play readback: `f97b3872fbba12deb74d2e7dcfc1dca459478ce
 | #118 | Open; head `1dee6b430ac63a344d1ca5bd2b8fd5901dd84d46`; 2 ahead / 444 behind; 2 files | Physical P0 evidence tooling. No connected device; do not claim physical evidence. Reconcile with current P0 workflow before use. |
 | #216 / #217 | Draft stacked pair | Unfinished workout resume/stale-session preservation. Do not merge #216 alone; both require current-base reconciliation and exact-head CI. |
 | #321 | Open issue | Physical process-death, acknowledgement retry, duplicate delivery, notification/in-app Stop, history-clear and relaunch acceptance after #324. Keep open until device evidence. |
+| #224 | Draft / DEFERRED; head `cc703baa3cc0e1866e50aafb9a8caad26583fc0a` | Offline demo auto-animation in active workouts; overlaps `app.js`/`index.html`, stale base, no current exact-head CI or physical offline-media acceptance. Do not merge independently. |
+| #248 | Draft / DEFERRED; head `67d3b438815fe83ced301551aee43f5a6548c91d` | Bounded GPS route display smoothing only; presentation data, never a distance/pace/calorie/reward source. Stale base; no current exact-head CI. |
 | #160 | Draft, outside current GPS/release gate | Arabic exercise cue/catalog cleanup; no integration in this checkpoint. |
 
 ## Shared resource rules
