@@ -106,14 +106,14 @@ class GpsFixPresentationPolicyTest {
     }
 
     @Test
-    fun acceptedTimestampMustStillBeInsideTheFreshnessWindow() {
+    fun acceptedTimestampOlderThanObservationCannotReportReady() {
         assertEquals(
             "filtered",
             GpsFixPresentationPolicy.state(
                 locationPermissionGranted = true,
                 locationServicesEnabled = true,
-                observedElapsedMs = 20_000L,
-                acceptedElapsedMs = 19_999L,
+                observedElapsedMs = 50_000L,
+                acceptedElapsedMs = 49_999L,
                 nowElapsedMs = 60_001L,
             ),
         )
