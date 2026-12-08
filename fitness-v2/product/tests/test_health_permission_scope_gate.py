@@ -28,6 +28,21 @@ HEALTH_REPOSITORY_PATH = (
     / "pulse"
     / "HealthConnectRepository.kt"
 )
+MAIN_ACTIVITY_PATH = (
+    ROOT
+    / "fitness-v2"
+    / "android"
+    / "app"
+    / "src"
+    / "main"
+    / "java"
+    / "com"
+    / "topherofit"
+    / "thf"
+    / "pulse"
+    / "MainActivity.kt"
+)
+
 HEALTH_READ_POLICY_PATH = (
     ROOT
     / "fitness-v2"
@@ -86,6 +101,7 @@ class HealthPermissionScopeGateTest(unittest.TestCase):
         }
         cls.health_repository = HEALTH_REPOSITORY_PATH.read_text(encoding="utf-8")
         cls.health_read_policy = HEALTH_READ_POLICY_PATH.read_text(encoding="utf-8")
+        cls.main_activity = MAIN_ACTIVITY_PATH.read_text(encoding="utf-8")
 
     def test_canonical_health_surface_matches_the_reviewed_allowlist(self):
         self.assertEqual(CANONICAL_HEALTH_PERMISSIONS, self.permissions)
@@ -141,6 +157,49 @@ class HealthPermissionScopeGateTest(unittest.TestCase):
         self.assertNotIn("HeartRateRecord", self.health_repository)
         self.assertNotIn("READ_HEART_RATE", self.permissions)
         self.assertNotIn("READ_RESTING_HEART_RATE", self.permissions)
+
+    def test_read_and_write_permission_launchers_remain_separate(self):
+        write_block = re.search(
+            r"val WRITE_PERMISSIONS: Set<String> = setOf\((.*?)\n        \)",
+            self.health_repository,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(write_block)
+        self.assertEqual(
+            ["ExerciseSessionRecord::class"],
+            re.findall(
+                r"HealthPermission\.getWritePermission\(([^)]+)\)",
+                write_block.group(1),
+            ),
+        )
+
+        read_request = re.search(
+            r"private fun requestHealthPermissions\(\)\s*\{(.*?)\n    \}",
+            self.main_activity,
+            re.DOTALL,
+        )
+        write_request = re.search(
+            r"private fun requestHealthWritePermission\(\)\s*\{(.*?)\n    \}",
+            self.main_activity,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(read_request)
+        self.assertIsNotNone(write_request)
+
+        read_body = read_request.group(1)
+        write_body = write_request.group(1)
+        self.assertIn(
+            "healthReadPermissionLauncher.launch(HealthConnectRepository.READ_PERMISSIONS)",
+            read_body,
+        )
+        self.assertNotIn("healthWritePermissionLauncher", read_body)
+        self.assertNotIn("WRITE_PERMISSIONS", read_body)
+        self.assertIn(
+            "healthWritePermissionLauncher.launch(HealthConnectRepository.WRITE_PERMISSIONS)",
+            write_body,
+        )
+        self.assertNotIn("healthReadPermissionLauncher", write_body)
+        self.assertNotIn("READ_PERMISSIONS", write_body)
 
 
 if __name__ == "__main__":
