@@ -5962,10 +5962,11 @@
       "68b2f8df2d373983e9df97d1b232577f975920a7",
       "fc496f4b014debff3355ee49a308274c8d63a733",
       "df254a17b1aae1cc9cf2b44d4e8c7f6eb5829271",
-      "6fddf846686dd4fef3012b059c8073d7038ed61f"
+      "6fddf846686dd4fef3012b059c8073d7038ed61f",
+      "3824250b659f144ab5e2114c222d8b30476aece6"
     ],
-    "releaseops_tip_before_final_pointer_update": "51c7bc93368108aab98ed1ae6c7c70cfb01d0194",
-    "latest_checkpoint_commit": "6fddf846686dd4fef3012b059c8073d7038ed61f",
+    "releaseops_tip_before_final_pointer_update": "3824250b659f144ab5e2114c222d8b30476aece6",
+    "latest_checkpoint_commit": "3824250b659f144ab5e2114c222d8b30476aece6",
     "pointer_audit_note": "The three 2026-12-07 checkpoint documents are included in checkpoint_commits; this pointer refresh is a ReleaseOps-only commit and does not change the canonical application source tree.",
     "application_tree": "f5f9b8304931052ba3b6c40c28645cee65c0367b",
     "releaseops_tip_before_checkpoint": "d7fd5b2ea499d3c38fc6ccd52ceada9fd517c436",
@@ -6329,7 +6330,8 @@
     "canonical_branch": "agent/codex/fitness-recovery/20261023",
     "canonical_application_head": "2df201bfce44ce08eb6c7d0c988006483c30e5e5",
     "canonical_application_tree": "f5f9b8304931052ba3b6c40c28645cee65c0367b",
-    "releaseops_parent_before_checkpoint": "d7fd5b2ea499d3c38fc6ccd52ceada9fd517c436"
+    "releaseops_parent_before_checkpoint": "d7fd5b2ea499d3c38fc6ccd52ceada9fd517c436",
+    "releaseops_checkpoint_commit": "3824250b659f144ab5e2114c222d8b30476aece6"
   },
   "latest_play_readback_20261208": {
     "run_id": 47882341710,
