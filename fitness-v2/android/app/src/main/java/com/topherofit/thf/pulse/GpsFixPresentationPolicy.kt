@@ -20,7 +20,12 @@ object GpsFixPresentationPolicy {
         val observed = observedElapsedMs ?: return "acquiring"
         val observedAgeMs = nowElapsedMs - observed
         if (observedAgeMs < 0L || observedAgeMs > MAX_OBSERVED_AGE_MS) return "stale"
-        if (acceptedElapsedMs == null || acceptedElapsedMs < observed) return "filtered"
+        val accepted = acceptedElapsedMs
+        // A ready label requires the accepted measurement itself to be current, not merely
+        // newer than the last observation. A future-dated timestamp must never look live.
+        if (accepted == null || accepted < observed ||
+            !GpsFixGate.isFreshElapsedTime(accepted, nowElapsedMs)
+        ) return "filtered"
         return "ready"
     }
 

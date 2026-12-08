@@ -91,4 +91,32 @@ class GpsFixPresentationPolicyTest {
         )
     }
 
+    @Test
+    fun futureAcceptedTimestampCannotReportReady() {
+        assertEquals(
+            "filtered",
+            GpsFixPresentationPolicy.state(
+                locationPermissionGranted = true,
+                locationServicesEnabled = true,
+                observedElapsedMs = 950L,
+                acceptedElapsedMs = 1_001L,
+                nowElapsedMs = 1_000L,
+            ),
+        )
+    }
+
+    @Test
+    fun acceptedTimestampOlderThanObservationCannotReportReady() {
+        assertEquals(
+            "filtered",
+            GpsFixPresentationPolicy.state(
+                locationPermissionGranted = true,
+                locationServicesEnabled = true,
+                observedElapsedMs = 50_000L,
+                acceptedElapsedMs = 49_999L,
+                nowElapsedMs = 60_001L,
+            ),
+        )
+    }
+
 }
