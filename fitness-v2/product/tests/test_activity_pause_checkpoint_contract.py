@@ -52,5 +52,5 @@ class ActivityPauseCheckpointContractTest(unittest.TestCase):
         self.assertIn("checkpoint.pausedAtElapsedMs != null", checkpoint)
 
 
-if ( __name__ == "__main__"):
+if __name__ == "__main__":
     unittest.main()
