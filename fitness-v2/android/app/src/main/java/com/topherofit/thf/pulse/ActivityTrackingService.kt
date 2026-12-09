@@ -152,7 +152,7 @@ class ActivityTrackingService : Service(), SensorEventListener {
                 return false
             }
 
-            val paused = prefs.getBoolean("activity_paused", false)
+            val paused = prefs.getBoolean("activity_paused", false) || checkpoint.pausedAtElapsedMs != null
             val pendingSnapshot = ActivitySnapshotPolicy.build(
                 sessionActive = true,
                 phase = checkpoint.phase,
@@ -1343,6 +1343,7 @@ class ActivityTrackingService : Service(), SensorEventListener {
             activatedAtWallMs = activityActivatedAtWallMs,
             activatedAtElapsedMs = activityActivatedAtElapsedMs,
             bootCount = readBootCount(this),
+            pausedAtElapsedMs = activityPauseStartedElapsedMs.takeIf { activityPaused && it > 0L },
         )
         val editor = getSharedPreferences(ACTIVITY_CHECKPOINT_PREFS, MODE_PRIVATE)
             .edit()
@@ -1390,7 +1391,7 @@ class ActivityTrackingService : Service(), SensorEventListener {
         }
 
         activityMode = checkpoint.mode
-        val restorePaused = getSharedPreferences(ACTIVITY_CHECKPOINT_PREFS, MODE_PRIVATE).getBoolean("activity_paused", false)
+        val restorePaused = getSharedPreferences(ACTIVITY_CHECKPOINT_PREFS, MODE_PRIVATE).getBoolean("activity_paused", false) || checkpoint.pausedAtElapsedMs != null
         activityPaused = false
         activityPauseStartedElapsedMs = 0L
         activityWeightKg = checkpoint.weightKg

@@ -268,4 +268,61 @@ class ActivitySessionCheckpointTest {
         assertTrue(GpsFixGate.isFreshElapsedTime(anchorElapsedMs, nowMs = 175_000L))
     }
 
+
+    @Test
+    fun pausedCheckpointRoundTripsAndExcludesPauseTimeBeforeSaveAndDuringProcessDeath() {
+        val pausedCheckpoint = checkpoint().copy(
+            savedAtElapsedMs = 75_000L,
+            activatedAtElapsedMs = 55_000L,
+            pausedAtElapsedMs = 65_000L,
+        )
+        val decoded = requireNotNull(
+            ActivitySessionCheckpointCodec.decode(ActivitySessionCheckpointCodec.encode(pausedCheckpoint)),
+        )
+
+        assertEquals(pausedCheckpoint, decoded)
+        assertTrue(ActivitySessionCheckpointCodec.canRestore(decoded, nowElapsedMs = 95_000L, currentBootCount = 7))
+        assertEquals(80_000L, ActivitySessionCheckpointCodec.adjustedStartedAtElapsedMs(decoded, 95_000L))
+        assertEquals(85_000L, ActivitySessionCheckpointCodec.adjustedActivatedAtElapsedMs(decoded, 95_000L))
+
+        // The user remains paused for another five seconds after restore, then resumes.
+        val resumedActivationElapsedMs =
+            requireNotNull(ActivitySessionCheckpointCodec.adjustedActivatedAtElapsedMs(decoded, 95_000L)) + 5_000L
+        assertEquals(10_000L, 100_000L - resumedActivationElapsedMs)
+    }
+
+    @Test
+    fun activeCheckpointDoesNotAddAnyPausedDuration() {
+        val activeCheckpoint = checkpoint()
+        assertEquals(80_000L, ActivitySessionCheckpointCodec.adjustedStartedAtElapsedMs(activeCheckpoint, 95_000L))
+        assertEquals(85_000L, ActivitySessionCheckpointCodec.adjustedActivatedAtElapsedMs(activeCheckpoint, 95_000L))
+    }
+
+    @Test
+    fun invalidPauseTimestampIsRejectedAndLegacyV3RemainsReadable() {
+        assertNull(
+            ActivitySessionCheckpointCodec.decode(
+                ActivitySessionCheckpointCodec.encode(checkpoint().copy(pausedAtElapsedMs = 49_999L)),
+            ),
+        )
+        assertNull(
+            ActivitySessionCheckpointCodec.decode(
+                ActivitySessionCheckpointCodec.encode(checkpoint().copy(pausedAtElapsedMs = 65_001L)),
+            ),
+        )
+
+        val legacyV3 =
+            "3|run|72.5|1700000000000|50000|65000|1234.5|4000.0|321|4.5|active|1700000001000|51000|7\n" +
+                "30.0444,31.2357,22.0,4.5,5000;30.0450,31.2361,,5.0,10000"
+        val decodedLegacy = requireNotNull(ActivitySessionCheckpointCodec.decode(legacyV3))
+        assertNull(decodedLegacy.pausedAtElapsedMs)
+        assertEquals(55_000L, ActivitySessionCheckpointCodec.adjustedStartedAtElapsedMs(decodedLegacy, 70_000L))
+    }
+
+    @Test
+    fun checkpointPauseMarkerCannotSeedALiveGpsAnchorEvenIfCallerFlagIsStale() {
+        val pausedCheckpoint = checkpoint().copy(pausedAtElapsedMs = 64_000L)
+        assertNull(ActivitySessionCheckpointCodec.restorableLastFixElapsedMs(pausedCheckpoint, paused = false))
+    }
+
 }
