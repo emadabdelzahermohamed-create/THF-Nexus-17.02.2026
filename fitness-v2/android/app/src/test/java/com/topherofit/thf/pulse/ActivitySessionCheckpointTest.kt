@@ -293,7 +293,7 @@ class ActivitySessionCheckpointTest {
 
     @Test
     fun activeCheckpointDoesNotAddAnyPausedDuration() {
-        val activeCheckpoint = checkpoint()
+        val activeCheckpoint = checkpoint().copy(activatedAtElapsedMs = 55_000L)
         assertEquals(80_000L, ActivitySessionCheckpointCodec.adjustedStartedAtElapsedMs(activeCheckpoint, 95_000L))
         assertEquals(85_000L, ActivitySessionCheckpointCodec.adjustedActivatedAtElapsedMs(activeCheckpoint, 95_000L))
     }
