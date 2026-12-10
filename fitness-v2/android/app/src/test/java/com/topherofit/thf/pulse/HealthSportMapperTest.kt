@@ -72,6 +72,82 @@ class HealthSportMapperTest {
     }
 
     @Test
+    fun drylandSwimmingCatalogExercisesNeverMapToInWaterSwimming() {
+        listOf(
+            "one-arm-lat-pulldown",
+            "straight-arm-dumbbell-pullover",
+            "dumbbell-scaption",
+            "external-rotation-with-band",
+            "flutter-kicks",
+            "full-range-of-motion-lat-pulldown",
+        ).forEach { exerciseId ->
+            assertEquals(
+                ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING,
+                HealthSportMapper.toExerciseType("swimming", exerciseId),
+            )
+        }
+    }
+
+    @Test
+    fun cyclingAndHomeStrengthExercisesOverrideBroadSectionLabels() {
+        listOf(
+            "barbell-step-ups",
+            "platform-hamstring-slides",
+            "standing-dumbbell-calf-raise",
+            "bodyweight-squat",
+            "bodyweight-walking-lunge",
+            "crunches",
+            "pushups",
+            "russian-twist",
+            "side-bridge",
+            "single-leg-glute-bridge",
+            "superman",
+            "home-foundations",
+            "home-progressive-strength",
+        ).forEach { exerciseOrProgramId ->
+            val section = if (exerciseOrProgramId in setOf(
+                    "barbell-step-ups",
+                    "platform-hamstring-slides",
+                    "standing-dumbbell-calf-raise",
+                )
+            ) "cycling" else "home"
+            assertEquals(
+                ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING,
+                HealthSportMapper.toExerciseType(section, exerciseOrProgramId),
+            )
+        }
+    }
+
+    @Test
+    fun individualFootballDrillsAndProwlerWorkDoNotBecomeSportSessions() {
+        listOf(
+            "box-skip",
+            "front-cone-hops-or-hurdle-hops",
+            "lateral-cone-hops",
+            "linear-acceleration-wall-drill",
+            "side-hop-sprint",
+            "single-cone-sprint-drill",
+        ).forEach { exerciseId ->
+            assertEquals(
+                ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT,
+                HealthSportMapper.toExerciseType("football", exerciseId),
+            )
+        }
+        assertEquals(
+            ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT,
+            HealthSportMapper.toExerciseType("running", "prowler-sprint"),
+        )
+        assertEquals(
+            ExerciseSessionRecord.EXERCISE_TYPE_STRETCHING,
+            HealthSportMapper.toExerciseType("running", "runners-stretch"),
+        )
+        assertEquals(
+            ExerciseSessionRecord.EXERCISE_TYPE_SOCCER,
+            HealthSportMapper.toExerciseType("football", "football-speed"),
+        )
+    }
+
+    @Test
     fun knownSportRemainsFallbackWhenExerciseIdIsNotMapped() {
         assertEquals(
             ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
