@@ -39,6 +39,21 @@ object HealthSportMapper {
     }
 
     private fun exerciseTypeForKey(key: String): Int? = when (key) {
+        // Reviewed catalog exercise IDs override broad sport sections. In particular,
+        // dryland swim-strength work must never be written as an in-water swimming session.
+        "one-arm-lat-pulldown", "straight-arm-dumbbell-pullover", "dumbbell-scaption",
+        "external-rotation-with-band", "flutter-kicks", "full-range-of-motion-lat-pulldown",
+        "barbell-step-ups", "platform-hamstring-slides", "standing-dumbbell-calf-raise",
+        "bodyweight-squat", "bodyweight-walking-lunge", "crunches", "pushups",
+        "russian-twist", "side-bridge", "single-leg-glute-bridge", "superman",
+        "home-foundations", "home-progressive-strength" ->
+            ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING
+        // These are individual training drills, not a football match or a run.
+        "box-skip", "front-cone-hops-or-hurdle-hops", "lateral-cone-hops",
+        "linear-acceleration-wall-drill", "side-hop-sprint", "single-cone-sprint-drill",
+        "prowler-sprint" -> ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT
+        "runners-stretch" -> ExerciseSessionRecord.EXERCISE_TYPE_STRETCHING
+
         // Catalog IDs that are more precise than their program section.
         "swim-dryland", "swim-strength" ->
             ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING
