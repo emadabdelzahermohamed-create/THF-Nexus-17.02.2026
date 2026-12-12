@@ -7,13 +7,15 @@ class LiveNotificationTextTest {
     private fun snapshot(
         mode: ActivityMode,
         phase: ActivitySessionPhase = ActivitySessionPhase.ACTIVE,
+        paused: Boolean = false,
+        elapsedMs: Long = 600_000L,
     ): ActivitySnapshot {
         val armed = phase == ActivitySessionPhase.ARMED
         return ActivitySnapshot(
             active = true,
             mode = mode,
             startedAtWallMs = 1L,
-            elapsedMs = if (armed) 0L else 600_000L,
+            elapsedMs = if (armed) 0L else elapsedMs,
             distanceMetres = if (armed) 0.0 else 1_250.0,
             stepDelta = if (armed) 0 else 432,
             currentSpeedKph = if (armed) 0.0 else 8.0,
@@ -24,6 +26,7 @@ class LiveNotificationTextTest {
             lastAccuracyMetres = 8f,
             route = emptyList(),
             phase = phase,
+            paused = paused,
         )
     }
 
@@ -49,11 +52,32 @@ class LiveNotificationTextTest {
     }
 
     @Test fun armedActivityClearlyWaitsForMeasuredMovement() {
-        val text = LiveNotificationText.activity(snapshot(ActivityMode.WALK, ActivitySessionPhase.ARMED), true, "GPS متصل")
+        val text = LiveNotificationText.activity(
+            snapshot(ActivityMode.WALK, ActivitySessionPhase.ARMED),
+            true,
+            "GPS متصل",
+        )
         assertTrue(text.compact.contains("بانتظار حركة مقاسة"))
         assertTrue(text.expanded.contains("بانتظار حركة مقاسة"))
         assertTrue(text.compact.contains("0.00 km"))
         assertFalse(text.expanded.contains("55 kcal"))
+    }
+
+    @Test fun pausedActivityShowsFrozenDurationAndConsistentState() {
+        val text = LiveNotificationText.activity(
+            snapshot(
+                ActivityMode.WALK,
+                paused = true,
+                elapsedMs = 3_661_000L,
+            ),
+            true,
+            "الموقع متوقف مؤقتًا",
+        )
+        assertTrue(text.compact.contains("النشاط متوقف مؤقتًا"))
+        assertTrue(text.compact.contains("المدة 1:01:01"))
+        assertTrue(text.expanded.contains("النشاط متوقف مؤقتًا"))
+        assertTrue(text.expanded.contains("المدة 1:01:01"))
+        assertFalse(text.expanded.contains("النشاط مستمر"))
     }
 
     @Test fun workoutDoesNotInventDistanceCaloriesOrStepsForStrength() {
