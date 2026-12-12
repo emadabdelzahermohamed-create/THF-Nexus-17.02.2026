@@ -44,10 +44,13 @@ object ActivityIntegrityClassifier {
     }
 
     private fun classifyHealthConnect(provenance: ActivityProvenance): IntegrityClass {
-        val provider = provenance.providerPackageName?.trim().orEmpty()
+        val rawProvider = provenance.providerPackageName.orEmpty()
+        val providerForSelfCheck = rawProvider.trim()
         val recordId = provenance.providerRecordId?.trim().orEmpty()
-        if (provider.equals(THF_PACKAGE_NAME, ignoreCase = true)) return IntegrityClass.REJECTED
-        if (!HealthSourceTrustPolicy.isApprovedHealthConnectProvider(provider)) return IntegrityClass.SUPPORTED
+        if (providerForSelfCheck.equals(THF_PACKAGE_NAME, ignoreCase = true)) return IntegrityClass.REJECTED
+        // HealthSourceTrustPolicy deliberately matches the raw DataOrigin package exactly.
+        // Do not trim or case-normalize it: malformed writer identity must not become trusted.
+        if (!HealthSourceTrustPolicy.isApprovedHealthConnectProvider(rawProvider)) return IntegrityClass.SUPPORTED
         if (recordId.isEmpty()) return IntegrityClass.SUPPORTED
         if (!provenance.trustedRecordingMethod) return IntegrityClass.SUPPORTED
         if (!HealthSourceTrustPolicy.isCompatibleActivityDeviceType(provenance.providerDeviceType)) {
