@@ -16,13 +16,33 @@ object LiveNotificationText {
         } ?: "— /km"
         val speed = String.format(Locale.US, "%.1f km/h", s.averageSpeedKph)
         val waitingForMovement = s.phase == ActivitySessionPhase.ARMED
-        val phaseLabel = if (waitingForMovement) "بانتظار حركة مقاسة" else "النشاط مستمر"
+        val phaseLabel = when {
+            s.paused -> "النشاط متوقف مؤقتًا"
+            waitingForMovement -> "بانتظار حركة مقاسة"
+            else -> "النشاط مستمر"
+        }
+        val pausedDuration = if (s.paused) "المدة ${formatElapsed(s.elapsedMs)}" else null
         val compactMetrics = if (s.mode == ActivityMode.WALK) "$steps · $distance" else "$distance · $calories"
-        val compact = if (waitingForMovement) "$phaseLabel · $compactMetrics" else compactMetrics
+        val compactPrefix = if (s.paused || waitingForMovement) phaseLabel else null
+        val compact = listOfNotNull(compactPrefix, compactMetrics, pausedDuration).joinToString(" · ")
         val detail = if (s.mode == ActivityMode.CYCLE) "$distance · $speed" else "$steps\n$distance · $pace"
         val expandedMetrics = "$detail\n$calories\n$gpsStatus"
-        val expanded = if (waitingForMovement) "$phaseLabel\n$expandedMetrics" else expandedMetrics
+        val expandedPrefix = if (s.paused || waitingForMovement) "$phaseLabel\n" else ""
+        val expandedSuffix = pausedDuration?.let { "\n$it" }.orEmpty()
+        val expanded = "$expandedPrefix$expandedMetrics$expandedSuffix"
         return LiveNotificationContent(compact, expanded)
+    }
+
+    private fun formatElapsed(elapsedMs: Long): String {
+        val totalSeconds = elapsedMs.coerceAtLeast(0L) / 1_000L
+        val hours = totalSeconds / 3_600L
+        val minutes = (totalSeconds % 3_600L) / 60L
+        val seconds = totalSeconds % 60L
+        return if (hours > 0L) {
+            String.format(Locale.US, "%d:%02d:%02d", hours, minutes, seconds)
+        } else {
+            String.format(Locale.US, "%d:%02d", totalSeconds / 60L, seconds)
+        }
     }
 
     fun workout(steps: Int?, profile: String, stepSensorAvailable: Boolean?): LiveNotificationContent {
