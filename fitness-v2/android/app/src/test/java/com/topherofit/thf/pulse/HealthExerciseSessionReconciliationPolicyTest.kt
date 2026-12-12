@@ -526,4 +526,69 @@ class HealthExerciseSessionReconciliationPolicyTest {
         assertEquals(firstResult.accepted.single().recordId, secondResult.accepted.single().recordId)
         assertFalse(firstResult.accepted.isEmpty())
     }
+    @Test
+    fun verified_non_swimming_sessions_recheck_provider_device_and_recording_method() {
+        val candidates = listOf(
+            candidate(
+                index = 0,
+                kind = HealthActivitySessionKind.WALKING,
+                source = "com.example.unreviewed.health",
+            ),
+            candidate(
+                index = 1,
+                kind = HealthActivitySessionKind.RUNNING,
+                deviceType = null,
+            ),
+            candidate(
+                index = 2,
+                kind = HealthActivitySessionKind.CYCLING,
+                deviceType = Device.TYPE_SCALE,
+            ),
+            candidate(
+                index = 3,
+                kind = HealthActivitySessionKind.RUNNING,
+                recordingMethod = Metadata.RECORDING_METHOD_MANUAL_ENTRY,
+            ),
+            candidate(
+                index = 4,
+                kind = HealthActivitySessionKind.CYCLING,
+                recordingMethod = Metadata.RECORDING_METHOD_UNKNOWN,
+            ),
+        )
+
+        val result = HealthExerciseSessionReconciliationPolicy.reconcile(candidates)
+
+        assertTrue(result.accepted.isEmpty())
+        assertEquals(
+            listOf(
+                "UNTRUSTED_ACTIVITY_PROVIDER",
+                "INCOMPATIBLE_ACTIVITY_DEVICE",
+                "INCOMPATIBLE_ACTIVITY_DEVICE",
+                "UNSUPPORTED_ACTIVITY_RECORDING_METHOD",
+                "UNSUPPORTED_ACTIVITY_RECORDING_METHOD",
+            ),
+            result.invalid.map { it.reason },
+        )
+    }
+
+    @Test
+    fun unverified_non_swimming_records_remain_source_labelled_without_poisoning_verified_records() {
+        val verified = candidate(index = 0, kind = HealthActivitySessionKind.RUNNING)
+        val unverified = candidate(
+            index = 1,
+            kind = HealthActivitySessionKind.WALKING,
+            source = "com.example.unreviewed.health",
+            deviceType = null,
+            recordingMethod = Metadata.RECORDING_METHOD_MANUAL_ENTRY,
+            verified = false,
+        )
+
+        val result = HealthExerciseSessionReconciliationPolicy.reconcile(listOf(verified, unverified))
+
+        assertEquals(listOf(0, 1), result.accepted.map { it.originalIndex })
+        assertTrue(result.invalid.isEmpty())
+        assertTrue(result.accepted.single { it.originalIndex == 0 }.verifiedForRewards)
+        assertFalse(result.accepted.single { it.originalIndex == 1 }.verifiedForRewards)
+    }
+
 }
