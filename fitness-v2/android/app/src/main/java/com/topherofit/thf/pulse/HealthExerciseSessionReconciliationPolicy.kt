@@ -128,6 +128,14 @@ internal object HealthExerciseSessionReconciliationPolicy {
             // stale or inconsistent upstream metadata must not turn an unknown or different
             // sport into a reward-eligible session.
             val mappedKind = kindForExerciseType(candidate.exerciseType)
+            val isSwimming = candidate.activityKind.isSwimming()
+            val approvedProvider =
+                HealthSourceTrustPolicy.isApprovedHealthConnectProvider(candidate.sourcePackage)
+            val trustedRecordingMethod =
+                candidate.recordingMethod == Metadata.RECORDING_METHOD_ACTIVELY_RECORDED ||
+                    candidate.recordingMethod == Metadata.RECORDING_METHOD_AUTOMATICALLY_RECORDED
+            val compatibleActivityDevice =
+                HealthSourceTrustPolicy.isCompatibleActivityDeviceType(candidate.deviceType)
             val reason = when {
                 mappedKind == null -> "UNSUPPORTED_EXERCISE_TYPE"
                 mappedKind != candidate.activityKind -> "EXERCISE_TYPE_KIND_MISMATCH"
@@ -137,17 +145,15 @@ internal object HealthExerciseSessionReconciliationPolicy {
                     !candidate.endTime.isAfter(candidate.startTime) -> "INVALID_ACTIVITY_SESSION_TIME"
                 candidate.observedAt == null -> "MISSING_OBSERVATION_TIME"
                 candidate.endTime.isAfter(candidate.observedAt) -> "FUTURE_ACTIVITY_SESSION"
-                candidate.activityKind.isSwimming() &&
-                    !HealthSourceTrustPolicy.isApprovedHealthConnectProvider(candidate.sourcePackage) ->
-                    "UNTRUSTED_SWIMMING_PROVIDER"
-                candidate.activityKind.isSwimming() &&
+                isSwimming && !approvedProvider -> "UNTRUSTED_SWIMMING_PROVIDER"
+                !isSwimming && !approvedProvider -> "UNTRUSTED_ACTIVITY_PROVIDER"
+                isSwimming &&
                     candidate.deviceType != Device.TYPE_WATCH &&
                     candidate.deviceType != Device.TYPE_FITNESS_BAND ->
                     "INCOMPATIBLE_SWIMMING_DEVICE"
-                candidate.activityKind.isSwimming() &&
-                    candidate.recordingMethod != Metadata.RECORDING_METHOD_ACTIVELY_RECORDED &&
-                    candidate.recordingMethod != Metadata.RECORDING_METHOD_AUTOMATICALLY_RECORDED ->
-                    "UNSUPPORTED_SWIMMING_RECORDING_METHOD"
+                !isSwimming && !compatibleActivityDevice -> "INCOMPATIBLE_ACTIVITY_DEVICE"
+                isSwimming && !trustedRecordingMethod -> "UNSUPPORTED_SWIMMING_RECORDING_METHOD"
+                !isSwimming && !trustedRecordingMethod -> "UNSUPPORTED_ACTIVITY_RECORDING_METHOD"
                 else -> null
             }
             if (reason != null) {
