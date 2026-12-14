@@ -230,16 +230,20 @@ class GpsDistanceAccumulator {
 
     private enum class StationaryEvidence { CONFIDENT, SPEED_ONLY_FALLBACK }
 
+    private fun isConfidentlyStationary(fix: GpsFix): Boolean {
+        val speed = fix.speedMps ?: return false
+        val speedAccuracy = fix.speedAccuracyMps ?: return false
+        if (!speed.isFinite() || speed < 0.0 || !speedAccuracy.isFinite() || speedAccuracy < 0.0) {
+            return false
+        }
+        return speed + speedAccuracy <= STATIONARY_SPEED_UPPER_BOUND_MPS
+    }
+
     private fun stationaryEvidence(fix: GpsFix): StationaryEvidence? {
+        if (isConfidentlyStationary(fix)) return StationaryEvidence.CONFIDENT
         val speed = fix.speedMps?.takeIf { it.isFinite() && it >= 0.0 } ?: return null
         val speedAccuracy = fix.speedAccuracyMps
-        if (speedAccuracy != null && speedAccuracy.isFinite() && speedAccuracy >= 0.0) {
-            return if (speed + speedAccuracy <= STATIONARY_SPEED_UPPER_BOUND_MPS) {
-                StationaryEvidence.CONFIDENT
-            } else {
-                null
-            }
-        }
+        if (speedAccuracy != null && speedAccuracy.isFinite() && speedAccuracy >= 0.0) return null
         // Android/provider versions may omit speed accuracy. A low speed estimate alone is
         // weaker evidence, so require a longer window before re-anchoring and discarding drift.
         return if (speed <= STATIONARY_SPEED_UPPER_BOUND_MPS) {
