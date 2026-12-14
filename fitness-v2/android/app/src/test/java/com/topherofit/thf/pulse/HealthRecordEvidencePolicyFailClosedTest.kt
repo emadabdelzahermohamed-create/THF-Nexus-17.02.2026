@@ -11,6 +11,7 @@ import org.junit.Test
 class HealthRecordEvidencePolicyFailClosedTest {
     private fun assess(
         recordType: String,
+        dataOrigin: String = "com.sec.android.app.shealth",
         isExerciseSession: Boolean = false,
         exerciseType: Int? = null,
         observedAtEpochMillis: Long? = 3_000L,
@@ -18,7 +19,7 @@ class HealthRecordEvidencePolicyFailClosedTest {
         trustedRecordingMethod: Boolean = true,
     ) = HealthRecordEvidencePolicy.assess(
         appPackageName = "com.topherofit.thf.pulse",
-        dataOrigin = "com.sec.android.app.shealth",
+        dataOrigin = dataOrigin,
         recordType = recordType,
         recordId = "record-12345678",
         trustedRecordingMethod = trustedRecordingMethod,
@@ -175,6 +176,31 @@ class HealthRecordEvidencePolicyFailClosedTest {
         assertEquals(IntegrityClass.MANUAL, result.integrityClass)
         assertFalse(result.verifiedForRewards)
         assertEquals("MANUAL_OR_UNKNOWN_METHOD", result.reason)
+    }
+
+
+    @Test
+    fun whitespacePaddedReviewedProviderCannotBecomeRewardVerified() {
+        val result = assess(
+            recordType = HealthRecordType.STEPS.stableId,
+            dataOrigin = " com.sec.android.app.shealth ",
+        )
+
+        assertEquals(IntegrityClass.SUPPORTED, result.integrityClass)
+        assertFalse(result.verifiedForRewards)
+        assertEquals("UNTRUSTED_PROVIDER", result.reason)
+    }
+
+    @Test
+    fun whitespacePaddedSelfAuthoredProviderRemainsRejected() {
+        val result = assess(
+            recordType = HealthRecordType.STEPS.stableId,
+            dataOrigin = " com.topherofit.thf.pulse ",
+        )
+
+        assertEquals(IntegrityClass.REJECTED, result.integrityClass)
+        assertFalse(result.verifiedForRewards)
+        assertEquals("SELF_AUTHORED", result.reason)
     }
 
 }
