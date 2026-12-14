@@ -151,4 +151,22 @@ class ActivityIntegrityTest {
             ),
         )
     }
+    @Test fun whitespacePaddedReviewedProviderCannotBecomeVerified() {
+        assertEquals(
+            IntegrityClass.SUPPORTED,
+            ActivityIntegrityClassifier.classify(
+                input(provider = " com.samsung.android.wear.shealth "),
+            ),
+        )
+    }
+
+    @Test fun whitespacePaddedThfProviderIsStillRejected() {
+        assertEquals(
+            IntegrityClass.REJECTED,
+            ActivityIntegrityClassifier.classify(
+                input(provider = " com.topherofit.thf.pulse "),
+            ),
+        )
+    }
+
 }
