@@ -11,16 +11,20 @@ enum class HealthReadMetric {
 /**
  * A permission-derived read plan. It never infers access from provider availability or from
  * another metric's grant. Missing permission is distinct from an allowed read that returns zero.
+ *
+ * Invalid mappings fail closed: a missing, blank, or reused permission identifier cannot grant
+ * access to a metric, and prevents the plan from reporting that all core read permissions exist.
  */
 data class HealthReadPermissionPlan internal constructor(
     val readableMetrics: Set<HealthReadMetric>,
     val missingPermissions: Set<String>,
+    val invalidMappings: Set<HealthReadMetric> = emptySet(),
 ) {
     val hasAnyReadPermission: Boolean
         get() = readableMetrics.isNotEmpty()
 
     val hasAllReadPermissions: Boolean
-        get() = missingPermissions.isEmpty()
+        get() = missingPermissions.isEmpty() && invalidMappings.isEmpty()
 
     fun canRead(metric: HealthReadMetric): Boolean = metric in readableMetrics
 
@@ -36,16 +40,31 @@ object HealthReadPermissionPolicy {
     ): HealthReadPermissionPlan {
         val readable = linkedSetOf<HealthReadMetric>()
         val missing = linkedSetOf<String>()
-        permissionByMetric.forEach { (metric, permission) ->
-            if (permission.isNotBlank() && permission in grantedPermissions) {
-                readable += metric
-            } else {
-                missing += permission
+        val invalid = linkedSetOf<HealthReadMetric>()
+
+        // A single granted identifier must never unlock more than one Health record family.
+        val ambiguousPermissions = permissionByMetric.entries
+            .filter { it.value.isNotBlank() }
+            .groupBy { it.value }
+            .filterValues { it.size > 1 }
+            .keys
+
+        // Iterate the complete core metric set, not only entries supplied by the caller.
+        // Otherwise an incomplete map would incorrectly make hasAllReadPermissions true.
+        HealthReadMetric.values().forEach { metric ->
+            val permission = permissionByMetric[metric]
+            when {
+                permission.isNullOrBlank() -> invalid += metric
+                permission in ambiguousPermissions -> invalid += metric
+                permission in grantedPermissions -> readable += metric
+                else -> missing += permission
             }
         }
+
         return HealthReadPermissionPlan(
             readableMetrics = readable.toSet(),
             missingPermissions = missing.toSet(),
+            invalidMappings = invalid.toSet(),
         )
     }
 }
