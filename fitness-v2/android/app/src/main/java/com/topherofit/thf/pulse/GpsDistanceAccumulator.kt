@@ -14,8 +14,10 @@ import java.util.Locale
  * seconds; a one- or two-fix spike that returns inside the deadband is discarded. This is
  * measurement filtering, not proof of location authenticity. When Android supplies a valid
  * speed-accuracy estimate, repeated confidently-stationary observations re-anchor the window so
- * slow provider drift cannot ratchet into credited distance. If speed accuracy is unavailable,
- * GPS-only evidence remains conservative but prolonged coherent drift is still a physical-QA risk.
+ * slow provider drift cannot ratchet into credited distance. When speed accuracy is absent or
+ * invalid, a lower-confidence fallback uses a stricter near-zero speed threshold and a longer
+ * three-fix/six-second window so slow ambulation is not mistaken for stationary drift.
+ * If the provider supplies no speed estimate, prolonged coherent drift remains a physical-QA risk.
  */
 data class GpsDistanceCredit(
     val distanceMetres: Double,
@@ -34,6 +36,9 @@ class GpsDistanceAccumulator {
         const val STATIONARY_SPEED_UPPER_BOUND_MPS = 0.35
         const val MIN_STATIONARY_CONFIRMATION_FIXES = 2
         const val MIN_STATIONARY_CONFIRMATION_DURATION_MS = 3_000L
+        const val SPEED_ONLY_STATIONARY_UPPER_BOUND_MPS = 0.15
+        const val MIN_SPEED_ONLY_STATIONARY_CONFIRMATION_FIXES = 3
+        const val MIN_SPEED_ONLY_STATIONARY_CONFIRMATION_DURATION_MS = 6_000L
     }
 
     private var anchor: GpsFix? = null
@@ -45,6 +50,8 @@ class GpsDistanceAccumulator {
     private var pendingDisplacementCandidateFixCount = 0
     private var stationaryCandidateSinceElapsedMs: Long? = null
     private var stationaryCandidateFixCount = 0
+    private var stationaryCandidateRequiredFixCount = 0
+    private var stationaryCandidateRequiredDurationMs = 0L
 
     fun reset() {
         anchor = null
@@ -106,17 +113,38 @@ class GpsDistanceAccumulator {
             return null
         }
 
-        if (isConfidentlyStationary(fix)) {
+        val stationaryEvidence = stationaryEvidence(fix)
+        if (stationaryEvidence != null) {
             val candidateStartedAt = stationaryCandidateSinceElapsedMs
             if (candidateStartedAt == null) {
                 stationaryCandidateSinceElapsedMs = fix.elapsedMs
                 stationaryCandidateFixCount = 1
+                stationaryCandidateRequiredFixCount = when (stationaryEvidence) {
+                    StationaryEvidence.CONFIDENT -> MIN_STATIONARY_CONFIRMATION_FIXES
+                    StationaryEvidence.SPEED_ONLY_FALLBACK -> MIN_SPEED_ONLY_STATIONARY_CONFIRMATION_FIXES
+                }
+                stationaryCandidateRequiredDurationMs = when (stationaryEvidence) {
+                    StationaryEvidence.CONFIDENT -> MIN_STATIONARY_CONFIRMATION_DURATION_MS
+                    StationaryEvidence.SPEED_ONLY_FALLBACK -> MIN_SPEED_ONLY_STATIONARY_CONFIRMATION_DURATION_MS
+                }
             } else {
                 stationaryCandidateFixCount += 1
+                if (stationaryEvidence == StationaryEvidence.SPEED_ONLY_FALLBACK) {
+                    // Once any observation lacks trustworthy speed accuracy, keep the entire
+                    // stationary window on the stricter fallback confirmation threshold.
+                    stationaryCandidateRequiredFixCount = maxOf(
+                        stationaryCandidateRequiredFixCount,
+                        MIN_SPEED_ONLY_STATIONARY_CONFIRMATION_FIXES,
+                    )
+                    stationaryCandidateRequiredDurationMs = maxOf(
+                        stationaryCandidateRequiredDurationMs,
+                        MIN_SPEED_ONLY_STATIONARY_CONFIRMATION_DURATION_MS,
+                    )
+                }
             }
             lastFix = fix
-            if (stationaryCandidateFixCount >= MIN_STATIONARY_CONFIRMATION_FIXES &&
-                fix.elapsedMs - (candidateStartedAt ?: fix.elapsedMs) >= MIN_STATIONARY_CONFIRMATION_DURATION_MS
+            if (stationaryCandidateFixCount >= stationaryCandidateRequiredFixCount &&
+                fix.elapsedMs - (candidateStartedAt ?: fix.elapsedMs) >= stationaryCandidateRequiredDurationMs
             ) {
                 anchor = fix
                 pendingPathDistanceMetres = 0.0
@@ -202,6 +230,8 @@ class GpsDistanceAccumulator {
         )
     }
 
+    private enum class StationaryEvidence { CONFIDENT, SPEED_ONLY_FALLBACK }
+
     private fun isConfidentlyStationary(fix: GpsFix): Boolean {
         val speed = fix.speedMps ?: return false
         val speedAccuracy = fix.speedAccuracyMps ?: return false
@@ -211,9 +241,25 @@ class GpsDistanceAccumulator {
         return speed + speedAccuracy <= STATIONARY_SPEED_UPPER_BOUND_MPS
     }
 
+    private fun stationaryEvidence(fix: GpsFix): StationaryEvidence? {
+        if (isConfidentlyStationary(fix)) return StationaryEvidence.CONFIDENT
+        val speed = fix.speedMps?.takeIf { it.isFinite() && it >= 0.0 } ?: return null
+        val speedAccuracy = fix.speedAccuracyMps
+        if (speedAccuracy != null && speedAccuracy.isFinite() && speedAccuracy >= 0.0) return null
+        // Android/provider versions may omit speed accuracy. A low speed estimate alone is
+        // weaker evidence, so require a longer window before re-anchoring and discarding drift.
+        return if (speed <= SPEED_ONLY_STATIONARY_UPPER_BOUND_MPS) {
+            StationaryEvidence.SPEED_ONLY_FALLBACK
+        } else {
+            null
+        }
+    }
+
     private fun clearStationaryCandidate() {
         stationaryCandidateSinceElapsedMs = null
         stationaryCandidateFixCount = 0
+        stationaryCandidateRequiredFixCount = 0
+        stationaryCandidateRequiredDurationMs = 0L
     }
 
     private fun clearPendingDisplacementCandidate() {
