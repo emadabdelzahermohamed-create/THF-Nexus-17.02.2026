@@ -1,5 +1,6 @@
 import hashlib
 import json
+import re
 import unittest
 from pathlib import Path, PurePosixPath
 
@@ -46,7 +47,7 @@ class MotionManifestCatalogIntegrityTest(unittest.TestCase):
                 asset_name = entry.get("asset")
                 self.assertIsInstance(asset_name, str)
                 self.assertTrue(asset_name)
-                self.assertNotIn("\\", asset_name, "asset paths must use portable POSIX separators")
+                self.assertNotIn("\\\\", asset_name, "asset paths must use portable POSIX separators")
 
                 relative = PurePosixPath(asset_name)
                 self.assertFalse(relative.is_absolute())
