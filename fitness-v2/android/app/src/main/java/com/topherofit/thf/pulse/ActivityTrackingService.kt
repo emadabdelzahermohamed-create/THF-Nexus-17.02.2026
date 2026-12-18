@@ -439,7 +439,23 @@ class ActivityTrackingService : Service(), SensorEventListener {
             stopSelf(startId)
             return START_NOT_STICKY
         }
-        when (intent.action) {
+        val action = intent.action
+        val checkpointAvailable = getSharedPreferences(ACTIVITY_CHECKPOINT_PREFS, MODE_PRIVATE)
+            .getString(ACTIVITY_CHECKPOINT_KEY, null)
+            ?.isNotBlank() == true
+        if (!ActivityNotificationActionRestorePolicy.shouldDispatchAfterCheckpointRestore(
+                action = action,
+                activityAlreadyRestored = activityMode != null,
+                checkpointAvailable = checkpointAvailable,
+                restoreCheckpoint = ::restorePersistedActivity,
+            )
+        ) {
+            // A notification control must never act on an empty service after process death.
+            // restorePersistedActivity retains a valid checkpoint if foreground promotion is denied.
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
+        when (action) {
             ACTION_START_ACTIVITY -> {
                 val mode = ActivityMode.fromWire(intent.getStringExtra(EXTRA_MODE)) ?: return START_NOT_STICKY
                 startActivityInternal(mode, intent.getDoubleExtra(EXTRA_WEIGHT_KG, 70.0))
