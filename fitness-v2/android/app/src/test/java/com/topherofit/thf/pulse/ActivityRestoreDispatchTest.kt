@@ -187,4 +187,103 @@ class ActivityRestoreDispatchTest {
 
         assertEquals(0, restoreAttempts)
     }
+
+    @Test
+    fun newStartRestoresAnExistingCheckpointInsteadOfReplacingTheActivity() {
+        var restoreAttempts = 0
+        var checkpointChecks = 0
+
+        val decision = ActivityStartCheckpointPolicy.resolve(
+            activityAlreadyRestored = false,
+            checkpointAvailable = true,
+            restoreCheckpoint = {
+                restoreAttempts += 1
+                true
+            },
+            checkpointStillAvailable = {
+                checkpointChecks += 1
+                true
+            },
+        )
+
+        assertEquals(ActivityStartCheckpointDecision.EXISTING_ACTIVITY_RESTORED, decision)
+        assertEquals(1, restoreAttempts)
+        assertEquals(0, checkpointChecks)
+    }
+
+    @Test
+    fun newStartIsBlockedWhenRestoreFailsButTheDurableCheckpointRemains() {
+        var restoreAttempts = 0
+        var checkpointChecks = 0
+
+        val decision = ActivityStartCheckpointPolicy.resolve(
+            activityAlreadyRestored = false,
+            checkpointAvailable = true,
+            restoreCheckpoint = {
+                restoreAttempts += 1
+                false
+            },
+            checkpointStillAvailable = {
+                checkpointChecks += 1
+                true
+            },
+        )
+
+        assertEquals(ActivityStartCheckpointDecision.CHECKPOINT_RESTORE_BLOCKED, decision)
+        assertEquals(1, restoreAttempts)
+        assertEquals(1, checkpointChecks)
+    }
+
+    @Test
+    fun newStartMayProceedWhenRestoreClearsAnInvalidCheckpoint() {
+        var restoreAttempts = 0
+        var checkpointChecks = 0
+
+        val decision = ActivityStartCheckpointPolicy.resolve(
+            activityAlreadyRestored = false,
+            checkpointAvailable = true,
+            restoreCheckpoint = {
+                restoreAttempts += 1
+                false
+            },
+            checkpointStillAvailable = {
+                checkpointChecks += 1
+                false
+            },
+        )
+
+        assertEquals(ActivityStartCheckpointDecision.DISPATCH_NEW_START, decision)
+        assertEquals(1, restoreAttempts)
+        assertEquals(1, checkpointChecks)
+    }
+
+    @Test
+    fun newStartDoesNotAttemptRestoreWhenActivityIsAlreadyLiveOrNoCheckpointExists() {
+        var restoreAttempts = 0
+        var checkpointChecks = 0
+        val cases = listOf(
+            true to true,
+            false to false,
+        )
+
+        cases.forEach { (activityAlreadyRestored, checkpointAvailable) ->
+            val decision = ActivityStartCheckpointPolicy.resolve(
+                activityAlreadyRestored = activityAlreadyRestored,
+                checkpointAvailable = checkpointAvailable,
+                restoreCheckpoint = {
+                    restoreAttempts += 1
+                    false
+                },
+                checkpointStillAvailable = {
+                    checkpointChecks += 1
+                    true
+                },
+            )
+            assertEquals(ActivityStartCheckpointDecision.DISPATCH_NEW_START, decision)
+        }
+
+        assertEquals(0, restoreAttempts)
+        assertEquals(0, checkpointChecks)
+    }
+
 }

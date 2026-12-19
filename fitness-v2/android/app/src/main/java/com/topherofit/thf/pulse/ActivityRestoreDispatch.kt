@@ -52,3 +52,37 @@ internal object ActivityNotificationActionRestorePolicy {
         return restoreCheckpoint()
     }
 }
+
+
+/**
+ * Protects a durable activity checkpoint from being overwritten by a fresh Start intent after
+ * Android recreates the service but checkpoint restoration was not completed in the UI lifecycle.
+ */
+internal enum class ActivityStartCheckpointDecision {
+    DISPATCH_NEW_START,
+    EXISTING_ACTIVITY_RESTORED,
+    CHECKPOINT_RESTORE_BLOCKED,
+}
+
+internal object ActivityStartCheckpointPolicy {
+    fun resolve(
+        activityAlreadyRestored: Boolean,
+        checkpointAvailable: Boolean,
+        restoreCheckpoint: () -> Boolean,
+        checkpointStillAvailable: () -> Boolean,
+    ): ActivityStartCheckpointDecision {
+        if (activityAlreadyRestored || !checkpointAvailable) {
+            return ActivityStartCheckpointDecision.DISPATCH_NEW_START
+        }
+        if (restoreCheckpoint()) {
+            return ActivityStartCheckpointDecision.EXISTING_ACTIVITY_RESTORED
+        }
+        // A malformed/expired checkpoint may be cleared by restore. A valid checkpoint must
+        // remain untouched when foreground promotion is denied, and must block a replacement.
+        return if (checkpointStillAvailable()) {
+            ActivityStartCheckpointDecision.CHECKPOINT_RESTORE_BLOCKED
+        } else {
+            ActivityStartCheckpointDecision.DISPATCH_NEW_START
+        }
+    }
+}
