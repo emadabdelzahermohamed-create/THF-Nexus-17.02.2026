@@ -110,7 +110,7 @@ class HealthRecordEvidencePolicyTest {
     }
 
     @Test
-    fun theFourReviewedRecordFamiliesAreExplicitlyRecognized() {
+    fun theThreeReviewedMetricRecordFamiliesAreExplicitlyRecognized() {
         val results = listOf(
             assess(recordType = "StepsRecord"),
             assess(recordType = "DistanceRecord"),
