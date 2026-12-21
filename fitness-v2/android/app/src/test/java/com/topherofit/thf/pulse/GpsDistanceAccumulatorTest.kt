@@ -205,6 +205,28 @@ class GpsDistanceAccumulatorTest {
     }
 
     @Test
+    fun slowContinuousWalkingWithValidSpeedAccuracyIsNotReanchoredAsStationary() {
+        val accumulator = GpsDistanceAccumulator()
+        var credit: GpsDistanceCredit? = null
+
+        // A valid speed-accuracy estimate must not turn 0.25 m/s ambulation into a
+        // stationary classification merely because speed + accuracy is below 0.35 m/s.
+        (0L..8L).forEach { index ->
+            credit = accumulator.offer(
+                fix(
+                    metres = index * 1.25,
+                    seconds = index * 5L,
+                    speedMps = 0.25,
+                    speedAccuracyMps = 0.10,
+                ),
+            ) ?: credit
+        }
+
+        assertNotNull(credit)
+        assertEquals(10.0, credit!!.distanceMetres, 0.2)
+    }
+
+    @Test
     fun aSingleStationarySpeedObservationDoesNotSuppressMovementThatResumes() {
         val accumulator = GpsDistanceAccumulator()
         assertNull(accumulator.offer(fix(metres = 0.0, seconds = 0)))

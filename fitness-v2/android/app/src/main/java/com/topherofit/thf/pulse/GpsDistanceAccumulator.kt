@@ -33,7 +33,7 @@ class GpsDistanceAccumulator {
         const val MIN_CONFIRMATION_FIXES = 3
         const val MIN_CONFIRMATION_DURATION_MS = 6_000L
         const val MAX_PATH_TO_NET_RATIO = 1.4
-        const val STATIONARY_SPEED_UPPER_BOUND_MPS = 0.35
+        const val STATIONARY_SPEED_UPPER_BOUND_MPS = 0.15
         const val MIN_STATIONARY_CONFIRMATION_FIXES = 2
         const val MIN_STATIONARY_CONFIRMATION_DURATION_MS = 3_000L
         const val SPEED_ONLY_STATIONARY_UPPER_BOUND_MPS = 0.15
