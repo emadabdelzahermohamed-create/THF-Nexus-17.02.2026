@@ -12,7 +12,7 @@ Canonical branch/base: `agent/codex/fitness-recovery/20261023` / `c123fd9e0907af
 ## GPS regression in this branch
 
 - Source finding: the valid-speed-accuracy stationary threshold of 0.35 m/s could classify 0.25 m/s slow walking with 0.10 m/s speed accuracy as stationary and repeatedly re-anchor.
-- Change: lower `STATIONARY_SPEED_UPPER_BOUND_MPS` to 0.16 m/s; this keeps the existing 0.05 + 0.10 m/s stationary test eligible with a floating-point margin.
+- Change: keep the combined `STATIONARY_SPEED_UPPER_BOUND_MPS` at 0.35 m/s and add `STATIONARY_REPORTED_SPEED_UPPER_BOUND_MPS = 0.15` so valid slow walking is not treated as stationary.
 - New regression: 0.25 m/s walking with 0.10 m/s speed accuracy must preserve 10 m over 40 seconds.
 - Changed source/test files:
   - `fitness-v2/android/app/src/main/java/com/topherofit/thf/pulse/GpsDistanceAccumulator.kt`
