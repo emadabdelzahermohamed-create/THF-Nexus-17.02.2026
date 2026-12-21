@@ -13,7 +13,7 @@ Canonical base: `c123fd9e0907af08dd7d67fa64c45216c7024a03`
 
 ## Change
 
-- Reduced the confidently-stationary upper bound to 0.15 m/s, matching the conservative speed-only fallback threshold.
+- Reduced the confidently-stationary upper bound to 0.16 m/s. This preserves the existing 0.05 + 0.10 m/s stationary case with a small floating-point margin, while 0.25 + 0.10 m/s slow walking remains above the stationary threshold.
 - Existing stationary regression uses 0.05 m/s + 0.10 m/s accuracy = 0.15 m/s and remains within the stationary bound.
 - Added a regression with 0.25 m/s walking and 0.10 m/s speed accuracy; it requires preservation of 10 metres over 40 seconds.
 - Existing mock, invalid, stale, jump, source-transition and route-distance guards are unchanged.
