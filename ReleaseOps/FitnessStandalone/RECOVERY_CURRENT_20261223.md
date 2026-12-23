@@ -50,9 +50,9 @@ GPS quality merge SHA: 6d352475b3dce0617fc4e3653b5fa281937f250d
 
 ## Google Maps owner gate
 
-- The main branch contains a workflow to enable Maps SDK for Android and a read-only API-key preflight. No workflow_dispatch run evidence was found for those workflow-related commits or current main head; actual Cloud SDK state remains unverified.
+- The Maps SDK enablement and read-only API-key preflight workflows exist on default branch main only; both paths return 404 on canonical branch agent/codex/fitness-recovery/20261023. No workflow_dispatch run evidence was found for those workflow-related commits or current main head; actual Cloud SDK state remains unverified.
 - The enablement workflow does not inspect billing. Google’s current setup guide requires a Cloud project with billing enabled before Maps SDK use. No billing change is authorized or performed.
-- The key-bootstrap workflow was reverted in commit 25292d6a7b28258ca9174ac3c5e72cb133e8eb48. The removed candidate hard-coded only 15 octets for the Android SHA-1 fingerprint; do not reuse it.
+- The key-bootstrap workflow was reverted on main in commit 25292d6a7b28258ca9174ac3c5e72cb133e8eb48; no bootstrap workflow exists on the canonical branch. The removed candidate hard-coded only 15 octets for the Android SHA-1 fingerprint; do not reuse it.
 - Actual Play App Signing SHA-1, billing linkage, API-key management permission and key inventory remain unverified. No key was created.
 - Current map remains Leaflet / OpenStreetMap / OpenTopoMap / EOX satellite-hybrid. Native Google map types, traffic and transit are not integrated.
 - Official GoogleMap reference confirms NORMAL, SATELLITE, HYBRID, TERRAIN and NONE, plus traffic/transit toggles and buildings/indoor controls. Implementation waits for owner prerequisites.
