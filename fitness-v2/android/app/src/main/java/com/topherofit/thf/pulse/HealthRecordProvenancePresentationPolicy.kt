@@ -52,8 +52,11 @@ internal object HealthRecordProvenancePresentationPolicy {
      */
     fun sourceLabels(summaries: List<HealthRecordProvenanceSummary>): Set<String> =
         summaries.mapNotNull { summary ->
-            summary.sourceLabel?.takeIf { it.isNotBlank() }
-                ?: summary.sourcePackage?.takeIf { it.isNotBlank() }
+            when (summary.sourceLabel) {
+                "on_device_phone" -> "Your phone / هاتفك"
+                else -> summary.sourceLabel?.takeIf { it.isNotBlank() }
+                    ?: summary.sourcePackage?.takeIf { it.isNotBlank() }
+            }
         }.toSortedSet()
 
     fun summarize(
