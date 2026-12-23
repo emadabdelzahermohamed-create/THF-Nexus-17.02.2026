@@ -3,6 +3,7 @@ package com.topherofit.thf.pulse
 import android.content.Context
 import android.os.Build
 import android.os.ext.SdkExtensions
+import androidx.core.content.ContextCompat
 import java.lang.reflect.Proxy
 import java.util.concurrent.Executor
 import java.util.concurrent.atomic.AtomicBoolean
@@ -68,7 +69,7 @@ internal object HealthConnectDeviceDataSourceResolver {
                     Executor::class.java,
                     outcomeReceiverClass,
                 )
-                method.invoke(manager, context.mainExecutor, receiver)
+                method.invoke(manager, ContextCompat.getMainExecutor(context), receiver)
             } catch (_: Exception) {
                 complete(null)
             } catch (_: LinkageError) {
