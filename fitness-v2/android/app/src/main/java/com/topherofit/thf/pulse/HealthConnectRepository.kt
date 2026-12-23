@@ -71,7 +71,7 @@ data class HealthSnapshot(
     val hasVerifiedRewardData: Boolean,
     /** Privacy-reduced per-record provenance; the system SPN is not retained in the snapshot. */
     val recordProvenance: List<HealthRecordProvenanceSummary> =
-        recordEvidence.map(HealthRecordProvenancePresentationPolicy::summarize),
+        recordEvidence.map { HealthRecordProvenancePresentationPolicy.summarize(it) },
 )
 
 data class WorkoutForHealth(
