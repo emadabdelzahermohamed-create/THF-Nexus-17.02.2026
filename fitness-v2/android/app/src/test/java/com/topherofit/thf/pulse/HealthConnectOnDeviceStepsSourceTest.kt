@@ -144,6 +144,10 @@ class HealthConnectOnDeviceStepsSourceTest {
         val summary = HealthRecordProvenancePresentationPolicy.summarize(evidence, syntheticSource)
 
         assertTrue(summary.rewardEligible)
+        assertEquals(
+            setOf("on_device_phone"),
+            HealthRecordProvenancePresentationPolicy.sourceLabels(listOf(summary)),
+        )
         assertEquals("on_device_phone", summary.sourceLabel)
         assertNull(summary.sourcePackage)
         assertNotNull(summary.recordKey)
