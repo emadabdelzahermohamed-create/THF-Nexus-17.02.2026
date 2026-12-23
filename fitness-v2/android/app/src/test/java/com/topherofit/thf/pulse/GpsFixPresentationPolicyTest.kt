@@ -45,6 +45,28 @@ class GpsFixPresentationPolicyTest {
     }
 
     @Test
+    fun acceptedObservationAtTwelveSecondBoundaryStillReportsReady() {
+        assertEquals(
+            "ready",
+            GpsFixPresentationPolicy.state(true, true, 88_000L, 88_000L, 100_000L),
+        )
+    }
+
+    @Test
+    fun observationOneMillisecondPastTwelveSecondThresholdReportsStale() {
+        assertEquals(
+            "stale",
+            GpsFixPresentationPolicy.state(true, true, 87_999L, 87_999L, 100_000L),
+        )
+    }
+
+    @Test
+    fun uiStalenessThresholdRemainsSeparateFromRouteFixAcceptanceWindow() {
+        assertEquals(12_000L, GpsFixPresentationPolicy.MAX_OBSERVED_AGE_MS)
+        assertEquals(30_000L, GpsFixGate.MAX_FIX_AGE_MS)
+    }
+
+    @Test
     fun notificationSourceLabelDistinguishesGpsNetworkAndFused() {
         assertEquals("GPS", GpsFixPresentationPolicy.sourceLabel("gps"))
         assertEquals("الشبكة", GpsFixPresentationPolicy.sourceLabel("network"))

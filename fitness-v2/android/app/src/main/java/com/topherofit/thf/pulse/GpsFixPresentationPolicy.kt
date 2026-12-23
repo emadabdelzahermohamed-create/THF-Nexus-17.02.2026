@@ -6,7 +6,9 @@ package com.topherofit.thf.pulse
  * horizontal accuracy being intrinsically poor. The UI must not label every rejected fix "weak".
  */
 object GpsFixPresentationPolicy {
-    const val MAX_OBSERVED_AGE_MS = 30_000L
+    // Keep the user-facing Ready state aligned with the 12-second no-fix fallback.
+    // Route ingestion retains its separate 30-second GpsFixGate acceptance window.
+    const val MAX_OBSERVED_AGE_MS = ActivityLocationFallbackPolicy.ACCEPTED_FIX_STALE_TIMEOUT_MS
 
     fun state(
         locationPermissionGranted: Boolean,
