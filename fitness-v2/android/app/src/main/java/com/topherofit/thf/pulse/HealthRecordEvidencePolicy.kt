@@ -17,13 +17,13 @@ object HealthRecordEvidencePolicy {
         recordId: String,
         trustedRecordingMethod: Boolean,
         deviceType: Int? = null,
-        currentDeviceStepsSourcePackage: String? = null,
         recordingMethod: Int? = null,
         exerciseType: Int? = null,
         startEpochMillis: Long? = null,
         endEpochMillis: Long? = null,
         isExerciseSession: Boolean = false,
         observedAtEpochMillis: Long? = null,
+        currentDeviceStepsSourcePackage: String? = null,
     ): HealthRecordEvidenceAssessment {
         val app = appPackageName.trim()
         val origin = dataOrigin.trim()
