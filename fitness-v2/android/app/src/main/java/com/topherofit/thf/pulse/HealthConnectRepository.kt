@@ -304,7 +304,13 @@ class HealthConnectRepository(private val context: Context) {
         val verifiedEntries = reconciledEntries.filter { it.evidence.verifiedForRewards }
         val verifiedCount = verifiedEntries.size
         val excludedUnverifiedCount = entries.count { !it.evidence.verifiedForRewards }
-        val origins = reconciledEntries.map { it.evidence.dataOrigin }.filter { it.isNotBlank() }.toSet()
+        val recordProvenance = reconciledEntries.map {
+            HealthRecordProvenancePresentationPolicy.summarize(
+                it.evidence,
+                currentDeviceStepsSourcePackage,
+            )
+        }
+        val origins = HealthRecordProvenancePresentationPolicy.sourceLabels(recordProvenance)
 
         val verifiedSteps = verifiedEntries.mapNotNull { it.record as? StepsRecord }
         val verifiedDistances = verifiedEntries.mapNotNull { it.record as? DistanceRecord }
@@ -340,12 +346,7 @@ class HealthConnectRepository(private val context: Context) {
             recordEvidence = reconciledEntries.map { it.evidence },
             dataReadSuccessfully = true,
             hasVerifiedRewardData = verifiedCount > 0,
-            recordProvenance = reconciledEntries.map {
-                HealthRecordProvenancePresentationPolicy.summarize(
-                    it.evidence,
-                    currentDeviceStepsSourcePackage,
-                )
-            },
+            recordProvenance = recordProvenance,
         )
     }
 
