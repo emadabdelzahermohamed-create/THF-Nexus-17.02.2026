@@ -145,7 +145,7 @@ class HealthConnectOnDeviceStepsSourceTest {
 
         assertTrue(summary.rewardEligible)
         assertEquals(
-            setOf("on_device_phone"),
+            setOf("Your phone / هاتفك"),
             HealthRecordProvenancePresentationPolicy.sourceLabels(listOf(summary)),
         )
         assertEquals("on_device_phone", summary.sourceLabel)
