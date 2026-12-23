@@ -46,6 +46,16 @@ internal object HealthRecordProvenancePresentationPolicy {
         "ring",
     )
 
+    /**
+     * Stable source labels for UI summaries. Device-scoped on-device SPNs are represented
+     * by their generic label and never forwarded as opaque package identifiers.
+     */
+    fun sourceLabels(summaries: List<HealthRecordProvenanceSummary>): Set<String> =
+        summaries.mapNotNull { summary ->
+            summary.sourceLabel?.takeIf { it.isNotBlank() }
+                ?: summary.sourcePackage?.takeIf { it.isNotBlank() }
+        }.toSortedSet()
+
     fun summarize(
         evidence: HealthRecordEvidence,
         currentDeviceStepsSourcePackage: String? = null,
