@@ -12,7 +12,7 @@ import org.junit.Test
 
 class HealthConnectOnDeviceStepsSourceTest {
     private val appPackage = "com.topherofit.thf.pulse"
-    private val syntheticSource = "com.android.healthconnect.phone.test-device-scoped-id"
+    private val syntheticSource = "com.android.healthconnect.phone.a1b2c3d4e5f6a7b8c9d0"
 
     private fun assess(
         dataOrigin: String,
