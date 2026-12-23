@@ -69,18 +69,10 @@ data class HealthSnapshot(
     val recordEvidence: List<HealthRecordEvidence>,
     val dataReadSuccessfully: Boolean,
     val hasVerifiedRewardData: Boolean,
-    /** System-reported on-device Steps DataOrigin; kept private and used only for safe presentation. */
-    private val currentDeviceStepsSourcePackage: String? = null,
-) {
-    /**
-     * Privacy-reduced per-record source metadata for UI/bridge consumers.
-     * Raw provider/client IDs and device manufacturer/model are not exposed.
-     */
-    val recordProvenance: List<HealthRecordProvenanceSummary>
-        get() = recordEvidence.map {
-            HealthRecordProvenancePresentationPolicy.summarize(it, currentDeviceStepsSourcePackage)
-        }
-}
+    /** Privacy-reduced per-record provenance; the system SPN is not retained in the snapshot. */
+    val recordProvenance: List<HealthRecordProvenanceSummary> =
+        recordEvidence.map(HealthRecordProvenancePresentationPolicy::summarize),
+)
 
 data class WorkoutForHealth(
     val clientRecordId: String,
@@ -348,7 +340,12 @@ class HealthConnectRepository(private val context: Context) {
             recordEvidence = reconciledEntries.map { it.evidence },
             dataReadSuccessfully = true,
             hasVerifiedRewardData = verifiedCount > 0,
-            currentDeviceStepsSourcePackage = currentDeviceStepsSourcePackage,
+            recordProvenance = reconciledEntries.map {
+                HealthRecordProvenancePresentationPolicy.summarize(
+                    it.evidence,
+                    currentDeviceStepsSourcePackage,
+                )
+            },
         )
     }
 
