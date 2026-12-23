@@ -17,6 +17,7 @@ object HealthRecordEvidencePolicy {
         recordId: String,
         trustedRecordingMethod: Boolean,
         deviceType: Int? = null,
+        currentDeviceStepsSourcePackage: String? = null,
         recordingMethod: Int? = null,
         exerciseType: Int? = null,
         startEpochMillis: Long? = null,
@@ -106,7 +107,13 @@ object HealthRecordEvidencePolicy {
         // Compare the raw Health Connect DataOrigin package identifier. `origin` above is
         // trimmed for identity handling; using it here would normalize malformed or
         // case-distinct packages into a reviewed writer.
-        if (!HealthSourceTrustPolicy.isApprovedHealthConnectProvider(dataOrigin)) {
+        val approvedOnDeviceStepsSource = HealthSourceTrustPolicy.isApprovedOnDeviceStepsSource(
+            rawPackageName = dataOrigin,
+            currentDeviceStepsSourcePackage = currentDeviceStepsSourcePackage,
+            recordType = type,
+            deviceType = deviceType,
+        )
+        if (!HealthSourceTrustPolicy.isApprovedHealthConnectProvider(dataOrigin) && !approvedOnDeviceStepsSource) {
             return supported("UNTRUSTED_PROVIDER")
         }
         if (!HealthSourceTrustPolicy.isCompatibleActivityDeviceType(deviceType)) {
@@ -162,7 +169,11 @@ object HealthRecordEvidencePolicy {
         return HealthRecordEvidenceAssessment(
             integrityClass = IntegrityClass.VERIFIED,
             verifiedForRewards = true,
-            reason = "APPROVED_PROVIDER_WITH_DEVICE_METADATA",
+            reason = if (approvedOnDeviceStepsSource) {
+                "APPROVED_ON_DEVICE_STEPS_SOURCE"
+            } else {
+                "APPROVED_PROVIDER_WITH_DEVICE_METADATA"
+            },
         )
     }
 }
