@@ -3,8 +3,8 @@
 Observed: 2026-12-24 08:36 Africa/Cairo  
 Repository: emadabdelzahermohamed-create/THF-Nexus-17.02.2026  
 Canonical branch: agent/codex/fitness-recovery/20261023  
-Canonical base: 40fb80e55a62bc65645dfa7b2ebb360901d8d942  
-Canonical base tree: 048de72366953e836d327a9eb1f07197ec4027f6
+Canonical checkpoint parent before the 2026-12-24 evidence update: 0141e3e016acae7495afce882a07c9cae6daeb1c  
+Canonical tree after the 2026-12-24 evidence update: 0569295e27a1daf3b12db3be7efbd4e5fb7017fa
 
 ## Required source lookup
 
@@ -25,9 +25,9 @@ Canonical base tree: 048de72366953e836d327a9eb1f07197ec4027f6
 
 - PR #350 remains Draft / HOLD: https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/pull/350.
 - Previous exact PR head 9ec13a099c3330cabfe88a0a0e7234eda632adf5 passed Workflow #50746354134; that result does not transfer to the rebased candidate.
-- PR #350 is rebased onto the latest Canonical checkpoint; current exact head is tracked in PR metadata and the diff is limited to three Activity Engine files.
+- PR #350 is rebased onto the latest Canonical checkpoint; it compares as one commit ahead / zero behind and its diff is limited to three Activity Engine files.
 - Notification Pause/Resume/Stop restore-before-dispatch, new Start checkpoint protection and workout-start restore-before-dispatch remain the intended source behavior.
-- The current rebased head requires its own exact-head Android CI.
+- The current exact PR head requires its own Android CI; prior-head results do not transfer.
 - Do not merge until exact-head CI and physical acceptance pass.
 
 ## Physical-device gate
@@ -54,7 +54,7 @@ Read-only inventory on 2026-12-24 08:36 Africa/Cairo:
 
 ## Exact candidate scope
 
-Only three Activity Engine files and two ReleaseOps evidence files are changed by this rebase candidate. No Health/anti-cheat or exercise-catalog file is edited. No release version, workflow, signing, Play track or upload is changed. No paid infrastructure is enabled.
+The Canonical checkpoint commit changes only the two ReleaseOps evidence files; PR #350 changes only three Activity Engine Kotlin files. No Health/anti-cheat or exercise-catalog file is edited. No release version, workflow, signing, Play track or upload is changed. No paid infrastructure is enabled.
 
 ## Recovery sequence
 

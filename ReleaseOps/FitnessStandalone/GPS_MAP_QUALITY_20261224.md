@@ -3,7 +3,7 @@
 Observed: 2026-12-24 08:36 Africa/Cairo  
 Repository: emadabdelzahermohamed-create/THF-Nexus-17.02.2026  
 Canonical branch: agent/codex/fitness-recovery/20261023  
-Canonical base for this candidate: 40fb80e55a62bc65645dfa7b2ebb360901d8d942
+Canonical checkpoint parent before the 2026-12-24 evidence update: 0141e3e016acae7495afce882a07c9cae6daeb1c
 
 ## Recovery source
 
@@ -76,14 +76,7 @@ First-fix latency, stationary drift, measured walk/run/cycle routes, provider tr
 
 ## Scope guard
 
-This candidate changes only:
-- ActivityRestoreDispatch.kt
-- ActivityTrackingService.kt
-- ActivityRestoreDispatchTest.kt
-- this GPS quality report
-- the matching recovery checkpoint
-
-No Health/anti-cheat, exercise-catalog, release-version, workflow, signing, Play track or upload file is changed. No paid infrastructure or billing setting is enabled.
+The Canonical checkpoint commit updates only the two ReleaseOps Markdown files named above. PR #350 changes only ActivityRestoreDispatch.kt, ActivityTrackingService.kt and ActivityRestoreDispatchTest.kt. No Health/anti-cheat, exercise-catalog, release-version, workflow, signing, Play track or upload file is changed. No paid infrastructure or billing setting is enabled.
 
 ## Next actions
 
