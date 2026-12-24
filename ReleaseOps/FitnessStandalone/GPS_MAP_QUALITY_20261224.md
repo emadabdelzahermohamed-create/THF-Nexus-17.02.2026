@@ -43,21 +43,23 @@ Canonical base for this candidate: 40fb80e55a62bc65645dfa7b2ebb360901d8d942
 ## Activity Engine PR #350 — rebased candidate
 
 - PR: https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/pull/350
-- Previous PR head: 9ec13a099c3330cabfe88a0a0e7234eda632adf5.
-- Previous exact-head Workflow #50746354134: SUCCESS on that previous head.
-- Previous PR compared with current canonical 40fb80e55a62bc65645dfa7b2ebb360901d8d942 as 7 ahead / 10 behind. The overlap consisted of the PR's dated ReleaseOps files; its three Activity Engine source/test files were independent of the intervening canonical GPS merge.
-- This candidate overlays only those three Activity Engine files on the current canonical tree and replaces stale dated PR reports with this current GPS/recovery evidence.
+- Previous exact-head CI on 9ec13a099c3330cabfe88a0a0e7234eda632adf5 passed Workflow #50746354134; that result does not transfer to the rebased head.
+- PR #350 has been rebased onto the current Canonical checkpoint. Its current exact head and compare status are tracked in PR metadata; the PR diff is limited to three Activity Engine source/test files.
 - Source changes preserve notification Pause/Resume/Stop restore-before-dispatch, durable-checkpoint Start protection, and workout-start restore-before-dispatch.
-- The new rebased head must pass its own exact-head Android workflow. Previous-head CI does not transfer to the new head.
+- The current rebased head requires its own exact-head Android workflow. No prior-head CI is reused as evidence.
 - Keep PR #350 Draft / HOLD until exact-head CI and physical-device acceptance are both satisfied.
 
-## Google Maps owner gate
+## Google Maps — last successful preflight evidence (2026-11-01)
 
-- Current in-app map remains Leaflet in the local WebView with attributed OpenStreetMap streets, OpenTopoMap terrain and EOX Sentinel-2 cloudless 2016 satellite/hybrid.
-- Native Google Maps, Google basemap types, Traffic and Transit are NOT_IMPLEMENTED.
-- Canonical branch has no Maps SDK enablement or API-key preflight workflow. Prior inspection found those workflows on main only; main is not the designated Canonical source.
-- Current Cloud SDK enablement, existing billing linkage, API-key management permission, API-key inventory and actual Play App Signing SHA-1 remain unverified. No key was created and no billing setting was changed.
-- Google's current setup guide requires a Cloud project with billing enabled, then Maps SDK for Android enabled. It recommends API restrictions to Maps SDK for Android and Android application restrictions using the exact package name and SHA-1 certificate fingerprint.
+- Current in-app map remains Leaflet in the local WebView with attributed OpenStreetMap streets, OpenTopoMap terrain and EOX Sentinel-2 cloudless 2016 satellite/hybrid. Native Google Maps, Google basemap types, Traffic and Transit are NOT_IMPLEMENTED.
+- The main-branch workflow run THF Google Maps Key Preflight #41351176796 completed SUCCESS on 2026-11-01 at commit 25292d6a7b28258ca9174ac3c5e72cb133e8eb48: https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/41351176796
+- Its exact job log confirmed target project project-b5e10d7e-8ce8-4aa4-a15, Maps SDK for Android API (maps-android-backend.googleapis.com) ENABLED, and API Keys API (apikeys.googleapis.com) ENABLED at that time.
+- The same run did NOT establish key readiness: gcloud services api-keys list returned PERMISSION_DENIED for apikeys.keys.list (the log's error metadata also names serviceusage.apiKeys.list) under thf-release-builder@project-b5e10d7e-8ce8-4aa4-a15.iam.gserviceaccount.com.
+- MAPS_KEY_SECRET was reported MISSING_OR_NOT_VISIBLE_TO_BUILDER; the run cannot distinguish a missing secret from one not visible to that identity.
+- The preflight explicitly did not read or change billing configuration. This is historical evidence from 2026-11-01, not a fresh Cloud read on 2026-12-24. No key was created in this run.
+- The Maps SDK enablement and key-preflight workflows remain on main only; the canonical branch has neither workflow. No workflow_dispatch run for the SDK enablement workflow was found. The preflight itself nevertheless proves the SDK was enabled at the time of its successful check.
+- Actual Play App Signing SHA-1 and current API-key inventory remain unverified.
+- Google's current setup guide requires a Cloud project with billing enabled and Maps SDK for Android enabled. It recommends API restriction to Maps SDK for Android plus Android application restrictions using the exact package name and SHA-1 certificate fingerprint.
 - Official setup: https://developers.google.com/maps/documentation/android-sdk/get-api-key
 - Official GoogleMap API: https://developers.google.com/android/reference/com/google/android/gms/maps/GoogleMap
 

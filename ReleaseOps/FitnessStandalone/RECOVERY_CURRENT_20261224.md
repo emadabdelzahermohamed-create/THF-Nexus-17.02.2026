@@ -24,10 +24,10 @@ Canonical base tree: 048de72366953e836d327a9eb1f07197ec4027f6
 ## Activity Engine recovery candidate
 
 - PR #350 remains Draft / HOLD: https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/pull/350.
-- Previous exact PR head 9ec13a099c3330cabfe88a0a0e7234eda632adf5 passed Workflow #50746354134.
-- Rebase comparison against current Canonical was 7 ahead / 10 behind. This run preserves the three Activity Engine source/test files and rebuilds the PR tree on current Canonical, dropping only stale PR-specific dated reports.
+- Previous exact PR head 9ec13a099c3330cabfe88a0a0e7234eda632adf5 passed Workflow #50746354134; that result does not transfer to the rebased candidate.
+- PR #350 is rebased onto the latest Canonical checkpoint; current exact head is tracked in PR metadata and the diff is limited to three Activity Engine files.
 - Notification Pause/Resume/Stop restore-before-dispatch, new Start checkpoint protection and workout-start restore-before-dispatch remain the intended source behavior.
-- New rebased candidate exact-head CI is pending and must be verified independently.
+- The current rebased head requires its own exact-head Android CI.
 - Do not merge until exact-head CI and physical acceptance pass.
 
 ## Physical-device gate
@@ -40,13 +40,16 @@ Read-only inventory on 2026-12-24 08:36 Africa/Cairo:
 - Prior blocker remains recorded once in Issue #321 comment 7981770737; no duplicate comment was added.
 - Process-death, screen-off, background, notification and measured GPS field acceptance remain BLOCKED_NOT_RUN.
 
-## Google Maps owner gate
+## Google Maps — owner/key gate
 
-- Native Maps SDK enablement, Cloud billing linkage, key-management permission, API-key inventory and actual Play App Signing SHA-1 remain unverified.
-- No API key was created and no billing configuration was changed.
-- Canonical branch lacks the enablement and preflight workflows; prior inspection found those workflows on main only. Do not use main as a substitute for Canonical.
+- Main-branch workflow #41351176796 (2026-11-01) successfully authenticated to the existing THF Cloud project and verified maps-android-backend.googleapis.com ENABLED and apikeys.googleapis.com ENABLED at that time.
+- The same preflight could not list existing API keys: permission apikeys.keys.list was denied to thf-release-builder@project-b5e10d7e-8ce8-4aa4-a15.iam.gserviceaccount.com (log metadata also identifies serviceusage.apiKeys.list).
+- Secret thf-google-maps-android-api-key was reported MISSING_OR_NOT_VISIBLE_TO_BUILDER; the preflight cannot distinguish absence from insufficient visibility.
+- Billing configuration was explicitly NOT READ by the preflight. The 2026-11-01 result is historical and does not prove the current billing state on 2026-12-24.
+- Canonical branch lacks the Maps enablement and key-preflight workflows; those workflows exist on main only. No key-bootstrap workflow is present on Canonical, and the previously reverted candidate contained an incomplete SHA-1 fingerprint. Do not reuse it.
+- Actual Play App Signing SHA-1, current key inventory, API-key management permissions and Secret Manager visibility remain unverified. No API key was created and no billing setting changed.
 - Current map remains Leaflet / OpenStreetMap / OpenTopoMap / EOX satellite-hybrid. Google Native, Traffic and Transit are not integrated.
-- Google official setup requires a Cloud project with billing enabled and SDK enablement; Android key restrictions should include the exact package, SHA-1 certificate fingerprint and only the Maps SDK for Android API.
+- Google official setup requires a Cloud project with billing enabled and SDK enablement; the Android key should be restricted to the exact package, complete SHA-1 certificate fingerprint and Maps SDK for Android API.
 - Reference: https://developers.google.com/maps/documentation/android-sdk/get-api-key
 
 ## Exact candidate scope
