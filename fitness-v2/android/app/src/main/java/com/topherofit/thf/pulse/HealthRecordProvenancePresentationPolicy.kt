@@ -20,6 +20,8 @@ data class HealthRecordProvenanceSummary(
     val integrityClass: String,
     val rewardEligible: Boolean,
     val verificationReason: String,
+    /** Stable UI label; on-device synthetic package names are never exposed as provider labels. */
+    val sourceLabel: String? = null,
 )
 
 internal object HealthRecordProvenancePresentationPolicy {
@@ -44,9 +46,32 @@ internal object HealthRecordProvenancePresentationPolicy {
         "ring",
     )
 
-    fun summarize(evidence: HealthRecordEvidence): HealthRecordProvenanceSummary {
-        val source = validateSourcePackage(evidence.dataOrigin)
+    /**
+     * Stable source labels for UI summaries. Device-scoped on-device SPNs are represented
+     * by their generic label and never forwarded as opaque package identifiers.
+     */
+    fun sourceLabels(summaries: List<HealthRecordProvenanceSummary>): Set<String> =
+        summaries.mapNotNull { summary ->
+            when (summary.sourceLabel) {
+                "on_device_phone" -> "Your phone / هاتفك"
+                else -> summary.sourceLabel?.takeIf { it.isNotBlank() }
+                    ?: summary.sourcePackage?.takeIf { it.isNotBlank() }
+            }
+        }.toSortedSet()
+
+    fun summarize(
+        evidence: HealthRecordEvidence,
+        currentDeviceStepsSourcePackage: String? = null,
+    ): HealthRecordProvenanceSummary {
         val stableRecordType = normalizeRecordType(evidence.recordType)
+        val isOnDeviceStepsSource = HealthSourceTrustPolicy.isApprovedOnDeviceStepsSource(
+            rawPackageName = evidence.dataOrigin,
+            currentDeviceStepsSourcePackage = currentDeviceStepsSourcePackage,
+            recordType = stableRecordType.orEmpty(),
+            deviceType = evidence.deviceType,
+        )
+        val source = validateSourcePackage(evidence.dataOrigin)
+            ?: evidence.dataOrigin.takeIf { isOnDeviceStepsSource && it == "android" }
         val recordId = evidence.recordId.trim()
 
         // Recompute and compare rather than trusting an arbitrary string in canonicalKey.
@@ -72,8 +97,10 @@ internal object HealthRecordProvenancePresentationPolicy {
         // Defense in depth at the UI boundary: a malformed or stale upstream evidence object
         // must not turn an unreviewed Health Connect writer into reward-eligible provenance.
         // The repository's evidence decision remains authoritative; this layer only fails closed.
-        val approvedSource = source != null &&
-            HealthSourceTrustPolicy.isApprovedHealthConnectProvider(evidence.dataOrigin)
+        val approvedSource = source != null && (
+            HealthSourceTrustPolicy.isApprovedHealthConnectProvider(evidence.dataOrigin) ||
+                isOnDeviceStepsSource
+            )
         val sportEvidenceEligible = isSportEvidenceEligible(
             evidence = evidence,
             sourcePackage = source,
@@ -91,13 +118,14 @@ internal object HealthRecordProvenancePresentationPolicy {
 
         return HealthRecordProvenanceSummary(
             recordKey = recordKey,
-            sourcePackage = source,
+            sourcePackage = source.takeUnless { isOnDeviceStepsSource },
             recordType = if (isSupportedRecordType) stableRecordType!! else "unknown",
             recordingMethod = recordingMethod,
             deviceClass = deviceClass,
             integrityClass = integrityClass,
             rewardEligible = rewardEligible,
             verificationReason = reason,
+            sourceLabel = if (isOnDeviceStepsSource) "on_device_phone" else source,
         )
     }
 
