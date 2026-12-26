@@ -3,34 +3,44 @@
 Observed: 2026-12-26 08:06 Africa/Cairo
 Repository: emadabdelzahermohamed-create/THF-Nexus-17.02.2026
 Canonical branch: agent/codex/fitness-recovery/20261023
-Canonical HEAD before evidence update: bdd0465c0d9edf0101b2261bdcf0ae2201d2139f
+Canonical HEAD before this evidence refresh: d30e05d8dbb93ba112dce6ec6e2d245f42051284
 
 ## Recovery lookup
 
 - Requested `ReleaseOps/FitnessStandalone/GPS_MAP_QUALITY_20261101.md`: absent on Canonical (GitHub 404).
-- Newest prior GPS report: `GPS_MAP_QUALITY_20261225.md`, blob `081a376c43b214c37ce8e00db00ae746f020def0`.
-- Newest prior recovery checkpoint: `RECOVERY_CURRENT_20261225.md`, blob `b878f8f43e3042314b8c5bf42f7802694ad10256`.
+- Previous report read directly: `GPS_MAP_QUALITY_20261225.md`, blob `081a376c43b214c37ce8e00db00ae746f020def0`.
+- Previous checkpoint read directly: `RECOVERY_CURRENT_20261225.md`, blob `b878f8f43e3042314b8c5bf42f7802694ad10256`.
+- The first 2026-12-26 evidence update is retained in Git history; this refresh corrects the Activity PR state after its latest rebase.
 
-## Activity Engine PR #350 — exact-head CI SUCCESS
+## Activity Engine PR #350
 
 - PR: https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/pull/350
-- Exact PR HEAD: `eb1dea45c58920cce0763c92240c6e0848b9ee89`.
-- Canonical base: `bdd0465c0d9edf0101b2261bdcf0ae2201d2139f`.
-- Exact comparison: 1 ahead / 0 behind.
-- Exactly three files changed: `ActivityRestoreDispatch.kt`, `ActivityTrackingService.kt`, `ActivityRestoreDispatchTest.kt` under `fitness-v2/android/app/src/{main,test}/java/com/topherofit/thf/pulse/`.
+- Current exact PR HEAD: `e03fec191e0c665cf01a1af5fc710c3f3d4f3a55`.
+- Canonical base before this evidence refresh: `d30e05d8dbb93ba112dce6ec6e2d245f42051284`.
+- Comparison before this evidence refresh: 3 commits ahead / 0 behind.
+- Exactly three files changed: `ActivityRestoreDispatch.kt`, `ActivityTrackingService.kt`, and `ActivityRestoreDispatchTest.kt` under `fitness-v2/android/app/src/{main,test}/java/com/topherofit/thf/pulse/`.
 - PR remains OPEN / DRAFT / NOT MERGED.
+- This evidence refresh adds two documentation-only Canonical commits; the PR will then be 3 commits ahead / 2 commits behind, with the two behind commits limited to ReleaseOps evidence files.
 
-### Workflow #51739547171
+### Exact-head CI history
 
-- Completed SUCCESS on exact HEAD `eb1dea45c58920cce0763c92240c6e0848b9ee89`.
-- Run: https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/51739547171
+Previous head:
+- `eb1dea45c58920cce0763c92240c6e0848b9ee89` passed Workflow #51739547171.
 - Jobs: changed-app SUCCESS; deterministic-build SUCCESS; competition-backend SKIPPED.
-- Logs confirm Product regression, Android API 36 setup, `:app:testDebugUnitTest`, `:app:lintDebug`, `:app:assembleDebug`, `:app:bundleRelease`, QA package identity validation and artifact upload completed.
+- Product regression, Android API 36 setup, Android unit tests, lint, debug APK assembly, unsigned AAB validation, QA package identity validation and artifact upload passed.
 - Gradle: `BUILD SUCCESSFUL in 2m 18s`.
-- QA package: `com.topherofit.thf.pulse.qa`; versionCode `51019`; versionName `5.0.0-v2-alpha19-debug`; compile SDK 36.
-- Artifact ID: `17830763101`; name: `fitness-activity-candidate-51019-eb1dea45c58920cce0763c92240c6e0848b9ee89`.
-- Artifact ZIP SHA-256: `38d60aa062d9fae171202c039a29feb6978fc611a2283c0380a975ef5dfa1632`; size 63,137,129 bytes; expires 2027-01-08 06:32:06 UTC.
-- Unsigned QA validation only; not a signed production build, physical-device PASS, Play upload or Play acceptance.
+- Artifact ID `17830763101`; ZIP SHA-256 `38d60aa062d9fae171202c039a29feb6978fc611a2283c0380a975ef5dfa1632`.
+- QA package `com.topherofit.thf.pulse.qa`, versionCode `51019`; unsigned QA validation only.
+
+Current rebased head:
+- `e03fec191e0c665cf01a1af5fc710c3f3d4f3a55`.
+- Workflow #51907455301: IN_PROGRESS at last check.
+- changed-app: SUCCESS; competition-backend: SKIPPED.
+- Product / source-contract / backend regression step: SUCCESS.
+- Android API 36 setup: SUCCESS.
+- Android test/lint/build step: IN_PROGRESS; artifact upload not yet started.
+- Run: https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/51907455301
+- Previous-head PASS does not transfer to this new SHA.
 
 ### Source review
 
@@ -38,7 +48,8 @@ Canonical HEAD before evidence update: bdd0465c0d9edf0101b2261bdcf0ae2201d2139f
 - New activity Start and Workout Start restore an existing checkpoint first; a retained checkpoint blocks replacement if restoration fails.
 - Restore rebuilds session timing, distance, steps and historical route; only a fresh checkpoint fix can be a live speed-gate anchor.
 - Foreground-promotion rejection retains the durable checkpoint.
-- The ongoing notification provides Pause/Resume toggle and Stop.
+- MainActivity.onResume calls restorePersistedActivityIfAvailable; motion-engine host resume is suppressed while ActivityTrackingService is active. MainActivity.onPause pauses the host motion engine while the tracking service remains separate.
+- The ongoing notification exposes a Pause/Resume toggle and Stop.
 - Source review and CI do not prove physical process-death, screen-off or background behavior.
 
 ## GPS — merged evidence unchanged
@@ -49,14 +60,15 @@ Canonical HEAD before evidence update: bdd0465c0d9edf0101b2261bdcf0ae2201d2139f
 - Regression preserves 10 m of continuous 0.25 m/s walking with 0.10 m/s speed accuracy over 40 seconds.
 - UI Ready freshness 12 seconds; route ingestion maximum age 30 seconds.
 - Fused HIGH_ACCURACY cadence 1 second; first-fix watchdog 8 seconds; fallback 12 seconds; walk/run envelope 25 m; cycling 40 m.
-- Mock, stale, invalid-accuracy and jump guards are source/CI evidence only, not field GPS measurements.
+- GpsFixGate rejects mock, invalid-accuracy, stale/future, non-monotonic and implausible jump fixes in source tests. Location.isMock is used on API 31+ with legacy mock-provider fallback below.
+- These are source/CI values, not field GPS measurements.
 
-## Google Maps — public documentation and owner gate
+## Google Maps — current public requirements and owner gate
 
 Historical Cloud evidence:
 - Key Preflight Workflow #41351176796 (2026-11-01) confirmed `maps-android-backend.googleapis.com` and `apikeys.googleapis.com` ENABLED at that time.
 - The same run was denied `apikeys.keys.list` / `serviceusage.apiKeys.list` for the release-builder service account.
-- Secret `thf-google-maps-android-api-key` was `MISSING_OR_NOT_VISIBLE_TO_BUILDER`; that cannot distinguish absent from inaccessible.
+- Secret `thf-google-maps-android-api-key` was `MISSING_OR_NOT_VISIBLE_TO_BUILDER`; this cannot distinguish absent from inaccessible.
 - Billing was not read. No connected Google Cloud action is available in this run for an owner-authorized current-state read.
 - Current key inventory, Billing linkage, Secret Manager visibility and actual Play App Signing SHA-1 remain unverified.
 
@@ -65,9 +77,11 @@ Official docs reviewed 2026-12-26:
 - Android key restriction requires exact package name and full 20-byte SHA-1; also apply API restriction. https://cloud.google.com/docs/authentication/api-keys
 - GoogleMap exposes NORMAL, SATELLITE, HYBRID, TERRAIN and NONE, plus Traffic, Transit, 3D buildings and indoor controls; data availability applies. https://developers.google.com/android/reference/com/google/android/gms/maps/GoogleMap
 - FusedLocationProviderClient requires coarse/fine permission; coarse-only is obfuscated/throttled; background updates require ACCESS_BACKGROUND_LOCATION or a foreground location service. https://developers.google.com/android/reference/com/google/android/gms/location/FusedLocationProviderClient
-- Android `Location.isMock()` identifies mock locations on API 31+; reject mocks only where real-location integrity is essential. https://developer.android.com/reference/android/location/Location#isMock()
+- Android Location.isMock() identifies mock locations on API 31+; reject mocks only where real-location integrity is essential. https://developer.android.com/reference/android/location/Location#isMock()
 
 Implementation status:
+- App Gradle currently includes `play-services-location:21.3.0`; no `play-services-maps` dependency is present.
+- Manifest declares ActivityTrackingService as `foregroundServiceType="location|health"` with location FGS permissions.
 - Native Google Maps SDK, Google basemap types, Traffic, Transit, 3D buildings and indoor layers: NOT_IMPLEMENTED.
 - Existing map remains Leaflet/WebView with its existing attributed tile sources.
 
@@ -91,8 +105,9 @@ First-fix latency, stationary drift, measured routes, provider transitions, map 
 
 ## Scope and next actions
 
-- This Canonical update changes ReleaseOps evidence only. No Health/anti-cheat, exercise-catalog, release-version, workflow, signing, Play or Cloud resource is changed.
-- Keep PR #350 OPEN / DRAFT / HOLD despite exact-head CI success.
+- This refresh changes ReleaseOps evidence only. No Health/anti-cheat, exercise-catalog, release-version, workflow, signing, Play or Cloud resource is changed.
+- Keep PR #350 OPEN / DRAFT / HOLD.
+- Wait for Workflow #51907455301 on exact HEAD `e03fec19`.
 - When device is Online, perform read-only inventory then controlled same-session navigation, background, screen-off, process-death and notification Pause/Resume/Stop tests.
 - Obtain owner-authorized Billing/key inventory evidence and actual Play App Signing SHA-1 before provisioning a package/SHA-1/API-restricted Maps key.
 - Integrate native basemap types and supported Traffic/Transit only after owner prerequisites; require exact CI and device evidence.
