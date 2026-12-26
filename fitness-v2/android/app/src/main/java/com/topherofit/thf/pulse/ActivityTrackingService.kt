@@ -439,15 +439,74 @@ class ActivityTrackingService : Service(), SensorEventListener {
             stopSelf(startId)
             return START_NOT_STICKY
         }
-        when (intent.action) {
+        val action = intent.action
+        val checkpointAvailable = getSharedPreferences(ACTIVITY_CHECKPOINT_PREFS, MODE_PRIVATE)
+            .getString(ACTIVITY_CHECKPOINT_KEY, null)
+            ?.isNotBlank() == true
+        if (!ActivityNotificationActionRestorePolicy.shouldDispatchAfterCheckpointRestore(
+                action = action,
+                activityAlreadyRestored = activityMode != null,
+                checkpointAvailable = checkpointAvailable,
+                restoreCheckpoint = ::restorePersistedActivity,
+            )
+        ) {
+            // A notification control must never act on an empty service after process death.
+            // restorePersistedActivity retains a valid checkpoint if foreground promotion is denied.
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
+        when (action) {
             ACTION_START_ACTIVITY -> {
+                when (
+                    ActivityStartCheckpointPolicy.resolve(
+                        activityAlreadyRestored = activityMode != null,
+                        checkpointAvailable = checkpointAvailable,
+                        restoreCheckpoint = ::restorePersistedActivity,
+                        checkpointStillAvailable = {
+                            getSharedPreferences(ACTIVITY_CHECKPOINT_PREFS, MODE_PRIVATE)
+                                .getString(ACTIVITY_CHECKPOINT_KEY, null)
+                                ?.isNotBlank() == true
+                        },
+                    )
+                ) {
+                    ActivityStartCheckpointDecision.EXISTING_ACTIVITY_RESTORED -> return START_STICKY
+                    ActivityStartCheckpointDecision.CHECKPOINT_RESTORE_BLOCKED -> {
+                        // Never replace a durable session when restoration is temporarily denied.
+                        stopSelf(startId)
+                        return START_NOT_STICKY
+                    }
+                    ActivityStartCheckpointDecision.DISPATCH_NEW_START -> Unit
+                }
                 val mode = ActivityMode.fromWire(intent.getStringExtra(EXTRA_MODE)) ?: return START_NOT_STICKY
                 startActivityInternal(mode, intent.getDoubleExtra(EXTRA_WEIGHT_KG, 70.0))
             }
             ACTION_START_WORKOUT -> {
                 val sessionId = intent.getStringExtra(EXTRA_SESSION_ID).orEmpty().trim()
                 if (sessionId.isNotEmpty()) {
-                    startWorkoutInternal(sessionId, MotionSensorProfile.fromWire(intent.getStringExtra(EXTRA_SENSOR_PROFILE)))
+                    when (
+                        ActivityWorkoutCheckpointPolicy.resolve(
+                            activityAlreadyRestored = activityMode != null,
+                            checkpointAvailable = checkpointAvailable,
+                            restoreCheckpoint = ::restorePersistedActivity,
+                            checkpointStillAvailable = {
+                                getSharedPreferences(ACTIVITY_CHECKPOINT_PREFS, MODE_PRIVATE)
+                                    .getString(ACTIVITY_CHECKPOINT_KEY, null)
+                                    ?.isNotBlank() == true
+                            },
+                        )
+                    ) {
+                        ActivityWorkoutCheckpointDecision.DISPATCH_WORKOUT ->
+                            startWorkoutInternal(
+                                sessionId,
+                                MotionSensorProfile.fromWire(intent.getStringExtra(EXTRA_SENSOR_PROFILE)),
+                            )
+                        ActivityWorkoutCheckpointDecision.CHECKPOINT_RESTORE_BLOCKED -> {
+                            // Do not start a second session over an outdoor activity that could
+                            // not be restored. Keep the durable activity checkpoint for recovery.
+                            stopSelf(startId)
+                            return START_NOT_STICKY
+                        }
+                    }
                 }
             }
             ACTION_STOP_TRACKING -> finishFromNotification()
