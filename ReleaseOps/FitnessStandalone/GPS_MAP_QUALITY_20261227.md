@@ -3,7 +3,7 @@
 Observed: 2026-12-27, Africa/Cairo  
 Repository: emadabdelzahermohamed-create/THF-Nexus-17.02.2026  
 Canonical branch: agent/codex/fitness-recovery/20261023  
-Canonical HEAD before this evidence update: `2f2d918e81dbc6e3c577be0cc7e1f5277d6e9067`
+Canonical HEAD before this evidence update: `0285ad12fc3b075a8fcd6aa9126b1f4b308d6e20`
 
 ## Recovery lookup
 
@@ -50,15 +50,24 @@ Previous exact PR head:
 - Artifact ID `17896750407`; digest `sha256:9e4f4c1b199934f77d1bf689bbe156b46e02dc8ca940301f07de17dc21c15169`.
 - Run: https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/51907455301
 
-Failed exact PR head:
+Failed intermediate head:
 - `35b03b2539a1c84be0ff22ee0945138a907a5ee0`.
-- Workflow #52070799309 FAILED. Product/source-contract/backend regression and Android API 36 setup passed; `compileDebugUnitTestKotlin` failed because the accepted-start test call at `ActivityRestoreDispatchTest.kt:68` omitted the required classifier argument.
+- Workflow #52070799309 FAILED at `compileDebugUnitTestKotlin` because `ActivityRestoreDispatchTest.kt:68` omitted the required classifier argument.
 - Diagnostic artifact ID `17960652086`; digest `sha256:d990ab4bfb7f413bab7fb4dce7ae38c85e0c7c6d145c96cbb0f32ae099ad2eb1`.
-- Corrective commit `3b559da00e9193cb80146710c7401f023ac37fca` supplies the classifier to all three `ActivityRestoreDispatch.attempt` test call sites.
-- New exact-head Workflow #52071153906 is QUEUED on `3b559da`; no result is available yet.
-- Failed run: https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/52070799309
-- New run: https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/52071153906
-- Do not transfer previous-head PASS to `3b559da`; require its own exact-head CI.
+- Corrective commit `3b559da00e9193cb80146710c7401f023ac37fca` supplies the classifier to all three test call sites.
+
+Current tested PR head:
+- `3b559da00e9193cb80146710c7401f023ac37fca`.
+- Workflow #52071153906: SUCCESS on this exact SHA.
+- changed-app SUCCESS; deterministic-build SUCCESS; competition-backend SKIPPED.
+- Product/source-contract/backend regression, Android API 36 setup, Android Unit Tests, lint, debug APK assembly, unsigned AAB validation, QA identity check and artifact upload all passed.
+- Gradle: `BUILD SUCCESSFUL in 2m 42s`.
+- QA package `com.topherofit.thf.pulse.qa`; versionCode `51019`; versionName `5.0.0-v2-alpha19-debug`.
+- Artifact ID `17960533511`; ZIP SHA-256 `351a40533b7578e762cbcebeeebde86a5d7c990af762eadedcca156fefa18b8f`.
+- APK SHA-256 `a678f73a2849f59161110a7112fb6e06433bbffe0d9ae33775da0f1018a19438`.
+- Unsigned AAB SHA-256 `e543e90833736bf9a19c7469fc4389cb00bdc87c5bdbdbc480f28f21f8abe022`.
+- Run: https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/52071153906
+- This is exact-head CI/build validation only; it is not physical-device QA or Play acceptance.
 
 ### Existing Activity Engine behavior retained
 
