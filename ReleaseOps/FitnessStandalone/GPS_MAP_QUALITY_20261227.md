@@ -50,14 +50,15 @@ Previous exact PR head:
 - Artifact ID `17896750407`; digest `sha256:9e4f4c1b199934f77d1bf689bbe156b46e02dc8ca940301f07de17dc21c15169`.
 - Run: https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/51907455301
 
-New exact PR head:
+Failed exact PR head:
 - `35b03b2539a1c84be0ff22ee0945138a907a5ee0`.
-- Workflow #52070799309: IN_PROGRESS at the last check.
-- changed-app SUCCESS; competition-backend SKIPPED.
-- Product/source-contract/backend regression SUCCESS; Android API 36 setup SUCCESS.
-- Android test/lint/build step IN_PROGRESS; artifact upload pending.
-- Run: https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/52070799309
-- Previous-head PASS does not transfer to the new SHA. Do not mark `35b03b2` PASS until its own workflow completes.
+- Workflow #52070799309 FAILED. Product/source-contract/backend regression and Android API 36 setup passed; `compileDebugUnitTestKotlin` failed because the accepted-start test call at `ActivityRestoreDispatchTest.kt:68` omitted the required classifier argument.
+- Diagnostic artifact ID `17960652086`; digest `sha256:d990ab4bfb7f413bab7fb4dce7ae38c85e0c7c6d145c96cbb0f32ae099ad2eb1`.
+- Corrective commit `3b559da00e9193cb80146710c7401f023ac37fca` supplies the classifier to all three `ActivityRestoreDispatch.attempt` test call sites.
+- New exact-head Workflow #52071153906 is QUEUED on `3b559da`; no result is available yet.
+- Failed run: https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/52070799309
+- New run: https://github.com/emadabdelzahermohamed-create/THF-Nexus-17.02.2026/actions/runs/52071153906
+- Do not transfer previous-head PASS to `3b559da`; require its own exact-head CI.
 
 ### Existing Activity Engine behavior retained
 
