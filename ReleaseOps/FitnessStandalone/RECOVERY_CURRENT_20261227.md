@@ -91,3 +91,12 @@ Failed candidate head:
 ## Scope guard
 
 Do not edit Health/anti-cheat, exercise catalog, release version, workflows, signing or Google Play. No paid infrastructure or unrelated projects.
+
+
+### No-cost Maps Demo Key — Web prototype only
+
+- Google documents a no-cost Maps Demo Key (last updated 2026-12-10) with 100 requests/day per supported API, available to eligible personal Google Accounts without entering billing information.
+- It supports the Maps JavaScript API, including 2D/3D rendering, satellite and terrain views, markers and styling. It is explicitly for testing/prototyping and not production.
+- It does **not** replace the native Maps SDK for Android key or its package/SHA-1 app restriction. Traffic/Transit support is not listed for the Demo Key; do not assume those layers are available.
+- TopHeroFit currently loads a local HTML asset in WebView, so this could be a temporary WebView-only prototype if the owner obtains a Demo Key. No Demo Key was requested, generated, stored or used in this run.
+- Official instructions: https://developers.google.com/maps/billing-and-pricing/demo-key-setup

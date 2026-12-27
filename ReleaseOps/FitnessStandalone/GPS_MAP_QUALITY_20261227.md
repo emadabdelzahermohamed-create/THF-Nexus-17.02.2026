@@ -128,3 +128,12 @@ One read-only Desktop Commander inventory on 2026-12-27:
 3. When the registered device is Online, perform read-only inventory first, then controlled same-session navigation, background, screen-off, process-death and notification Pause/Resume/Stop tests.
 4. Obtain owner-authorized read-only confirmation of existing Billing, key inventory/Secret Manager visibility, production package and Play App Signing SHA-1.
 5. Only after the owner gate, provision a package/SHA-1/API-restricted Maps key through the approved secret path; then integrate and test native basemap types and supported Traffic/Transit layers.
+
+
+### No-cost Maps Demo Key — Web prototype only
+
+- Google documents a no-cost Maps Demo Key (last updated 2026-12-10) with 100 requests/day per supported API, available to eligible personal Google Accounts without entering billing information.
+- It supports the Maps JavaScript API, including 2D/3D rendering, satellite and terrain views, markers and styling. It is explicitly for testing/prototyping and not production.
+- It does **not** replace the native Maps SDK for Android key or its package/SHA-1 app restriction. Traffic/Transit support is not listed for the Demo Key; do not assume those layers are available.
+- TopHeroFit currently loads a local HTML asset in WebView, so this could be a temporary WebView-only prototype if the owner obtains a Demo Key. No Demo Key was requested, generated, stored or used in this run.
+- Official instructions: https://developers.google.com/maps/billing-and-pricing/demo-key-setup
