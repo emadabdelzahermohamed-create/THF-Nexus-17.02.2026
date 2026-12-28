@@ -19,6 +19,8 @@ data class SportEvidence(
     val anomalyRejected: Boolean = false,
     /** Raw Health Connect recording method; swimming requires ACTIVE or AUTOMATIC. */
     val recordingMethod: EvidenceRecordingMethod = EvidenceRecordingMethod.UNKNOWN,
+    /** True only after exact Health Connect system device-source and user-state matching. */
+    val systemManagedDeviceSourceVerified: Boolean = false,
 )
 
 object WearableProvenancePolicy {
@@ -34,7 +36,8 @@ object WearableProvenancePolicy {
             evidence.deviceType?.trim()?.lowercase(Locale.ROOT) in wearableDeviceTypes
 
     private fun hasReviewedSwimmingWearableProvenance(evidence: SportEvidence): Boolean =
-        HealthSourceTrustPolicy.isApprovedHealthConnectProvider(evidence.sourcePackage) &&
+        evidence.systemManagedDeviceSourceVerified &&
+            HealthSourceTrustPolicy.isApprovedHealthConnectProvider(evidence.sourcePackage) &&
             !evidence.recordId.isNullOrBlank() &&
             evidence.deviceType in swimmingDeviceTypes &&
             evidence.recordingMethod in setOf(
