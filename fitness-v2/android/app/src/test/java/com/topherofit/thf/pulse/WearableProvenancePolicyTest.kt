@@ -17,6 +17,7 @@ class WearableProvenancePolicyTest {
         recordId: String? = null,
         rejected: Boolean = false,
         recordingMethod: EvidenceRecordingMethod = EvidenceRecordingMethod.UNKNOWN,
+        systemManagedDeviceSourceVerified: Boolean = false,
     ) = SportEvidence(
         sport = sport,
         origin = origin,
@@ -28,6 +29,7 @@ class WearableProvenancePolicyTest {
         hasAcceptedGps = gps,
         anomalyRejected = rejected,
         recordingMethod = recordingMethod,
+        systemManagedDeviceSourceVerified = systemManagedDeviceSourceVerified,
     )
 
     @Test
@@ -76,12 +78,28 @@ class WearableProvenancePolicyTest {
         )
         assertEquals(
             CompetitionTrust.VERIFIED,
-            WearableProvenancePolicy.classify(evidence(SportKind.SWIMMING_POOL, EvidenceOrigin.HEALTH_WEARABLE, source = samsung, device = "watch", recordId = "session-1", recordingMethod = EvidenceRecordingMethod.ACTIVE)),
+            WearableProvenancePolicy.classify(evidence(SportKind.SWIMMING_POOL, EvidenceOrigin.HEALTH_WEARABLE, source = samsung, device = "watch", recordId = "session-1", recordingMethod = EvidenceRecordingMethod.ACTIVE, systemManagedDeviceSourceVerified = true)),
         )
         assertEquals(
             CompetitionTrust.VERIFIED,
-            WearableProvenancePolicy.classify(evidence(SportKind.SWIMMING_OPEN_WATER, EvidenceOrigin.HEALTH_WEARABLE, source = google, device = "fitness_band", recordId = "session-2", gps = false, recordingMethod = EvidenceRecordingMethod.AUTOMATIC)),
+            WearableProvenancePolicy.classify(evidence(SportKind.SWIMMING_OPEN_WATER, EvidenceOrigin.HEALTH_WEARABLE, source = google, device = "fitness_band", recordId = "session-2", gps = false, recordingMethod = EvidenceRecordingMethod.AUTOMATIC, systemManagedDeviceSourceVerified = true)),
         )
+    }
+
+    @Test
+    fun swimming_requires_system_managed_device_source_registry() {
+        val metadataOnly = evidence(
+            SportKind.SWIMMING_POOL,
+            EvidenceOrigin.HEALTH_WEARABLE,
+            source = "com.sec.android.app.shealth",
+            device = "watch",
+            recordId = "session-metadata-only",
+            recordingMethod = EvidenceRecordingMethod.ACTIVE,
+        )
+        val registryVerified = metadataOnly.copy(systemManagedDeviceSourceVerified = true)
+
+        assertEquals(CompetitionTrust.REJECTED, WearableProvenancePolicy.classify(metadataOnly))
+        assertEquals(CompetitionTrust.VERIFIED, WearableProvenancePolicy.classify(registryVerified))
     }
 
     @Test
