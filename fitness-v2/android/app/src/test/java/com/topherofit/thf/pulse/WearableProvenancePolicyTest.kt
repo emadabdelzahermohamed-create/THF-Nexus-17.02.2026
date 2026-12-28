@@ -78,11 +78,11 @@ class WearableProvenancePolicyTest {
         )
         assertEquals(
             CompetitionTrust.VERIFIED,
-            WearableProvenancePolicy.classify(evidence(SportKind.SWIMMING_POOL, EvidenceOrigin.HEALTH_WEARABLE, source = "com.android.healthconnect.device.watch-123", device = "watch", recordId = "session-1", recordingMethod = EvidenceRecordingMethod.ACTIVE, systemManagedDeviceSourceVerified = true)),
+            WearableProvenancePolicy.classify(evidence(SportKind.SWIMMING_POOL, EvidenceOrigin.HEALTH_WEARABLE, source = "com.android.healthconnect.device.watch123", device = "watch", recordId = "session-1", recordingMethod = EvidenceRecordingMethod.ACTIVE, systemManagedDeviceSourceVerified = true)),
         )
         assertEquals(
             CompetitionTrust.VERIFIED,
-            WearableProvenancePolicy.classify(evidence(SportKind.SWIMMING_OPEN_WATER, EvidenceOrigin.HEALTH_WEARABLE, source = "com.android.healthconnect.device.band-456", device = "fitness_band", recordId = "session-2", gps = false, recordingMethod = EvidenceRecordingMethod.AUTOMATIC, systemManagedDeviceSourceVerified = true)),
+            WearableProvenancePolicy.classify(evidence(SportKind.SWIMMING_OPEN_WATER, EvidenceOrigin.HEALTH_WEARABLE, source = "com.android.healthconnect.device.band456", device = "fitness_band", recordId = "session-2", gps = false, recordingMethod = EvidenceRecordingMethod.AUTOMATIC, systemManagedDeviceSourceVerified = true)),
         )
     }
 
