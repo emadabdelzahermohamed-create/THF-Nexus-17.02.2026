@@ -37,7 +37,7 @@ object WearableProvenancePolicy {
 
     private fun hasReviewedSwimmingWearableProvenance(evidence: SportEvidence): Boolean =
         evidence.systemManagedDeviceSourceVerified &&
-            HealthSourceTrustPolicy.isApprovedHealthConnectProvider(evidence.sourcePackage) &&
+            !evidence.sourcePackage.isNullOrBlank() &&
             !evidence.recordId.isNullOrBlank() &&
             evidence.deviceType in swimmingDeviceTypes &&
             evidence.recordingMethod in setOf(
