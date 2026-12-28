@@ -5,6 +5,7 @@ import java.util.Locale
 enum class SportKind { WALKING, RUNNING, CYCLING, SWIMMING_POOL, SWIMMING_OPEN_WATER, OTHER }
 enum class EvidenceOrigin { PHONE_MEASURED, HEALTH_WEARABLE, HEALTH_IMPORTED, MANUAL, UNKNOWN }
 enum class CompetitionTrust { VERIFIED, TRUSTED, IMPORTED, MANUAL, REJECTED }
+enum class EvidenceRecordingMethod { ACTIVE, AUTOMATIC, MANUAL, UNKNOWN }
 
 data class SportEvidence(
     val sport: SportKind,
@@ -16,16 +17,30 @@ data class SportEvidence(
     val endEpochMillis: Long,
     val hasAcceptedGps: Boolean = false,
     val anomalyRejected: Boolean = false,
+    /** Raw Health Connect recording method; swimming requires ACTIVE or AUTOMATIC. */
+    val recordingMethod: EvidenceRecordingMethod = EvidenceRecordingMethod.UNKNOWN,
 )
 
 object WearableProvenancePolicy {
     private val wearableDeviceTypes = setOf("watch", "smartwatch", "fitness_band", "fitness_tracker")
+    // Exact labels emitted by HealthSourceTrustPolicy.swimmingDeviceLabel().
+    // Swimming never accepts aliases such as "smartwatch" or "fitness_tracker".
+    private val swimmingDeviceTypes = setOf("watch", "fitness_band")
     private val reconcilableSports = setOf(SportKind.WALKING, SportKind.RUNNING, SportKind.CYCLING)
 
     private fun hasReviewedWearableDeviceProvenance(evidence: SportEvidence): Boolean =
         HealthSourceTrustPolicy.isApprovedHealthConnectProvider(evidence.sourcePackage) &&
             !evidence.recordId.isNullOrBlank() &&
             evidence.deviceType?.trim()?.lowercase(Locale.ROOT) in wearableDeviceTypes
+
+    private fun hasReviewedSwimmingWearableProvenance(evidence: SportEvidence): Boolean =
+        HealthSourceTrustPolicy.isApprovedHealthConnectProvider(evidence.sourcePackage) &&
+            !evidence.recordId.isNullOrBlank() &&
+            evidence.deviceType in swimmingDeviceTypes &&
+            evidence.recordingMethod in setOf(
+                EvidenceRecordingMethod.ACTIVE,
+                EvidenceRecordingMethod.AUTOMATIC,
+            )
 
     private fun isHealthOrigin(origin: EvidenceOrigin): Boolean =
         origin == EvidenceOrigin.HEALTH_WEARABLE || origin == EvidenceOrigin.HEALTH_IMPORTED
@@ -38,9 +53,10 @@ object WearableProvenancePolicy {
 
         if (evidence.sport == SportKind.SWIMMING_POOL || evidence.sport == SportKind.SWIMMING_OPEN_WATER) {
             // Phone GPS/sensors never verify swimming. Pool sessions legitimately need no GPS.
-            // A wearable label alone is insufficient: writer, device class and stable record ID must be reviewed.
+            // Require the same exact watch/band labels and active/automatic method as the
+            // Health Connect swimming policy; provider and device metadata are not attestation.
             val wearable = evidence.origin == EvidenceOrigin.HEALTH_WEARABLE &&
-                hasReviewedWearableDeviceProvenance(evidence)
+                hasReviewedSwimmingWearableProvenance(evidence)
             return if (wearable) CompetitionTrust.VERIFIED else when (evidence.origin) {
                 EvidenceOrigin.HEALTH_IMPORTED -> CompetitionTrust.IMPORTED
                 EvidenceOrigin.MANUAL -> CompetitionTrust.MANUAL
