@@ -215,4 +215,22 @@ class HealthMetricSourceReconciliationPolicyTest {
         assertTrue(result.duplicates.isEmpty())
         assertTrue(result.ambiguous.isEmpty())
     }
+
+    @Test
+    fun chainedPartialOverlapsExcludeEveryVerifiedIntervalWithoutPoisoningUnrelatedRecords() {
+        val result = HealthMetricSourceReconciliationPolicy.reconcile(
+            listOf(
+                // A overlaps B; B overlaps C; A and C are adjacent, not overlapping.
+                candidate(index = 0, source = "com.google.android.apps.fitness", start = 0L, end = 60L),
+                candidate(index = 1, source = "com.samsung.android.wear.shealth", start = 30L, end = 90L),
+                candidate(index = 2, source = "com.google.android.apps.fitness", start = 60L, end = 120L),
+                // An independent interval must remain accepted.
+                candidate(index = 3, source = "com.samsung.android.wear.shealth", start = 180L, end = 240L),
+            ),
+        )
+
+        assertEquals(listOf("record-3"), result.accepted.map { it.value })
+        assertEquals(listOf("record-0", "record-1", "record-2"), result.ambiguous.map { it.value })
+        assertTrue(result.duplicates.isEmpty())
+    }
 }
