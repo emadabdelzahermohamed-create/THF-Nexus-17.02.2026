@@ -18,6 +18,7 @@ class SwimmingEligibilityPolicyTest {
         start: Long = 1_000_000L,
         end: Long = 1_600_000L,
         anomalyRejected: Boolean = false,
+        systemManagedDeviceSourceVerified: Boolean = false,
     ) = SwimmingEvidence(
         sport = sport,
         origin = origin,
@@ -29,21 +30,27 @@ class SwimmingEligibilityPolicyTest {
         startEpochMillis = start,
         endEpochMillis = end,
         anomalyRejected = anomalyRejected,
+        systemManagedDeviceSourceVerified = systemManagedDeviceSourceVerified,
     )
 
     @Test
     fun compatible_wearable_exercise_records_from_reviewed_writers_are_eligible() {
-        val pool = SwimmingEligibilityPolicy.evaluate(evidence())
+        val pool = SwimmingEligibilityPolicy.evaluate(evidence(systemManagedDeviceSourceVerified = true))
         val openWater = SwimmingEligibilityPolicy.evaluate(
             evidence(
                 sport = SportKind.SWIMMING_OPEN_WATER,
                 source = "com.google.android.apps.fitness",
                 device = "fitness_band",
                 method = SwimmingRecordingMethod.ACTIVE,
+                systemManagedDeviceSourceVerified = true,
             ),
         )
         val samsungWearable = SwimmingEligibilityPolicy.evaluate(
-            evidence(source = "com.samsung.android.wear.shealth", device = "watch"),
+            evidence(
+                source = "com.samsung.android.wear.shealth",
+                device = "watch",
+                systemManagedDeviceSourceVerified = true,
+            ),
         )
 
         assertTrue(pool.eligibleForVerifiedSwimmingProgress)
@@ -51,6 +58,31 @@ class SwimmingEligibilityPolicyTest {
         assertTrue(openWater.eligibleForVerifiedSwimmingProgress)
         assertEquals(SwimmingEligibilityReason.ELIGIBLE, openWater.reason)
         assertTrue(samsungWearable.eligibleForVerifiedSwimmingProgress)
+    }
+
+    @Test
+    fun synthetic_device_origin_requires_system_managed_registry_proof() {
+        val syntheticOrigin = "com.android.healthconnect.device.watch123"
+        val metadataOnly = SwimmingEligibilityPolicy.evaluate(evidence(source = syntheticOrigin))
+        val registryVerified = SwimmingEligibilityPolicy.evaluate(
+            evidence(
+                source = syntheticOrigin,
+                systemManagedDeviceSourceVerified = true,
+            ),
+        )
+
+        assertFalse(metadataOnly.eligibleForVerifiedSwimmingProgress)
+        assertEquals(SwimmingEligibilityReason.UNTRUSTED_SOURCE_PACKAGE, metadataOnly.reason)
+        assertTrue(registryVerified.eligibleForVerifiedSwimmingProgress)
+        assertEquals(SwimmingEligibilityReason.ELIGIBLE, registryVerified.reason)
+    }
+
+    @Test
+    fun metadata_only_watch_or_band_is_not_verified_without_system_managed_source() {
+        val result = SwimmingEligibilityPolicy.evaluate(evidence())
+
+        assertFalse(result.eligibleForVerifiedSwimmingProgress)
+        assertEquals(SwimmingEligibilityReason.UNVERIFIED_DEVICE_SOURCE, result.reason)
     }
 
     @Test

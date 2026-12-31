@@ -27,6 +27,7 @@ class HealthRecordProvenancePresentationPolicyTest {
         startEpochMillis: Long? = null,
         endEpochMillis: Long? = null,
         observedAtEpochMillis: Long? = 3_000L,
+        systemManagedDeviceSourceVerified: Boolean = false,
     ) = HealthRecordEvidence(
         recordId = id,
         canonicalKey = canonicalKey ?: WorkoutIdentity.stableHealthRecordKey(source, type, id),
@@ -46,6 +47,7 @@ class HealthRecordProvenancePresentationPolicyTest {
         startEpochMillis = startEpochMillis,
         endEpochMillis = endEpochMillis,
         observedAtEpochMillis = observedAtEpochMillis,
+        systemManagedDeviceSourceVerified = systemManagedDeviceSourceVerified,
     )
 
     @Test
@@ -55,7 +57,8 @@ class HealthRecordProvenancePresentationPolicyTest {
         val second = HealthRecordProvenancePresentationPolicy.summarize(record)
 
         assertEquals(first, second)
-        assertEquals("com.samsung.android.wear.shealth", first.sourcePackage)
+        assertNull(first.sourcePackage)
+        assertEquals("samsung_health", first.sourceLabel)
         assertEquals("StepsRecord", first.recordType)
         assertEquals("automatically_recorded", first.recordingMethod)
         assertEquals("watch", first.deviceClass)
@@ -140,7 +143,8 @@ class HealthRecordProvenancePresentationPolicyTest {
             ),
         )
 
-        assertEquals("com.example.unreviewed.health", summary.sourcePackage)
+        assertNull(summary.sourcePackage)
+        assertEquals("other_health_app", summary.sourceLabel)
         assertEquals("SUPPORTED", summary.integrityClass)
         assertFalse(summary.rewardEligible)
     }
@@ -156,7 +160,8 @@ class HealthRecordProvenancePresentationPolicyTest {
             ),
         )
 
-        assertEquals("com.example.unreviewed.health", summary.sourcePackage)
+        assertNull(summary.sourcePackage)
+        assertEquals("other_health_app", summary.sourceLabel)
         assertEquals("VERIFIED", summary.integrityClass)
         assertFalse(summary.rewardEligible)
     }
@@ -210,7 +215,8 @@ class HealthRecordProvenancePresentationPolicyTest {
             ),
         )
 
-        assertEquals("COM.SAMSUNG.ANDROID.WEAR.SHEALTH", summary.sourcePackage)
+        assertNull(summary.sourcePackage)
+        assertEquals("other_health_app", summary.sourceLabel)
         assertFalse(summary.rewardEligible)
         assertEquals("UNSPECIFIED", summary.verificationReason)
         assertFalse(summary.toString().contains("<script>"))
@@ -228,7 +234,7 @@ class HealthRecordProvenancePresentationPolicyTest {
     }
 
     @Test
-    fun swimmingPresentationAcceptsOnlyReviewedWatchOrBandSessionMetadata() {
+    fun swimmingPresentationRejectsWatchOrBandWithoutSystemManagedSourceProof() {
         val watch = HealthRecordProvenancePresentationPolicy.summarize(
             evidence(
                 type = "ExerciseSessionRecord",
@@ -248,8 +254,47 @@ class HealthRecordProvenancePresentationPolicyTest {
             ),
         )
 
+        // Device.type and a reviewed writer are not system-managed source proof.
+        // HealthRecordEvidence has no registry proof yet, so presentation must stay closed.
+        assertFalse(watch.rewardEligible)
+        assertFalse(band.rewardEligible)
+    }
+
+    @Test
+    fun swimmingPresentationAcceptsWatchOrBandOnlyWithSystemManagedSourceProof() {
+        val watch = HealthRecordProvenancePresentationPolicy.summarize(
+            evidence(
+                source = "com.android.healthconnect.device.watch123",
+                type = "ExerciseSessionRecord",
+                device = Device.TYPE_WATCH,
+                exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL,
+                startEpochMillis = 1_000L,
+                endEpochMillis = 2_000L,
+                systemManagedDeviceSourceVerified = true,
+            ),
+        )
+        val band = HealthRecordProvenancePresentationPolicy.summarize(
+            evidence(
+                source = "com.android.healthconnect.device.band456",
+                type = "ExerciseSessionRecord",
+                device = Device.TYPE_FITNESS_BAND,
+                exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_OPEN_WATER,
+                startEpochMillis = 1_000L,
+                endEpochMillis = 2_000L,
+                systemManagedDeviceSourceVerified = true,
+            ),
+        )
+
         assertTrue(watch.rewardEligible)
         assertTrue(band.rewardEligible)
+        assertEquals("system_managed_wearable", watch.sourceLabel)
+        assertEquals("system_managed_wearable", band.sourceLabel)
+        assertEquals(
+            setOf("Connected wearable / جهاز قابل للارتداء متصل"),
+            HealthRecordProvenancePresentationPolicy.sourceLabels(listOf(watch, band)),
+        )
+        assertNull(watch.sourcePackage)
+        assertFalse(watch.toString().contains("com.android.healthconnect.device"))
     }
 
     @Test
@@ -422,7 +467,8 @@ class HealthRecordProvenancePresentationPolicyTest {
         )
 
         val summary = snapshot.recordProvenance.single()
-        assertEquals("com.samsung.android.wear.shealth", summary.sourcePackage)
+        assertNull(summary.sourcePackage)
+        assertEquals("samsung_health", summary.sourceLabel)
         assertEquals(record.canonicalKey, summary.recordKey)
         assertTrue(summary.rewardEligible)
         assertFalse(summary.toString().contains(record.recordId))

@@ -195,6 +195,7 @@ class HealthConnectProvenanceTest {
         startEpochMillis: Long = 1_000L,
         endEpochMillis: Long = 2_000L,
         observedAtEpochMillis: Long = 3_000L,
+        systemManagedDeviceSourceVerified: Boolean = false,
     ): HealthRecordEvidenceAssessment {
         val trustedMethod = recordingMethod == Metadata.RECORDING_METHOD_ACTIVELY_RECORDED ||
             recordingMethod == Metadata.RECORDING_METHOD_AUTOMATICALLY_RECORDED
@@ -211,6 +212,7 @@ class HealthConnectProvenanceTest {
             endEpochMillis = endEpochMillis,
             isExerciseSession = true,
             observedAtEpochMillis = observedAtEpochMillis,
+            systemManagedDeviceSourceVerified = systemManagedDeviceSourceVerified,
         )
     }
 
@@ -224,20 +226,35 @@ class HealthConnectProvenanceTest {
         assertEquals("SWIMMING_INELIGIBLE_NON_WEARABLE_ORIGIN", result.reason)
     }
 
-    @Test fun swimming_requires_a_reviewed_compatible_wearable_class() {
-        val watch = assessSession(
+    @Test fun swimming_requires_system_managed_device_source_verification() {
+        val unverifiedWatch = assessSession(
             exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL,
             deviceType = Device.TYPE_WATCH,
         )
-        val band = assessSession(
+        val unverifiedBand = assessSession(
             exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_OPEN_WATER,
             deviceType = Device.TYPE_FITNESS_BAND,
         )
-        assertEquals(IntegrityClass.VERIFIED, watch.integrityClass)
-        assertTrue(watch.verifiedForRewards)
-        assertEquals("APPROVED_PROVIDER_WITH_COMPATIBLE_SWIMMING_WEARABLE_METADATA", watch.reason)
-        assertEquals(IntegrityClass.VERIFIED, band.integrityClass)
-        assertTrue(band.verifiedForRewards)
+        assertEquals(IntegrityClass.SUPPORTED, unverifiedWatch.integrityClass)
+        assertFalse(unverifiedWatch.verifiedForRewards)
+        assertEquals("SWIMMING_INELIGIBLE_UNVERIFIED_DEVICE_SOURCE", unverifiedWatch.reason)
+        assertEquals(IntegrityClass.SUPPORTED, unverifiedBand.integrityClass)
+        assertFalse(unverifiedBand.verifiedForRewards)
+        assertEquals("SWIMMING_INELIGIBLE_UNVERIFIED_DEVICE_SOURCE", unverifiedBand.reason)
+
+        // This verifies the policy contract only. The production reader currently passes false
+        // until a system-managed Health Connect device-source registry is integrated.
+        val registryVerifiedWatch = assessSession(
+            exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL,
+            deviceType = Device.TYPE_WATCH,
+            systemManagedDeviceSourceVerified = true,
+        )
+        assertEquals(IntegrityClass.VERIFIED, registryVerifiedWatch.integrityClass)
+        assertTrue(registryVerifiedWatch.verifiedForRewards)
+        assertEquals(
+            "APPROVED_PROVIDER_WITH_SYSTEM_VERIFIED_SWIMMING_DEVICE_SOURCE",
+            registryVerifiedWatch.reason,
+        )
     }
 
     @Test fun ring_and_chest_strap_metadata_do_not_qualify_for_swimming() {
