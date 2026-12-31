@@ -22,6 +22,7 @@ class HealthRecordEvidencePolicyTest {
         endEpochMillis: Long? = null,
         isExerciseSession: Boolean = false,
         observedAtEpochMillis: Long? = 3_000L,
+        systemManagedDeviceSourceVerified: Boolean = false,
     ) = HealthRecordEvidencePolicy.assess(
         appPackageName = appPackageName,
         dataOrigin = dataOrigin,
@@ -35,6 +36,7 @@ class HealthRecordEvidencePolicyTest {
         endEpochMillis = endEpochMillis,
         isExerciseSession = isExerciseSession,
         observedAtEpochMillis = observedAtEpochMillis,
+        systemManagedDeviceSourceVerified = systemManagedDeviceSourceVerified,
     )
 
     @Test
@@ -223,13 +225,82 @@ class HealthRecordEvidencePolicyTest {
             observedAtEpochMillis = 3_000L,
         )
 
-        assertEquals(IntegrityClass.VERIFIED, watch.integrityClass)
-        assertTrue(watch.verifiedForRewards)
-        assertEquals(IntegrityClass.VERIFIED, band.integrityClass)
-        assertTrue(band.verifiedForRewards)
+        listOf(watch, band).forEach { result ->
+            assertEquals(IntegrityClass.SUPPORTED, result.integrityClass)
+            assertFalse(result.verifiedForRewards)
+            assertEquals("SWIMMING_INELIGIBLE_UNVERIFIED_DEVICE_SOURCE", result.reason)
+        }
         assertEquals(IntegrityClass.SUPPORTED, phone.integrityClass)
         assertFalse(phone.verifiedForRewards)
         assertEquals("SWIMMING_INELIGIBLE_NON_WEARABLE_ORIGIN", phone.reason)
+    }
+
+    @Test
+    fun swimmingNeedsSystemManagedDeviceSourceBeforeRewardEligibility() {
+        val verifiedWatch = assess(
+            dataOrigin = "com.sec.android.app.shealth",
+            recordType = "ExerciseSessionRecord",
+            deviceType = Device.TYPE_WATCH,
+            recordingMethod = Metadata.RECORDING_METHOD_ACTIVELY_RECORDED,
+            exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL,
+            startEpochMillis = 1_000L,
+            endEpochMillis = 2_000L,
+            isExerciseSession = true,
+            observedAtEpochMillis = 3_000L,
+            systemManagedDeviceSourceVerified = true,
+        )
+        val verifiedBand = assess(
+            dataOrigin = "com.google.android.apps.fitness",
+            recordType = "ExerciseSessionRecord",
+            deviceType = Device.TYPE_FITNESS_BAND,
+            recordingMethod = Metadata.RECORDING_METHOD_AUTOMATICALLY_RECORDED,
+            exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_OPEN_WATER,
+            startEpochMillis = 1_000L,
+            endEpochMillis = 2_000L,
+            isExerciseSession = true,
+            observedAtEpochMillis = 3_000L,
+            systemManagedDeviceSourceVerified = true,
+        )
+
+        listOf(verifiedWatch, verifiedBand).forEach { result ->
+            assertEquals(IntegrityClass.VERIFIED, result.integrityClass)
+            assertTrue(result.verifiedForRewards)
+            assertEquals("APPROVED_PROVIDER_WITH_SYSTEM_VERIFIED_SWIMMING_DEVICE_SOURCE", result.reason)
+        }
+    }
+
+    @Test
+    fun syntheticWearableOriginRequiresExactSystemRegistryProof() {
+        val syntheticWearableOrigin = "com.android.healthconnect.device.watch123"
+        val metadataOnly = assess(
+            dataOrigin = syntheticWearableOrigin,
+            recordType = "ExerciseSessionRecord",
+            deviceType = Device.TYPE_WATCH,
+            exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL,
+            startEpochMillis = 1_000L,
+            endEpochMillis = 2_000L,
+            isExerciseSession = true,
+            observedAtEpochMillis = 3_000L,
+        )
+        val registryVerified = assess(
+            dataOrigin = syntheticWearableOrigin,
+            recordType = "ExerciseSessionRecord",
+            deviceType = Device.TYPE_WATCH,
+            exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL,
+            startEpochMillis = 1_000L,
+            endEpochMillis = 2_000L,
+            isExerciseSession = true,
+            observedAtEpochMillis = 3_000L,
+            systemManagedDeviceSourceVerified = true,
+        )
+
+        assertFalse(metadataOnly.verifiedForRewards)
+        assertEquals("UNTRUSTED_PROVIDER", metadataOnly.reason)
+        assertTrue(registryVerified.verifiedForRewards)
+        assertEquals(
+            "APPROVED_PROVIDER_WITH_SYSTEM_VERIFIED_SWIMMING_DEVICE_SOURCE",
+            registryVerified.reason,
+        )
     }
 
     @Test

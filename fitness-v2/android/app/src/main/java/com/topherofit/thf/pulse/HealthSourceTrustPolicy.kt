@@ -15,6 +15,27 @@ internal object HealthSourceTrustPolicy {
         "com.samsung.android.wear.shealth",
     )
 
+    private const val LEGACY_ON_DEVICE_STEPS_PACKAGE = "android"
+
+    /**
+     * Health Connect's built-in phone step source is not a reviewed third-party writer.
+     * Before the June 2026 attribution change its DataOrigin was exactly "android"; newer
+     * releases use a device-scoped synthetic package obtained from the system API. Only
+     * the exact system-reported package (or the documented legacy origin) may qualify, and
+     * only for phone-authored StepsRecord data. Never infer trust from an SPN prefix.
+     */
+    fun isApprovedOnDeviceStepsSource(
+        rawPackageName: String?,
+        currentDeviceStepsSourcePackage: String?,
+        recordType: String,
+        deviceType: Int?,
+    ): Boolean {
+        if (recordType != HealthRecordType.STEPS.stableId || deviceType != Device.TYPE_PHONE) return false
+        val origin = rawPackageName ?: return false
+        return origin == LEGACY_ON_DEVICE_STEPS_PACKAGE ||
+            (!currentDeviceStepsSourcePackage.isNullOrBlank() && origin == currentDeviceStepsSourcePackage)
+    }
+
     private val compatibleActivityDeviceTypes = setOf(
         Device.TYPE_PHONE,
         Device.TYPE_WATCH,

@@ -13,6 +13,7 @@ import androidx.health.connect.client.records.metadata.Metadata
  */
 data class HealthRecordProvenanceSummary(
     val recordKey: String?,
+    /** Always null in this UI projection; raw provider identity stays inside native evidence. */
     val sourcePackage: String?,
     val recordType: String,
     val recordingMethod: String,
@@ -20,6 +21,8 @@ data class HealthRecordProvenanceSummary(
     val integrityClass: String,
     val rewardEligible: Boolean,
     val verificationReason: String,
+    /** Stable UI label; on-device synthetic package names are never exposed as provider labels. */
+    val sourceLabel: String? = null,
 )
 
 internal object HealthRecordProvenancePresentationPolicy {
@@ -44,9 +47,55 @@ internal object HealthRecordProvenancePresentationPolicy {
         "ring",
     )
 
-    fun summarize(evidence: HealthRecordEvidence): HealthRecordProvenanceSummary {
-        val source = validateSourcePackage(evidence.dataOrigin)
+    /**
+     * Stable source labels for UI summaries. Device-scoped on-device SPNs are represented
+     * by their generic label and never forwarded as opaque package identifiers.
+     */
+    fun sourceLabels(summaries: List<HealthRecordProvenanceSummary>): Set<String> =
+        summaries.mapNotNull { summary ->
+            when (summary.sourceLabel) {
+                "on_device_phone" -> "Your phone / هاتفك"
+                "google_fit" -> "Google Fit"
+                "samsung_health" -> "Samsung Health"
+                "other_health_app" -> "Other health app / تطبيق صحي آخر"
+                "system_managed_wearable" -> "Connected wearable / جهاز قابل للارتداء متصل"
+                else -> null
+            }
+        }.toSortedSet()
+
+    /**
+     * Expose only a stable source category to UI/bridge consumers. Raw provider package
+     * identifiers remain inside native evidence and deduplication, never in the summary.
+     */
+    private fun stableSourceLabel(
+        source: String?,
+        isOnDeviceStepsSource: Boolean,
+        systemManagedDeviceSourceVerified: Boolean,
+    ): String? {
+        if (isOnDeviceStepsSource) return "on_device_phone"
+        if (systemManagedDeviceSourceVerified) return "system_managed_wearable"
+        return when (source) {
+            "com.google.android.apps.fitness" -> "google_fit"
+            "com.sec.android.app.shealth",
+            "com.samsung.android.wear.shealth" -> "samsung_health"
+            null -> null
+            else -> "other_health_app"
+        }
+    }
+
+    fun summarize(
+        evidence: HealthRecordEvidence,
+        currentDeviceStepsSourcePackage: String? = null,
+    ): HealthRecordProvenanceSummary {
         val stableRecordType = normalizeRecordType(evidence.recordType)
+        val isOnDeviceStepsSource = HealthSourceTrustPolicy.isApprovedOnDeviceStepsSource(
+            rawPackageName = evidence.dataOrigin,
+            currentDeviceStepsSourcePackage = currentDeviceStepsSourcePackage,
+            recordType = stableRecordType.orEmpty(),
+            deviceType = evidence.deviceType,
+        )
+        val source = validateSourcePackage(evidence.dataOrigin)
+            ?: evidence.dataOrigin.takeIf { isOnDeviceStepsSource && it == "android" }
         val recordId = evidence.recordId.trim()
 
         // Recompute and compare rather than trusting an arbitrary string in canonicalKey.
@@ -72,8 +121,15 @@ internal object HealthRecordProvenancePresentationPolicy {
         // Defense in depth at the UI boundary: a malformed or stale upstream evidence object
         // must not turn an unreviewed Health Connect writer into reward-eligible provenance.
         // The repository's evidence decision remains authoritative; this layer only fails closed.
-        val approvedSource = source != null &&
-            HealthSourceTrustPolicy.isApprovedHealthConnectProvider(evidence.dataOrigin)
+        val isSystemManagedSwimmingSource = evidence.systemManagedDeviceSourceVerified &&
+            stableRecordType == HealthRecordType.EXERCISE_SESSION.stableId &&
+            (evidence.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL ||
+                evidence.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_OPEN_WATER)
+        val approvedSource = source != null && (
+            HealthSourceTrustPolicy.isApprovedHealthConnectProvider(evidence.dataOrigin) ||
+                isOnDeviceStepsSource ||
+                isSystemManagedSwimmingSource
+            )
         val sportEvidenceEligible = isSportEvidenceEligible(
             evidence = evidence,
             sourcePackage = source,
@@ -91,13 +147,20 @@ internal object HealthRecordProvenancePresentationPolicy {
 
         return HealthRecordProvenanceSummary(
             recordKey = recordKey,
-            sourcePackage = source,
+            // Package IDs are required above for native trust and stable-key checks,
+            // but are deliberately not copied into the UI-facing provenance summary.
+            sourcePackage = null,
             recordType = if (isSupportedRecordType) stableRecordType!! else "unknown",
             recordingMethod = recordingMethod,
             deviceClass = deviceClass,
             integrityClass = integrityClass,
             rewardEligible = rewardEligible,
             verificationReason = reason,
+            sourceLabel = stableSourceLabel(
+                source,
+                isOnDeviceStepsSource,
+                evidence.systemManagedDeviceSourceVerified,
+            ),
         )
     }
 
@@ -161,6 +224,7 @@ internal object HealthRecordProvenancePresentationPolicy {
                 startEpochMillis = start,
                 endEpochMillis = end,
                 anomalyRejected = evidence.integrityClass == IntegrityClass.REJECTED,
+                systemManagedDeviceSourceVerified = evidence.systemManagedDeviceSourceVerified,
             ),
         ).eligibleForVerifiedSwimmingProgress
     }

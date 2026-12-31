@@ -15,6 +15,7 @@ enum class SwimmingEligibilityReason {
     MISSING_SOURCE_PACKAGE,
     UNTRUSTED_SOURCE_PACKAGE,
     INCOMPATIBLE_DEVICE,
+    UNVERIFIED_DEVICE_SOURCE,
     NOT_EXERCISE_SESSION,
     UNSUPPORTED_RECORDING_METHOD,
     MISSING_RECORD_ID,
@@ -31,6 +32,12 @@ data class SwimmingEvidence(
     val startEpochMillis: Long,
     val endEpochMillis: Long,
     val anomalyRejected: Boolean = false,
+    /**
+     * True only when the exact Health Connect DataOrigin is matched to a system-managed
+     * device data source that has ExerciseSessionRecord enabled for the user. Device.type
+     * metadata alone must never set this flag.
+     */
+    val systemManagedDeviceSourceVerified: Boolean = false,
 )
 
 data class SwimmingEligibilityDecision(
@@ -39,9 +46,10 @@ data class SwimmingEligibilityDecision(
 )
 
 /**
- * Conservative metadata gate only. It does not attest that a watch or sensor is genuine.
- * Callers must derive these fields from the Health Connect record, preserve its provenance,
- * and keep physical-device and downstream anti-cheat checks as separate gates.
+ * Conservative provenance gate only. It does not attest that a watch or sensor is genuine,
+ * water-resistant, or physically worn. A record is not eligible unless the exact source is
+ * also matched to a system-managed Health Connect device source with ExerciseSessionRecord
+ * enabled for the user. Physical-device and downstream anti-cheat checks remain separate gates.
  */
 object SwimmingEligibilityPolicy {
     // These are the exact labels emitted by HealthSourceTrustPolicy.swimmingDeviceLabel()
@@ -65,7 +73,10 @@ object SwimmingEligibilityPolicy {
         if (evidence.sourcePackage.isNullOrBlank()) {
             return reject(SwimmingEligibilityReason.MISSING_SOURCE_PACKAGE)
         }
-        if (!HealthSourceTrustPolicy.isApprovedHealthConnectProvider(evidence.sourcePackage)) {
+        if (
+            !evidence.systemManagedDeviceSourceVerified &&
+            !HealthSourceTrustPolicy.isApprovedHealthConnectProvider(evidence.sourcePackage)
+        ) {
             return reject(SwimmingEligibilityReason.UNTRUSTED_SOURCE_PACKAGE)
         }
         // Exact label matching is intentional: the source mapper owns the Device.TYPE
@@ -82,6 +93,9 @@ object SwimmingEligibilityPolicy {
         }
         if (evidence.recordId.isNullOrBlank()) {
             return reject(SwimmingEligibilityReason.MISSING_RECORD_ID)
+        }
+        if (!evidence.systemManagedDeviceSourceVerified) {
+            return reject(SwimmingEligibilityReason.UNVERIFIED_DEVICE_SOURCE)
         }
         return SwimmingEligibilityDecision(true, SwimmingEligibilityReason.ELIGIBLE)
     }

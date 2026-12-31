@@ -16,6 +16,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import kotlin.reflect.KClass
+import kotlinx.coroutines.withTimeoutOrNull
 
 data class HealthConnectionState(
     val availability: String,
@@ -51,6 +52,8 @@ data class HealthRecordEvidence(
     val endEpochMillis: Long? = null,
     /** Read-boundary clock used to reject future-dated imported sessions. */
     val observedAtEpochMillis: Long? = null,
+    /** True only after exact system registry SPN, device type, exercise type and user state match. */
+    val systemManagedDeviceSourceVerified: Boolean = false,
 )
 
 data class HealthSnapshot(
@@ -68,14 +71,10 @@ data class HealthSnapshot(
     val recordEvidence: List<HealthRecordEvidence>,
     val dataReadSuccessfully: Boolean,
     val hasVerifiedRewardData: Boolean,
-) {
-    /**
-     * Privacy-reduced per-record source metadata for UI/bridge consumers.
-     * Raw provider/client IDs and device manufacturer/model are not exposed.
-     */
-    val recordProvenance: List<HealthRecordProvenanceSummary>
-        get() = recordEvidence.map(HealthRecordProvenancePresentationPolicy::summarize)
-}
+    /** Privacy-reduced per-record provenance; the system SPN is not retained in the snapshot. */
+    val recordProvenance: List<HealthRecordProvenanceSummary> =
+        recordEvidence.map { HealthRecordProvenancePresentationPolicy.summarize(it) },
+)
 
 data class WorkoutForHealth(
     val clientRecordId: String,
@@ -158,6 +157,26 @@ class HealthConnectRepository(private val context: Context) {
             "At least one Health Connect read permission is required"
         }
 
+        // The June 2026 Health Connect attribution change uses a per-device synthetic
+        // DataOrigin for on-device steps. Resolve it only when READ_STEPS is already granted;
+        // this adds no permission and fails closed when the platform API is unavailable.
+        val currentDeviceStepsSourcePackage = if (readPlan.canRead(HealthReadMetric.STEPS)) {
+            withTimeoutOrNull(1_500L) {
+                HealthConnectDeviceDataSourceResolver.currentDeviceStepsSourcePackage(context)
+            }
+        } else {
+            null
+        }
+        // Resolve system-managed wearable sources only when READ_EXERCISE is already granted.
+        // The result is transient; only a Boolean exact-match decision is retained per record.
+        val systemManagedDeviceSources = if (readPlan.canRead(HealthReadMetric.EXERCISE_SESSIONS)) {
+            withTimeoutOrNull(1_500L) {
+                HealthConnectDeviceDataSourceResolver.systemManagedDeviceSources(context)
+            }.orEmpty()
+        } else {
+            emptyList()
+        }
+
         val end = Instant.now()
         val start = end.minus(days, ChronoUnit.DAYS)
         // Read only record types for which the user granted the matching permission.
@@ -183,7 +202,12 @@ class HealthConnectRepository(private val context: Context) {
             emptyList()
         }
         val allRecords: List<Record> = steps + distances + calories + sessions
-        val entries = allRecords.map { record -> HealthRecordEntry(record, record.toEvidence(end)) }
+        val entries = allRecords.map { record ->
+            HealthRecordEntry(
+                record,
+                record.toEvidence(end, currentDeviceStepsSourcePackage, systemManagedDeviceSources),
+            )
+        }
         // Use the same selected record version for both evidence and metric aggregation.
         // Stable identity is source + explicit record type + provider record ID. Records
         // without complete identity are never collapsed into one synthetic duplicate group.
@@ -294,7 +318,13 @@ class HealthConnectRepository(private val context: Context) {
         val verifiedEntries = reconciledEntries.filter { it.evidence.verifiedForRewards }
         val verifiedCount = verifiedEntries.size
         val excludedUnverifiedCount = entries.count { !it.evidence.verifiedForRewards }
-        val origins = reconciledEntries.map { it.evidence.dataOrigin }.filter { it.isNotBlank() }.toSet()
+        val recordProvenance = reconciledEntries.map {
+            HealthRecordProvenancePresentationPolicy.summarize(
+                it.evidence,
+                currentDeviceStepsSourcePackage,
+            )
+        }
+        val origins = HealthRecordProvenancePresentationPolicy.sourceLabels(recordProvenance)
 
         val verifiedSteps = verifiedEntries.mapNotNull { it.record as? StepsRecord }
         val verifiedDistances = verifiedEntries.mapNotNull { it.record as? DistanceRecord }
@@ -330,6 +360,7 @@ class HealthConnectRepository(private val context: Context) {
             recordEvidence = reconciledEntries.map { it.evidence },
             dataReadSuccessfully = true,
             hasVerifiedRewardData = verifiedCount > 0,
+            recordProvenance = recordProvenance,
         )
     }
 
@@ -447,6 +478,7 @@ class HealthConnectRepository(private val context: Context) {
             evidence.integrityClass.name,
             evidence.verifiedForRewards.toString(),
             evidence.verificationReason,
+            evidence.systemManagedDeviceSourceVerified.toString(),
         )
         return (recordFields + provenanceFields).joinToString(separator = "") { "${it.length}:$it" }
     }
@@ -463,7 +495,11 @@ class HealthConnectRepository(private val context: Context) {
             ),
         )
 
-    private fun Record.toEvidence(observedAt: Instant): HealthRecordEvidence {
+    private fun Record.toEvidence(
+        observedAt: Instant,
+        currentDeviceStepsSourcePackage: String?,
+        systemManagedDeviceSources: List<SystemManagedDeviceSourceEvidence>,
+    ): HealthRecordEvidence {
         val method = metadata.recordingMethod
         val device = metadata.device
         val origin = metadata.dataOrigin.packageName
@@ -471,6 +507,14 @@ class HealthConnectRepository(private val context: Context) {
         val trustedMethod = method == Metadata.RECORDING_METHOD_ACTIVELY_RECORDED ||
             method == Metadata.RECORDING_METHOD_AUTOMATICALLY_RECORDED
         val session = this as? ExerciseSessionRecord
+        val isSwimmingSession = session?.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL ||
+            session?.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_OPEN_WATER
+        val systemManagedDeviceSourceVerified = isSwimmingSession &&
+            HealthConnectDeviceDataSourceResolver.isVerifiedSwimmingDeviceSource(
+                rawPackageName = origin,
+                recordDeviceType = device?.type,
+                sources = systemManagedDeviceSources,
+            )
         val assessment = HealthRecordEvidencePolicy.assess(
             appPackageName = context.packageName,
             dataOrigin = origin,
@@ -478,12 +522,14 @@ class HealthConnectRepository(private val context: Context) {
             recordId = metadata.id,
             trustedRecordingMethod = trustedMethod,
             deviceType = device?.type,
+            currentDeviceStepsSourcePackage = currentDeviceStepsSourcePackage,
             recordingMethod = method,
             exerciseType = session?.exerciseType,
             startEpochMillis = HealthRecordTimePolicy.epochMillisOrNull(session?.startTime),
             endEpochMillis = HealthRecordTimePolicy.epochMillisOrNull(session?.endTime),
             isExerciseSession = session != null,
             observedAtEpochMillis = observedAt.toEpochMilli(),
+            systemManagedDeviceSourceVerified = systemManagedDeviceSourceVerified,
         )
         // Health Connect metric records are source-labelled and version-deduplicated above,
         // but a reviewed writer can still emit malformed, future-dated or implausible values.
@@ -539,6 +585,7 @@ class HealthConnectRepository(private val context: Context) {
             startEpochMillis = HealthRecordTimePolicy.epochMillisOrNull(session?.startTime),
             endEpochMillis = HealthRecordTimePolicy.epochMillisOrNull(session?.endTime),
             observedAtEpochMillis = observedAt.toEpochMilli(),
+            systemManagedDeviceSourceVerified = systemManagedDeviceSourceVerified,
         )
     }
 

@@ -23,6 +23,10 @@ object HealthRecordEvidencePolicy {
         endEpochMillis: Long? = null,
         isExerciseSession: Boolean = false,
         observedAtEpochMillis: Long? = null,
+        currentDeviceStepsSourcePackage: String? = null,
+        // Must be derived from the system-managed Health Connect device-source registry;
+        // Device.type and a reviewed writer package alone are not sufficient.
+        systemManagedDeviceSourceVerified: Boolean = false,
     ): HealthRecordEvidenceAssessment {
         val app = appPackageName.trim()
         val origin = dataOrigin.trim()
@@ -106,9 +110,12 @@ object HealthRecordEvidencePolicy {
         // Compare the raw Health Connect DataOrigin package identifier. `origin` above is
         // trimmed for identity handling; using it here would normalize malformed or
         // case-distinct packages into a reviewed writer.
-        if (!HealthSourceTrustPolicy.isApprovedHealthConnectProvider(dataOrigin)) {
-            return supported("UNTRUSTED_PROVIDER")
-        }
+        val approvedOnDeviceStepsSource = HealthSourceTrustPolicy.isApprovedOnDeviceStepsSource(
+            rawPackageName = dataOrigin,
+            currentDeviceStepsSourcePackage = currentDeviceStepsSourcePackage,
+            recordType = type,
+            deviceType = deviceType,
+        )
         if (!HealthSourceTrustPolicy.isCompatibleActivityDeviceType(deviceType)) {
             return supported("INCOMPATIBLE_OR_UNKNOWN_DEVICE_CLASS")
         }
@@ -118,11 +125,22 @@ object HealthRecordEvidencePolicy {
         ) {
             return supported("UNSUPPORTED_EXERCISE_TYPE")
         }
-
         val swimmingSport = when (exerciseType) {
             ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL -> SportKind.SWIMMING_POOL
             ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_OPEN_WATER -> SportKind.SWIMMING_OPEN_WATER
             else -> null
+        }
+        // A system-managed DDP SPN is accepted only for a swimming session after the resolver
+        // has matched the exact origin, record Device.type, ExerciseSessionRecord availability
+        // and user-enabled state. Never trust an SPN prefix or Device.type alone.
+        val systemManagedSwimmingSource =
+            isExerciseSessionRecord && swimmingSport != null && systemManagedDeviceSourceVerified
+        if (
+            !HealthSourceTrustPolicy.isApprovedHealthConnectProvider(dataOrigin) &&
+            !approvedOnDeviceStepsSource &&
+            !systemManagedSwimmingSource
+        ) {
+            return supported("UNTRUSTED_PROVIDER")
         }
         if (isExerciseSessionRecord && swimmingSport != null) {
             val deviceLabel = HealthSourceTrustPolicy.swimmingDeviceLabel(deviceType)
@@ -147,6 +165,7 @@ object HealthRecordEvidencePolicy {
                     recordingMethod = swimmingMethod,
                     startEpochMillis = requireNotNull(startEpochMillis),
                     endEpochMillis = requireNotNull(endEpochMillis),
+                    systemManagedDeviceSourceVerified = systemManagedDeviceSourceVerified,
                 ),
             )
             if (!decision.eligibleForVerifiedSwimmingProgress) {
@@ -155,14 +174,18 @@ object HealthRecordEvidencePolicy {
             return HealthRecordEvidenceAssessment(
                 integrityClass = IntegrityClass.VERIFIED,
                 verifiedForRewards = true,
-                reason = "APPROVED_PROVIDER_WITH_COMPATIBLE_SWIMMING_WEARABLE_METADATA",
+                reason = "APPROVED_PROVIDER_WITH_SYSTEM_VERIFIED_SWIMMING_DEVICE_SOURCE",
             )
         }
 
         return HealthRecordEvidenceAssessment(
             integrityClass = IntegrityClass.VERIFIED,
             verifiedForRewards = true,
-            reason = "APPROVED_PROVIDER_WITH_DEVICE_METADATA",
+            reason = if (approvedOnDeviceStepsSource) {
+                "APPROVED_ON_DEVICE_STEPS_SOURCE"
+            } else {
+                "APPROVED_PROVIDER_WITH_DEVICE_METADATA"
+            },
         )
     }
 }
