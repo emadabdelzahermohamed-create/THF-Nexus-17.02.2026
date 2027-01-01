@@ -1064,6 +1064,8 @@ class ActivityTrackingService : Service(), SensorEventListener {
                 mode = mode,
                 previous = previous?.toActivityGpsFix(),
                 current = location.toActivityGpsFix(),
+                sessionStartedElapsedMs = activityStartedAtElapsedMs,
+                nowElapsedMs = nowElapsed,
             )
         ) {
             ActivityGpsSegmentAdmission.REJECT -> {

@@ -551,14 +551,42 @@ class ActivityRestoreDispatchTest {
     }
 
     @Test
-    fun providerChangeReanchorsWithoutBridgingDistance() {
+    fun providerChangeReanchorsWithoutBridgingDistanceWhenTransitionIsPlausible() {
         val admission = ActivityGpsSegmentAdmissionPolicy.evaluate(
             ActivityMode.WALK,
             gpsEvidenceFix(seconds = 0, metres = 0.0, source = "gps"),
             gpsEvidenceFix(seconds = 10, metres = 20.0, source = "fused"),
+            sessionStartedElapsedMs = 0L,
+            nowElapsedMs = 10_000L,
         )
 
         assertEquals(ActivityGpsSegmentAdmission.REANCHOR_WITHOUT_BRIDGING, admission)
+    }
+
+    @Test
+    fun providerChangeWithImplausibleJumpIsRejectedInsteadOfReanchoring() {
+        val admission = ActivityGpsSegmentAdmissionPolicy.evaluate(
+            ActivityMode.WALK,
+            gpsEvidenceFix(seconds = 0, metres = 0.0, source = "gps"),
+            gpsEvidenceFix(seconds = 10, metres = 500.0, source = "fused"),
+            sessionStartedElapsedMs = 0L,
+            nowElapsedMs = 10_000L,
+        )
+
+        assertEquals(ActivityGpsSegmentAdmission.REJECT, admission)
+    }
+
+    @Test
+    fun missingPreviousProviderCannotBypassTransitionJumpFiltering() {
+        val admission = ActivityGpsSegmentAdmissionPolicy.evaluate(
+            ActivityMode.WALK,
+            gpsEvidenceFix(seconds = 0, metres = 0.0, source = null),
+            gpsEvidenceFix(seconds = 10, metres = 500.0, source = "fused"),
+            sessionStartedElapsedMs = 0L,
+            nowElapsedMs = 10_000L,
+        )
+
+        assertEquals(ActivityGpsSegmentAdmission.REJECT, admission)
     }
 
     @Test

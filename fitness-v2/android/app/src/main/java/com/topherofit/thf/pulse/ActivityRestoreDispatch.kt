@@ -188,6 +188,9 @@ internal object ActivityGpsSegmentAdmissionPolicy {
         mode: ActivityMode,
         previous: ActivityGpsFix?,
         current: ActivityGpsFix,
+        sessionStartedElapsedMs: Long = previous?.elapsedRealtimeNanos?.div(1_000_000L)
+            ?: current.elapsedRealtimeNanos / 1_000_000L,
+        nowElapsedMs: Long = current.elapsedRealtimeNanos / 1_000_000L,
     ): ActivityGpsSegmentAdmission {
         if (current.mockLocation || current.sourceLabel?.trim().isNullOrEmpty()) {
             return ActivityGpsSegmentAdmission.REJECT
@@ -207,9 +210,16 @@ internal object ActivityGpsSegmentAdmissionPolicy {
         return when (assessment.decision) {
             ActivityGpsSegmentDecision.CREDITABLE,
             ActivityGpsSegmentDecision.NO_MEASURABLE_MOVEMENT -> ActivityGpsSegmentAdmission.ACCEPT_FOR_ACCUMULATOR
-            ActivityGpsSegmentDecision.EXCLUDE_SOURCE_CHANGE -> ActivityGpsSegmentAdmission.REANCHOR_WITHOUT_BRIDGING
+            ActivityGpsSegmentDecision.EXCLUDE_SOURCE_CHANGE ->
+                if (acceptsProviderTransition(previous, current, mode, sessionStartedElapsedMs, nowElapsedMs)) {
+                    ActivityGpsSegmentAdmission.REANCHOR_WITHOUT_BRIDGING
+                } else {
+                    ActivityGpsSegmentAdmission.REJECT
+                }
             ActivityGpsSegmentDecision.EXCLUDE_MISSING_SOURCE -> {
-                if (previous.sourceLabel?.trim().isNullOrEmpty()) {
+                if (previous.sourceLabel?.trim().isNullOrEmpty() &&
+                    acceptsProviderTransition(previous, current, mode, sessionStartedElapsedMs, nowElapsedMs)
+                ) {
                     ActivityGpsSegmentAdmission.REANCHOR_WITHOUT_BRIDGING
                 } else {
                     ActivityGpsSegmentAdmission.REJECT
@@ -223,5 +233,29 @@ internal object ActivityGpsSegmentAdmissionPolicy {
             ActivityGpsSegmentDecision.EXCLUDE_IMPLAUSIBLE_SPEED -> ActivityGpsSegmentAdmission.REJECT
         }
     }
+
+    private fun acceptsProviderTransition(
+        previous: ActivityGpsFix,
+        current: ActivityGpsFix,
+        mode: ActivityMode,
+        sessionStartedElapsedMs: Long,
+        nowElapsedMs: Long,
+    ): Boolean = GpsFixGate.acceptsSourceTransition(
+        fix = current.toGpsFix(),
+        previous = previous.toGpsFix(),
+        mode = mode,
+        sessionStartedMs = sessionStartedElapsedMs,
+        nowMs = nowElapsedMs,
+    )
+
+    private fun ActivityGpsFix.toGpsFix() = GpsFix(
+        latitude = latitude,
+        longitude = longitude,
+        accuracyMetres = horizontalAccuracyMeters,
+        elapsedMs = elapsedRealtimeNanos / 1_000_000L,
+        mock = mockLocation,
+        speedMps = null,
+        sourceLabel = sourceLabel,
+    )
 }
 
