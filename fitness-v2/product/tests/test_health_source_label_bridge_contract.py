@@ -85,7 +85,7 @@ class HealthSourceLabelBridgeContractTest(unittest.TestCase):
         )
         sync_block = self.main_activity[sync_start:sync_end]
         payload_start = sync_block.index('dispatch(\n                        "thf:health-sync"')
-        payload_end = sync_block.index("\n                )\n                .onFailure", payload_start)
+        payload_end = sync_block.index("\n                    )\n                }\n                .onFailure", payload_start)
         payload = sync_block[payload_start:payload_end]
 
         self.assertIn('.put("origins", JSONArray(snapshot.origins.sorted()))', payload)
