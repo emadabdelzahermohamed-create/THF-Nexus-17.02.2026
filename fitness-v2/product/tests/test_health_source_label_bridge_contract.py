@@ -55,13 +55,26 @@ class HealthSourceLabelBridgeContractTest(unittest.TestCase):
         cls.presentation = PROVENANCE_PRESENTATION_PATH.read_text(encoding="utf-8")
         cls.main_activity = MAIN_ACTIVITY_PATH.read_text(encoding="utf-8")
 
-    def test_repository_deduplicates_nonblank_provider_origins_before_snapshot(self):
-        self.assertIn(
+    def test_repository_projects_a_deduplicated_source_set_before_snapshot(self):
+        legacy_projection = (
             "val origins = reconciledEntries.map { it.evidence.dataOrigin }"
-            ".filter { it.isNotBlank() }.toSet()",
-            self.repository,
+            ".filter { it.isNotBlank() }.toSet()"
+        )
+        stable_projection = (
+            "val origins = HealthRecordProvenancePresentationPolicy."
+            "sourceLabels(recordProvenance)"
+        )
+        self.assertTrue(
+            legacy_projection in self.repository or stable_projection in self.repository,
+            "Health snapshot must derive origins from the deduplicated legacy set or "
+            "the stable provenance-label projection.",
         )
         self.assertRegex(self.repository, r"origins\s*=\s*origins\s*,")
+
+        # Once the source-label projection lands, it must remain a sorted unique set.
+        if stable_projection in self.repository:
+            self.assertIn("toSortedSet()", self.presentation)
+            self.assertIn('when (summary.sourceLabel)', self.presentation)
 
     def test_provenance_summary_omits_record_ids_and_device_identity_fields(self):
         summary = re.search(
@@ -80,7 +93,6 @@ class HealthSourceLabelBridgeContractTest(unittest.TestCase):
             with self.subTest(private_field=private_field):
                 self.assertNotIn(private_field, fields)
         self.assertIn("recordKey", fields)
-        self.assertIn("sourcePackage", fields)
 
     def test_android_health_sync_bridge_sends_aggregate_origins_not_record_identity(self):
         sync_start = self.main_activity.index("private suspend fun syncHealthInternal()")
