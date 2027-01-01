@@ -180,6 +180,12 @@ class ActivityTrackingService : Service(), SensorEventListener {
                 start = { startForegroundCompat(context, intent) },
                 onAccepted = { lastActivitySnapshot = pendingSnapshot },
                 onRejected = { lastActivitySnapshot = lastActivitySnapshot.copy(active = false, currentSpeedKph = 0.0) },
+                isRecoverableFailure = { failure ->
+                    ActivityForegroundServiceStartFailurePolicy.isRecoverable(
+                        errorClassName = failure.javaClass.name,
+                        apiLevel = Build.VERSION.SDK_INT,
+                    )
+                },
             )
         }
 
@@ -439,15 +445,74 @@ class ActivityTrackingService : Service(), SensorEventListener {
             stopSelf(startId)
             return START_NOT_STICKY
         }
-        when (intent.action) {
+        val action = intent.action
+        val checkpointAvailable = getSharedPreferences(ACTIVITY_CHECKPOINT_PREFS, MODE_PRIVATE)
+            .getString(ACTIVITY_CHECKPOINT_KEY, null)
+            ?.isNotBlank() == true
+        if (!ActivityNotificationActionRestorePolicy.shouldDispatchAfterCheckpointRestore(
+                action = action,
+                activityAlreadyRestored = activityMode != null,
+                checkpointAvailable = checkpointAvailable,
+                restoreCheckpoint = ::restorePersistedActivity,
+            )
+        ) {
+            // A notification control must never act on an empty service after process death.
+            // restorePersistedActivity retains a valid checkpoint if foreground promotion is denied.
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
+        when (action) {
             ACTION_START_ACTIVITY -> {
+                when (
+                    ActivityStartCheckpointPolicy.resolve(
+                        activityAlreadyRestored = activityMode != null,
+                        checkpointAvailable = checkpointAvailable,
+                        restoreCheckpoint = ::restorePersistedActivity,
+                        checkpointStillAvailable = {
+                            getSharedPreferences(ACTIVITY_CHECKPOINT_PREFS, MODE_PRIVATE)
+                                .getString(ACTIVITY_CHECKPOINT_KEY, null)
+                                ?.isNotBlank() == true
+                        },
+                    )
+                ) {
+                    ActivityStartCheckpointDecision.EXISTING_ACTIVITY_RESTORED -> return START_STICKY
+                    ActivityStartCheckpointDecision.CHECKPOINT_RESTORE_BLOCKED -> {
+                        // Never replace a durable session when restoration is temporarily denied.
+                        stopSelf(startId)
+                        return START_NOT_STICKY
+                    }
+                    ActivityStartCheckpointDecision.DISPATCH_NEW_START -> Unit
+                }
                 val mode = ActivityMode.fromWire(intent.getStringExtra(EXTRA_MODE)) ?: return START_NOT_STICKY
                 startActivityInternal(mode, intent.getDoubleExtra(EXTRA_WEIGHT_KG, 70.0))
             }
             ACTION_START_WORKOUT -> {
                 val sessionId = intent.getStringExtra(EXTRA_SESSION_ID).orEmpty().trim()
                 if (sessionId.isNotEmpty()) {
-                    startWorkoutInternal(sessionId, MotionSensorProfile.fromWire(intent.getStringExtra(EXTRA_SENSOR_PROFILE)))
+                    when (
+                        ActivityWorkoutCheckpointPolicy.resolve(
+                            activityAlreadyRestored = activityMode != null,
+                            checkpointAvailable = checkpointAvailable,
+                            restoreCheckpoint = ::restorePersistedActivity,
+                            checkpointStillAvailable = {
+                                getSharedPreferences(ACTIVITY_CHECKPOINT_PREFS, MODE_PRIVATE)
+                                    .getString(ACTIVITY_CHECKPOINT_KEY, null)
+                                    ?.isNotBlank() == true
+                            },
+                        )
+                    ) {
+                        ActivityWorkoutCheckpointDecision.DISPATCH_WORKOUT ->
+                            startWorkoutInternal(
+                                sessionId,
+                                MotionSensorProfile.fromWire(intent.getStringExtra(EXTRA_SENSOR_PROFILE)),
+                            )
+                        ActivityWorkoutCheckpointDecision.CHECKPOINT_RESTORE_BLOCKED -> {
+                            // Do not start a second session over an outdoor activity that could
+                            // not be restored. Keep the durable activity checkpoint for recovery.
+                            stopSelf(startId)
+                            return START_NOT_STICKY
+                        }
+                    }
                 }
             }
             ACTION_STOP_TRACKING -> finishFromNotification()
@@ -527,9 +592,29 @@ class ActivityTrackingService : Service(), SensorEventListener {
             stopSelf()
             return
         }
-        registerActivitySources(mode)
+        val startedWithDurableCheckpoint = ActivityInitialCheckpointPolicy.startAfterDurableCheckpoint(
+            persistCheckpoint = { saveActivityCheckpoint(force = true) },
+            registerSources = { registerActivitySources(mode) },
+            rejectStart = {
+                // Do not leave a foreground session that has no recoverable initial checkpoint.
+                val rejectedSnapshot = buildActivitySnapshot(active = false).copy(currentSpeedKph = 0.0)
+                unregisterActivitySources()
+                clearActivityCheckpoint()
+                activityMode = null
+                activityPaused = false
+                activityPauseStartedElapsedMs = 0L
+                lastActivitySnapshot = rejectedSnapshot
+                notificationHandler.removeCallbacks(notificationTicker)
+                stopForeground(STOP_FOREGROUND_REMOVE)
+                foregroundStarted = false
+                stopSelf()
+            },
+        )
+        if (!startedWithDurableCheckpoint) {
+            android.util.Log.e(TAG, "Activity start was rejected because its initial checkpoint was not durable")
+            return
+        }
         publishActivitySnapshot()
-        saveActivityCheckpoint(force = true)
         startNotificationUpdates()
     }
 
@@ -972,6 +1057,28 @@ class ActivityTrackingService : Service(), SensorEventListener {
             lastObservedLocation = Location(location)
             lastObservedAccuracyMetres = location.accuracy
         }
+        // Apply raw-source/mock/time/accuracy/segment plausibility before the one existing
+        // distance accumulator. A provider handoff is a new anchor, never a bridged segment.
+        when (
+            ActivityGpsSegmentAdmissionPolicy.evaluate(
+                mode = mode,
+                previous = previous?.toActivityGpsFix(),
+                current = location.toActivityGpsFix(),
+            )
+        ) {
+            ActivityGpsSegmentAdmission.REJECT -> {
+                publishActivitySnapshot()
+                return
+            }
+            ActivityGpsSegmentAdmission.REANCHOR_WITHOUT_BRIDGING -> {
+                previous = null
+                lastLocation = null
+                lastAccuracyMetres = null
+                gpsDistanceAccumulator.reset()
+                currentSpeedKph = 0.0
+            }
+            ActivityGpsSegmentAdmission.ACCEPT_FOR_ACCUMULATOR -> Unit
+        }
         // Keep weak/stale fixes visible for signal UX, but never let them poison distance/route.
         if (!GpsFixGate.accepts(observedFix, previous?.toGpsFix(), mode, activityStartedAtElapsedMs, nowElapsed)) {
             publishActivitySnapshot()
@@ -1009,6 +1116,18 @@ class ActivityTrackingService : Service(), SensorEventListener {
         maybeActivateActivity(nowElapsed)
         publishActivitySnapshot()
         saveActivityCheckpoint()
+    }
+
+    private fun Location.toActivityGpsFix(): ActivityGpsFix {
+        val fix = toGpsFix()
+        return ActivityGpsFix(
+            elapsedRealtimeNanos = elapsedRealtimeNanos,
+            latitude = fix.latitude,
+            longitude = fix.longitude,
+            horizontalAccuracyMeters = fix.accuracyMetres,
+            sourceLabel = fix.sourceLabel,
+            mockLocation = fix.mock,
+        )
     }
 
     @Suppress("DEPRECATION")
@@ -1155,13 +1274,31 @@ class ActivityTrackingService : Service(), SensorEventListener {
     }
 
     private fun pauseActivityInternal() {
-        if (activityMode == null || activityPaused) return
+        val mode = activityMode ?: return
+        if (activityPaused) return
         lastActivitySnapshot = buildActivitySnapshot(active = true).copy(paused = true, currentSpeedKph = 0.0)
         activityPaused = true
         activityPauseStartedElapsedMs = SystemClock.elapsedRealtime()
         unregisterActivitySources()
-        // Persist the paused bit atomically with the checkpoint below.
-        saveActivityCheckpoint(force = true)
+        val persisted = ActivityCheckpointTransitionPolicy.persistOrRollback(
+            persist = { saveActivityCheckpoint(force = true) },
+            rollback = {
+                // A failed durable pause must not leave the UI paused while the stored
+                // checkpoint still says active. Resume collection and keep the same session.
+                activityPaused = false
+                activityPauseStartedElapsedMs = 0L
+                registerActivitySources(mode)
+            },
+        )
+        if (!persisted) {
+            android.util.Log.e(TAG, "Pause transition was rolled back because its checkpoint was not durable")
+            publishActivitySnapshot()
+            if (hasLiveSession()) {
+                startForegroundForCurrentSession(buildNotification())
+                notificationManager.notify(NOTIFICATION_ID, buildNotification())
+            }
+            return
+        }
         publishActivitySnapshot()
         if (hasLiveSession()) {
             startForegroundForCurrentSession(buildNotification())
@@ -1172,14 +1309,20 @@ class ActivityTrackingService : Service(), SensorEventListener {
     private fun resumeActivityInternal() {
         val mode = activityMode ?: return
         if (!activityPaused) return
-        val pausedFor = (SystemClock.elapsedRealtime() - activityPauseStartedElapsedMs).coerceAtLeast(0L)
+        val previousStartedAtElapsedMs = activityStartedAtElapsedMs
+        val previousActivatedAtElapsedMs = activityActivatedAtElapsedMs
+        val previousPauseStartedElapsedMs = activityPauseStartedElapsedMs
+        val previousStepEvidenceBaseline = activityStepEvidenceBaseline
+        val previousStepEvidenceStartedElapsedMs = activityStepEvidenceStartedElapsedMs
+        val resumedAtElapsedMs = SystemClock.elapsedRealtime()
+        val pausedFor = (resumedAtElapsedMs - previousPauseStartedElapsedMs).coerceAtLeast(0L)
         activityActivatedAtElapsedMs = activityActivatedAtElapsedMs?.plus(pausedFor)
         activityStartedAtElapsedMs += pausedFor
         activityPauseStartedElapsedMs = 0L
         activityPaused = false
         if (activityPhase == ActivitySessionPhase.ARMED) {
             activityStepEvidenceBaseline = activityStepDelta
-            activityStepEvidenceStartedElapsedMs = SystemClock.elapsedRealtime()
+            activityStepEvidenceStartedElapsedMs = resumedAtElapsedMs
         }
         lastLocation = null
         lastObservedLocation = null
@@ -1188,8 +1331,26 @@ class ActivityTrackingService : Service(), SensorEventListener {
         gpsDistanceAccumulator.reset()
         currentSpeedKph = 0.0
         registerActivitySources(mode)
+        val persisted = ActivityCheckpointTransitionPolicy.persistOrRollback(
+            persist = { saveActivityCheckpoint(force = true) },
+            rollback = {
+                // Keep the prior paused checkpoint and roll the live service back to it.
+                activityStartedAtElapsedMs = previousStartedAtElapsedMs
+                activityActivatedAtElapsedMs = previousActivatedAtElapsedMs
+                activityPauseStartedElapsedMs = previousPauseStartedElapsedMs
+                activityPaused = true
+                activityStepEvidenceBaseline = previousStepEvidenceBaseline
+                activityStepEvidenceStartedElapsedMs = previousStepEvidenceStartedElapsedMs
+                unregisterActivitySources()
+            },
+        )
+        if (!persisted) {
+            android.util.Log.e(TAG, "Resume transition was rolled back because its checkpoint was not durable")
+            publishActivitySnapshot()
+            notificationManager.notify(NOTIFICATION_ID, buildNotification())
+            return
+        }
         publishActivitySnapshot()
-        saveActivityCheckpoint(force = true)
         if (hasLiveSession()) {
             startForegroundForCurrentSession(buildNotification())
             notificationManager.notify(NOTIFICATION_ID, buildNotification())
@@ -1324,10 +1485,10 @@ class ActivityTrackingService : Service(), SensorEventListener {
         }
     }
 
-    private fun saveActivityCheckpoint(force: Boolean = false) {
-        val mode = activityMode ?: return
+    private fun saveActivityCheckpoint(force: Boolean = false): Boolean {
+        val mode = activityMode ?: return false
         val nowElapsed = SystemClock.elapsedRealtime()
-        if (!force && nowElapsed - lastActivityCheckpointWriteElapsedMs < ACTIVITY_CHECKPOINT_INTERVAL_MS) return
+        if (!force && nowElapsed - lastActivityCheckpointWriteElapsedMs < ACTIVITY_CHECKPOINT_INTERVAL_MS) return true
         val checkpoint = ActivitySessionCheckpoint(
             mode = mode,
             weightKg = activityWeightKg,
@@ -1357,9 +1518,11 @@ class ActivityTrackingService : Service(), SensorEventListener {
         )
         if (!persisted) {
             android.util.Log.e(TAG, "Failed to synchronously persist an activity checkpoint")
-            return
+            return false
         }
-        lastActivityCheckpointWriteElapsedMs = nowElapsed    }
+        lastActivityCheckpointWriteElapsedMs = nowElapsed
+        return true
+    }
 
     private fun clearActivityCheckpoint(): Boolean {
         val editor = getSharedPreferences(ACTIVITY_CHECKPOINT_PREFS, MODE_PRIVATE)
