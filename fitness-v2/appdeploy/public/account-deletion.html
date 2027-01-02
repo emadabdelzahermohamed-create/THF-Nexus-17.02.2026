@@ -15,6 +15,8 @@
     <li>Keep the page open until it reports completion. A large account may require repeated bounded requests.</li>
   </ol>
   <p>The flow removes app-owned goals, legacy and V2 workout history, Android authentication sessions and tickets, synchronization/idempotency records, and competition submissions. After completion the web session is signed out.</p>
+  <h2>Health Connect records</h2>
+  <p>This account-deletion flow removes THF-owned account data described above. It does not currently delete ExerciseSessionRecord entries previously written by THF Fitness to Health Connect. Those records are stored separately by Health Connect on your device. Manage or delete them separately using Health Connect's data-management controls. Revoking THF Fitness's Health Connect permission prevents future access or writes but does not erase records already stored there.</p>
   <p>A Google Play purchase remains associated with the purchasing Google Play account so that the cosmetic entitlement can be restored. Deleting THF Fitness account data does not cancel, refund or erase Google Play order records; purchase and refund management remains available through Google Play.</p>
   <p>The flow does not delete your Google, Apple, X, email-provider, or shared AppDeploy identity. Manage those identities with their respective providers.</p>
   <p><a href="./privacy.html">Read the privacy policy</a></p>
