@@ -648,4 +648,150 @@ class ActivityRestoreDispatchTest {
         assertEquals(ActivityGpsSegmentAdmission.REJECT, invalidCoordinates)
     }
 
+
+    private fun GpsFix.toActivityGpsFixForTest() = ActivityGpsFix(
+        elapsedRealtimeNanos = elapsedMs * 1_000_000L,
+        latitude = latitude,
+        longitude = longitude,
+        horizontalAccuracyMeters = accuracyMetres,
+        sourceLabel = sourceLabel,
+        mockLocation = mock,
+    )
+
+    @Test
+    fun integratedAdmissionGateAndAccumulatorPreserveSlowWalking() {
+        val accumulator = GpsDistanceAccumulator()
+        var previous: GpsFix? = null
+        var credit: GpsDistanceCredit? = null
+
+        (0L..8L).forEach { index ->
+            val current = GpsFix(
+                latitude = Math.toDegrees((index * 1.25) / 6_371_000.0),
+                longitude = 0.0,
+                accuracyMetres = 2.0,
+                elapsedMs = index * 5_000L,
+                mock = false,
+                speedMps = 0.25,
+                sourceLabel = "fused",
+                speedAccuracyMps = 0.10,
+            )
+            val admission = ActivityGpsSegmentAdmissionPolicy.evaluate(
+                mode = ActivityMode.WALK,
+                previous = previous?.toActivityGpsFixForTest(),
+                current = current.toActivityGpsFixForTest(),
+                sessionStartedElapsedMs = 0L,
+                nowElapsedMs = current.elapsedMs,
+            )
+
+            assertEquals(ActivityGpsSegmentAdmission.ACCEPT_FOR_ACCUMULATOR, admission)
+            assertTrue(
+                GpsFixGate.accepts(
+                    current,
+                    previous,
+                    ActivityMode.WALK,
+                    sessionStartedMs = 0L,
+                    nowMs = current.elapsedMs,
+                ),
+            )
+            credit = accumulator.offer(current) ?: credit
+            previous = current
+        }
+
+        assertTrue("Slow walking should eventually produce confirmed distance", credit != null)
+        assertEquals(10.0, credit!!.distanceMetres, 0.2)
+    }
+
+    @Test
+    fun integratedAdmissionGateAndAccumulatorDoNotCreditStationaryDrift() {
+        val accumulator = GpsDistanceAccumulator()
+        var previous: GpsFix? = null
+        var credit: GpsDistanceCredit? = null
+
+        listOf(0.0, 3.0, -2.0, 4.0, 8.0).forEachIndexed { index, metres ->
+            val current = GpsFix(
+                latitude = Math.toDegrees(metres / 6_371_000.0),
+                longitude = 0.0,
+                accuracyMetres = 3.0,
+                elapsedMs = index * 5_000L,
+                mock = false,
+                speedMps = null,
+                sourceLabel = "fused",
+            )
+            val admission = ActivityGpsSegmentAdmissionPolicy.evaluate(
+                mode = ActivityMode.WALK,
+                previous = previous?.toActivityGpsFixForTest(),
+                current = current.toActivityGpsFixForTest(),
+                sessionStartedElapsedMs = 0L,
+                nowElapsedMs = current.elapsedMs,
+            )
+
+            assertEquals(ActivityGpsSegmentAdmission.ACCEPT_FOR_ACCUMULATOR, admission)
+            assertTrue(
+                GpsFixGate.accepts(
+                    current,
+                    previous,
+                    ActivityMode.WALK,
+                    sessionStartedMs = 0L,
+                    nowMs = current.elapsedMs,
+                ),
+            )
+            credit = accumulator.offer(current) ?: credit
+            previous = current
+        }
+
+        assertTrue("Stationary jitter must not become route distance", credit == null)
+    }
+
+    @Test
+    fun integratedProviderHandoffReanchorsWithoutBridgingOldProviderDistance() {
+        val accumulator = GpsDistanceAccumulator()
+        var previous: GpsFix? = null
+        var credit: GpsDistanceCredit? = null
+
+        fun offer(current: GpsFix) {
+            val admission = ActivityGpsSegmentAdmissionPolicy.evaluate(
+                mode = ActivityMode.WALK,
+                previous = previous?.toActivityGpsFixForTest(),
+                current = current.toActivityGpsFixForTest(),
+                sessionStartedElapsedMs = 0L,
+                nowElapsedMs = current.elapsedMs,
+            )
+            assertTrue("Unexpected GPS admission rejection: $admission", admission != ActivityGpsSegmentAdmission.REJECT)
+            if (admission == ActivityGpsSegmentAdmission.REANCHOR_WITHOUT_BRIDGING) {
+                accumulator.reset()
+                previous = null
+            }
+            assertTrue(
+                GpsFixGate.accepts(
+                    current,
+                    previous,
+                    ActivityMode.WALK,
+                    sessionStartedMs = 0L,
+                    nowMs = current.elapsedMs,
+                ),
+            )
+            credit = accumulator.offer(current) ?: credit
+            previous = current
+        }
+
+        fun fix(metres: Double, seconds: Long, source: String) = GpsFix(
+            latitude = Math.toDegrees(metres / 6_371_000.0),
+            longitude = 0.0,
+            accuracyMetres = 2.0,
+            elapsedMs = seconds * 1_000L,
+            mock = false,
+            speedMps = null,
+            sourceLabel = source,
+        )
+
+        offer(fix(0.0, 0L, "gps"))
+        offer(fix(20.0, 10L, "fused"))
+        offer(fix(30.0, 20L, "fused"))
+        offer(fix(40.0, 30L, "fused"))
+        offer(fix(50.0, 40L, "fused"))
+
+        assertTrue("Confirmed movement after handoff should be credited", credit != null)
+        assertEquals("Distance before the provider handoff must not be bridged", 30.0, credit!!.distanceMetres, 0.2)
+    }
+
 }
