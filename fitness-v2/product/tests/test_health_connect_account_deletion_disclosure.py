@@ -40,7 +40,8 @@ class HealthConnectAccountDeletionDisclosureTest(unittest.TestCase):
         self.assertIn("does not currently delete exercisesessionrecord entries", self.deletion)
         self.assertIn("stored separately by health connect on your device", self.deletion)
         self.assertIn("manage or delete them separately", self.deletion)
-        self.assertIn("revoking thf fitness's health connect permission", self.deletion)
+        self.assertIn("revoking the relevant thf fitness health connect permission", self.deletion)
+        self.assertIn("corresponding future read or write", self.deletion)
 
 
 if __name__ == "__main__":
