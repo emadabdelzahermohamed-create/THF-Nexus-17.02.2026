@@ -8,10 +8,12 @@
 </head>
 <body>
   <h1>THF Fitness Privacy Policy</h1>
-  <p>Effective: October 3, 2026.</p>
+  <p>Effective: January 2, 2027.</p>
   <p>Top Hero Fit Fitness uses account identity information supplied by the sign-in provider and fitness information you choose to record, such as workouts, sets, repetitions, load, rest, effort, sport and progress, to provide optional cross-device synchronization.</p>
   <h2>Offline and Health Connect data</h2>
-  <p>The exercise library, training profile and workout log work offline. Health Connect steps, exercise sessions, distance and active calories are read on the device to show a seven-day summary. This version does not send those Health Connect summary values to the THF Fitness server. Completed THF workouts may be written to Health Connect after permission is granted.</p>
+  <p>The exercise library, training profile and workout log work offline. Health Connect steps, exercise sessions, distance and active calories are read on the device to show a seven-day summary. The app evaluates each record's source, recording method, device class, time range, and duplicate or overlapping records on the device; manual, unknown-source, conflicting or anomalous records may be excluded from verified summaries and reward eligibility. The current Android manifest does not request heart-rate, sleep, weight or blood-pressure data.</p>
+  <p>After the separate WRITE_EXERCISE permission is granted, completed THF workouts may be written to Health Connect as exercise-session records. A written session may include the activity type, title, start and end times, and optional notes. It is attributed to the THF Fitness phone app, not to a watch or external sensor.</p>
+  <p>Health Connect summary values are processed on the device and are not sent to the THF Fitness server. THF Fitness does not currently delete ExerciseSessionRecord entries that it previously wrote to Health Connect. Those records are stored separately by Health Connect on your device. Manage or delete them separately using Health Connect's data-management controls; revoking the relevant THF Fitness Health Connect permission prevents the corresponding future read or write but does not erase records already stored there.</p>
   <h2>Account synchronization</h2>
   <p>Account sign-in and server synchronization are optional. When enabled, completed THF workout records are sent over HTTPS and scoped to the authenticated account. Short-lived Android access tokens are held in memory and are not stored in app preferences.</p>
   <h2>Sharing and sale</h2>
